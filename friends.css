@@ -1,0 +1,83 @@
+.friends-shell { container-type: inline-size; }
+
+.friends-shell .friends-layout {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  scroll-margin-block-start: var(--review-masthead-height);
+}
+
+.friends-layout h1 {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: clip;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.friends-gallery {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: start;
+  list-style: none;
+  padding: 0;
+  padding-block-end: clamp(2rem, 4vw, 4.5rem);
+}
+
+.friends-gallery > li { min-inline-size: 0; }
+
+.friends-gallery img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1;
+}
+
+.friends-gallery__link { display: block; text-decoration: none; }
+.friends-gallery__link:focus-visible { outline-offset: 3px; }
+
+.friends-caption {
+  display: grid;
+  place-items: center;
+  min-block-size: 2.75rem;
+  margin-block-start: .5rem;
+  text-align: center;
+  line-height: 1.5;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: .1em;
+}
+
+@media (width >= 54rem) {
+  /* The first row can grow with the clock note before the matchbox starts. */
+  .friends-gallery {
+    grid-template-rows: minmax(calc(100cqi * 715 / 1872), auto) auto;
+  }
+
+  .friends-gallery__clock {
+    grid-area: 1 / 1 / 2 / 4;
+    margin-block: calc(100cqi * 164 / 1872) 1.25rem;
+  }
+
+  .friends-gallery__shell {
+    grid-area: 1 / 8 / 3 / 11;
+    margin-block-start: calc(100cqi * 402 / 1872);
+  }
+
+  .friends-gallery__matchbox { grid-area: 2 / 1 / 3 / 7; }
+  .friends-gallery__cloud { grid-area: 2 / 10 / 3 / -1; margin-block-start: calc(100cqi * 341 / 1872); }
+  .friends-gallery__sock { grid-area: 2 / 7 / 3 / 10; margin-block-start: calc(100cqi * 949 / 1872); }
+}
+
+@media (width < 54rem) {
+  .friends-gallery {
+    row-gap: clamp(2rem, 6vw, 3.5rem);
+    padding-block-start: clamp(1.75rem, 7vw, 3.75rem);
+  }
+
+  .friends-gallery__clock, .friends-gallery__sock { grid-column: 1 / 11; }
+  .friends-gallery__shell, .friends-gallery__cloud { grid-column: 3 / -1; }
+  .friends-gallery__matchbox { grid-column: 1 / -1; }
+}

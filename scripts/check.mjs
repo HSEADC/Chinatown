@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict';
+import { readFile, stat } from 'node:fs/promises';
+import { pages } from '../vite.config.js';
+import { renderStories } from './render-stories.mjs';
+
+const checkBuild = process.argv.includes('--dist');
+const root = new URL(checkBuild ? '../dist/' : '../', import.meta.url);
+const assets = new URL(checkBuild ? 'assets/' : 'public/assets/', root);
+const site = new URL(checkBuild ? 'http://localhost/Chinatown/' : 'http://localhost/');
+const pageIds = new Map();
+const pageContents = new Map();
+const localFiles = new Set();
+if (!checkBuild) await renderStories();
+
+for (const page of pages) {
+  const html = await readFile(new URL(page, root), 'utf8');
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => id);
+  assert.equal(new Set(ids).size, ids.length, `Duplicate HTML ids in ${page}`);
+  pageIds.set(page, new Set(ids));
+  pageContents.set(page, html);
+  assert(!/figma\.com\/api\/mcp\/asset|\/Users\/|\.\.\/\.\.\//.test(html), `External project dependency in ${page}`);
+}
+
+for (const [page, html] of pageContents) {
+  const paths = [...html.matchAll(/\b(?:src|href)="([^"]+)"/g)].map(([, href]) => href);
+  for (const [, set] of html.matchAll(/\bsrcset="([^"]+)"/g)) {
+    for (const item of set.split(',')) paths.push(item.trim().split(/\s+/)[0]);
+  }
+
+  for (const href of paths) {
+    const url = new URL(href, new URL(page, site));
+    if (url.origin !== site.origin) continue;
+    assert(url.pathname.startsWith(site.pathname), `Link leaves the site's base path: ${href} in ${page}`);
+    const target = url.pathname.slice(site.pathname.length) || 'index.html';
+    if (url.hash) assert(pageIds.get(target)?.has(url.hash.slice(1)), `Missing anchor ${href} in ${page}`);
+    localFiles.add(target);
+  }
+}
+
+if (!checkBuild) {
+  for (const file of ['style.css', 'site-header.css', 'plant-review.css', 'home.css', 'articles.css', 'friends.css', 'motion.css', 'site-motion.css', 'app.js', 'home.js', 'site-motion.js', 'site-clock.js', 'thicket-wall.js', 'motion.js', 'motion-transport.js', 'passersby.css', 'passersby.js']) {
+    const content = await readFile(new URL(file, root), 'utf8');
+    assert(!/figma\.com\/api\/mcp\/asset|\/Users\/|\.\.\/\.\.\//.test(content), `External project dependency in ${file}`);
+    for (const [, path] of content.matchAll(/\burl\("\/([^"]+)"\)/g)) localFiles.add(path);
+  }
+}
+
+localFiles.add('assets/passersby/lesha.webp');
+for (const path of localFiles) {
+  const file = path.startsWith('assets/') ? new URL(path.slice('assets/'.length), assets) : new URL(path, root);
+  assert((await stat(file)).size > 0, `Missing or empty file: ${path}`);
+}
+
+const manifest = JSON.parse(await readFile(new URL('motion/manifest.json', assets), 'utf8'));
+for (const plant of manifest.plants) {
+  for (const name of ['poster.jpg', ...Object.keys(plant.files)]) assert((await stat(new URL(`motion/${plant.id}/${name}`, assets))).size > 0);
+}
+
+console.log(`Проверены ${checkBuild ? 'страницы сборки в /Chinatown/' : 'страницы проекта'} (${pages.length}), локальные ресурсы (${localFiles.size}), ссылки, якоря и манифест анимаций.`);

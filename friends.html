@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru" class="review-document">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="description" content="Подборка необычных друзей от Цветулей: от будильника до карманной тучи.">
+    <title>Подборки друзей — Цветули</title>
+    <link rel="icon" href="/assets/sun.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/plant-review.css">
+    <link rel="stylesheet" href="/friends.css">
+    <script type="module" src="/site-motion.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#friends">К подборкам</a>
+
+    <div class="page-shell review-shell friends-shell">
+      <header class="site-header">
+        <a class="site-name" href="./">Цветули</a>
+        <nav class="site-navigation" aria-label="Разделы медиа">
+          <a href="./friends.html" aria-current="page">Подборки друзей</a>
+          <a aria-label="Ещё чо — статьи" href="./articles.html">Ещё чо</a>
+          <a href="./about.html">О проекте</a>
+        </nav>
+      </header>
+
+      <main class="friends-layout" id="friends" tabindex="-1">
+        <h1>Подборки друзей</h1>
+        <!-- WebP exports of the five matching originals in companion-covers-10. -->
+        <ul class="friends-gallery" role="list">
+          <li class="friends-gallery__clock">
+            <a class="friends-gallery__link" href="./stories/alarm-clock.html">
+              <img src="/assets/friends/alarm-clock.webp" width="800" height="800" alt="Жёлтый будильник с бирюзовым циферблатом и красными звонками" fetchpriority="high">
+              <span class="friends-caption">Будильник, который ждёт тебя с работы</span>
+            </a>
+          </li>
+          <li class="friends-gallery__shell" id="seashell">
+            <a class="friends-gallery__link" href="./stories/seashell.html">
+              <img src="/assets/friends/seashell.webp" width="800" height="800" alt="Розово-оранжевая ракушка из пластилина" decoding="async">
+              <span class="friends-caption">Ракушка, с которой можно помолчать</span>
+            </a>
+          </li>
+          <li class="friends-gallery__matchbox">
+            <a class="friends-gallery__link" href="./stories/matchbox.html">
+              <img src="/assets/friends/matchbox.webp" srcset="/assets/friends/matchbox-640.webp 640w, /assets/friends/matchbox.webp 1254w" sizes="(max-width: 53.99rem) calc(100vw - 32px), calc(50vw - 24px)" width="1254" height="1254" alt="Друг из спичечного коробка выглядывает из-под бирюзовой крышки" loading="lazy" decoding="async">
+              <span class="friends-caption">Как поселить друга в спичечном коробке</span>
+            </a>
+          </li>
+          <li class="friends-gallery__cloud">
+            <a class="friends-gallery__link" href="./stories/pocket-cloud.html">
+              <img src="/assets/friends/pocket-cloud.webp" width="800" height="800" alt="Сиреневая карманная туча с тремя синими каплями" loading="lazy" decoding="async">
+              <span class="friends-caption">Как завести карманную тучу</span>
+            </a>
+          </li>
+          <li class="friends-gallery__sock">
+            <a class="friends-gallery__link" href="./stories/sock.html">
+              <img src="/assets/friends/sock.webp" width="800" height="800" alt="Синий носок без пары рядом с жёлтой пуговицей" loading="lazy" decoding="async">
+              <span class="friends-caption">Найди пару носку, у которого нет пары</span>
+            </a>
+          </li>
+        </ul>
+      </main>
+    </div>
+  </body>
+</html>

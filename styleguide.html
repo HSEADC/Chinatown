@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru" class="review-document">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="description" content="Сетка, шрифт и пластилиновые иллюстрации медиа «Цветули».">
+    <title>Стайлгайд — Цветули</title>
+    <link rel="icon" href="/assets/sun.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/plant-review.css">
+    <script type="module" src="/site-motion.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#guide">К стайлгайду</a>
+    <div class="page-shell review-shell" id="top">
+      <header class="site-header">
+        <a class="site-name" href="./">Цветули</a>
+        <nav class="site-navigation" aria-label="Разделы медиа">
+          <a href="./friends.html">Подборки друзей</a>
+          <a aria-label="Ещё чо — статьи" href="./articles.html">Ещё чо</a>
+          <a href="./about.html">О проекте</a>
+        </nav>
+      </header>
+
+      <main class="styleguide-layout" id="guide" tabindex="-1">
+        <header>
+          <h1>Стайлгайд</h1>
+          <p>Фирстиль «Цветуль» на примере страницы о кислице.</p>
+        </header>
+
+        <section class="styleguide-type" aria-labelledby="type-title">
+          <h2 class="review-section-title" id="type-title">Типографика</h2>
+          <dl class="styleguide-type__list">
+            <div>
+              <dt>H1 <span>Bold 48/48 · прописные</span></dt>
+              <dd class="styleguide-type__h1">
+                <p>Кислица треугольная</p>
+                <p>Светлое место у окна</p>
+              </dd>
+            </div>
+            <div>
+              <dt>H2 <span>Bold 32/32 · −5%</span></dt>
+              <dd class="review-section-title">Узнать поближе</dd>
+            </div>
+            <div>
+              <dt>Large Text <span>Bold 48/48 · −8%</span></dt>
+              <dd class="review-lead">Кислица раскрывает листья днём и складывает их ночью.</dd>
+            </div>
+            <div>
+              <dt>Body <span>Regular 16/24</span></dt>
+              <dd>Кислица раскрывает листья днём и складывает их ночью.</dd>
+            </div>
+            <div>
+              <dt>Button <span>Regular 16/24 · капитель</span></dt>
+              <dd class="styleguide-type__buttons">
+                <a href="./friends.html">Подборки друзей</a>
+                <a class="styleguide-type__underlined" href="./oxalis.html#full-article">Читать больше</a>
+              </dd>
+            </div>
+            <div>
+              <dt>Caption <span>Italic 14/16 · +1%</span></dt>
+              <dd class="review-caption" lang="la">Oxalis triangularis</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="styleguide-paper" aria-labelledby="paper-title">
+          <h2 class="review-section-title" id="paper-title">Бумага и пластилин</h2>
+          <figure>
+            <img src="/assets/plant-review/oxalis-768.webp" width="768" height="768" alt="Пластилиновая кислица с пурпурными листьями">
+            <figcaption class="review-caption">Мягкая тень отделяет плоскость листа. Пластилиновая кислица лежит поверх белого фона.</figcaption>
+          </figure>
+        </section>
+
+        <section class="styleguide-grid" aria-labelledby="grid-title">
+          <h2 class="review-section-title" id="grid-title">12 колонок</h2>
+          <p>Шапка, текст, иллюстрация и подвал привязаны к общим линиям. На широком экране поля по 24 пикселя, межколонник нулевой.</p>
+          <div class="styleguide-grid__columns" aria-hidden="true">
+            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+            <span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span>
+          </div>
+        </section>
+      </main>
+
+      <footer class="review-footer" aria-label="О проекте и навигация">
+        <a class="review-footer__brand" href="./">Цветули</a>
+        <p class="review-footer__about">Медиа об общении, дружбе и необычных компаньонах.</p>
+        <nav class="review-footer__navigation" aria-label="Навигация в подвале">
+          <a href="./articles.html">Статьи</a>
+          <a href="./styleguide.html" aria-current="page">Стайлгайд</a>
+        </nav>
+        <a class="review-footer__top" href="#top">Наверх <span aria-hidden="true">↑</span></a>
+      </footer>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,180 @@
+#passer-start { scroll-margin-block-start: 8rem; }
+
+.passer-page { position: relative; }
+
+.passer-layer {
+  --passer-size: clamp(5.25rem, 8vw, 7rem);
+  --passer-step: clamp(1.75rem, 4vw, 4rem);
+  --passer-rest: 5.5s;
+  --passer-exit-time: 3.3s;
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.passer-layer__anchor {
+  position: absolute;
+  inset: var(--passer-top) auto auto 0;
+  inline-size: 1px;
+  block-size: var(--passer-size);
+}
+
+.passer {
+  --passer-from: 0px;
+  --passer-to: var(--passer-step);
+  --passer-start: clamp(12px, var(--passer-left), calc(100% - var(--passer-size) - var(--passer-step) - 12px));
+  --passer-exit: 100%;
+  position: absolute;
+  inset-block-start: var(--passer-top);
+  inset-inline-start: var(--passer-start);
+  inline-size: var(--passer-size);
+  block-size: var(--passer-size);
+  pointer-events: none;
+}
+
+.passer[data-direction="left"] {
+  --passer-from: var(--passer-step);
+  --passer-to: 0px;
+  --passer-exit: calc(-1 * var(--passer-size));
+}
+
+.passer:not(:is([data-art-ready], [data-art-error])) { visibility: hidden; }
+.passer [hidden] { display: none; }
+.passer :is(button, a) { scroll-margin-block: 8rem 1rem; }
+
+.passer__body {
+  position: relative;
+  block-size: 100%;
+  transform: translateX(var(--passer-to));
+}
+
+.passer__trigger {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.passer__trigger:focus-visible {
+  outline: 2px solid #783268;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+
+.passer__name {
+  padding: .375rem .625rem;
+  background: #fff;
+  border: 1px solid currentColor;
+}
+
+.passer__pose {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+
+.passer__pose img {
+  display: block;
+  inline-size: 400%;
+  max-inline-size: none;
+  block-size: 100%;
+}
+
+.passer__message {
+  position: absolute;
+  inset: calc(100% + .25rem) auto auto var(--passer-message-offset, 0px);
+  inline-size: min(20rem, calc(100vw - 24px));
+  padding: .75rem 3.125rem .375rem .875rem;
+  border: 1px solid currentColor;
+  background: #fff;
+  color: #20201f;
+  font-size: 1rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+}
+
+.passer__message[data-side="above"] {
+  inset-block: auto calc(100% + .25rem);
+}
+
+.passer__message p { margin: 0; }
+
+.passer__message a {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  min-block-size: 44px;
+}
+
+.passer__close {
+  position: absolute;
+  inset: .125rem .125rem auto auto;
+  inline-size: 44px;
+  block-size: 44px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-size: 1.375rem;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .passer:is([data-art-ready], [data-art-error]) {
+    animation: passer-exit var(--passer-exit-time) steps(24, jump-end) var(--passer-rest) both paused;
+  }
+
+  .passer[data-art-ready] .passer__body {
+    animation: passer-cross 1.2s steps(4, jump-end) .18s both paused;
+  }
+
+  .passer[data-art-ready] .passer__pose img {
+    animation: passer-wobble 1.2s steps(1, end) .18s paused,
+               passer-wobble .66s steps(1, end) var(--passer-rest) 5 paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .passer:is([data-art-ready], [data-art-error]) {
+    animation: passer-hide 1ms step-end calc(var(--passer-rest) + var(--passer-exit-time)) both paused;
+  }
+}
+
+.passer[data-in-view="true"]:not(:focus-within, :has([aria-expanded="true"])),
+.passer[data-in-view="true"]:not(:focus-within, :has([aria-expanded="true"])) :is(.passer__body, .passer__pose img) {
+  animation-play-state: running;
+}
+
+@keyframes passer-cross {
+  from { transform: translateX(var(--passer-from)); }
+  to { transform: translateX(var(--passer-to)); }
+}
+
+@keyframes passer-exit {
+  from { inset-inline-start: var(--passer-start); }
+  to { inset-inline-start: var(--passer-exit); }
+}
+
+@keyframes passer-hide {
+  from { visibility: visible; }
+  to { visibility: hidden; }
+}
+
+@keyframes passer-wobble {
+  0%, 100% { transform: translateX(0); }
+  20%, 61% { transform: translateX(-25%); }
+  38% { transform: translateX(-50%); }
+  76% { transform: translateX(-75%); }
+}

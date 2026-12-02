@@ -1,75 +1,171 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="review-document">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#111111" />
-    <title>chinatown.site — медиа о нефорах</title>
-    <link rel="icon" href="./assets/favicon/favicon.ico" sizes="48x48" />
-    <link rel="icon" href="./assets/favicon/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="./assets/favicon/favicon-32.png" type="image/png" sizes="32x32" />
-    <link rel="apple-touch-icon" href="./assets/favicon/apple-touch-icon.png" />
-    <link rel="preload" href="./assets/fonts/Benzin-Bold.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="./assets/fonts/Benzin-Input-Bold.woff2" as="font" type="font/woff2" media="(min-width: 761px)" crossorigin />
-    <link rel="stylesheet" href="./styles.css" />
-    <link rel="stylesheet" href="./src/components/action-button.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="description" content="Цветули — русскоязычное медиа об общении, дружбе и необычных компаньонах.">
+    <title>Цветули — медиа о дружбе</title>
+    <link rel="icon" href="/assets/sun.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/plant-review.css">
+    <link rel="stylesheet" href="/home.css">
+    <script type="module" src="/home.js"></script>
+    <script type="module" src="/site-motion.js"></script>
   </head>
   <body>
-    <section class="intro intro--revealed" id="intro" aria-label="CHINATOWN.SITE — скоро">
-      <div class="intro__wall" aria-hidden="true">
-        <img src="./assets/video/concert.jpg" alt="" />
-        <img src="./assets/video/dj.jpg" alt="" />
-        <img src="./assets/video/concert.jpg" alt="" />
-        <img src="./assets/video/moscow.jpg" alt="" />
-        <img src="./assets/video/concert.jpg" alt="" />
-        <img src="./assets/video/dj.jpg" alt="" />
-      </div>
-      <div class="intro__sphere" id="intro-sphere" role="group" tabindex="0" aria-label="Видеосфера: перетаскивайте, чтобы осмотреться. Также работают стрелки на клавиатуре."></div>
-      <img class="intro__reference" src="./assets/figma/intro-background.png" alt="" aria-hidden="true" />
-      <div class="intro__shade" aria-hidden="true"></div>
-      <div class="intro__content" id="intro-content">
-        <h1 class="heading-1 intro__headline" id="intro-headline">
-          <span class="intro__line intro__faded">Скоро на</span>
-          <span class="intro__line"><a class="intro__site-link" href="https://chinatown.site" target="_blank" rel="noopener noreferrer" aria-description="Enter — открыть сайт. Пробел — скопировать ссылку." aria-keyshortcuts="Space">chinatown.site</a><span class="intro__faded">&nbsp;–</span></span>
-          <span class="intro__line intro__faded"><span class="intro__accent">медиа</span> о нефорах</span>
-        </h1>
-        <a class="text-button intro__about" id="intro-about" href="./about.html"><span>О НАС</span><img src="./assets/figma/intro-north-east.svg" alt="" aria-hidden="true" /></a>
-        <div class="intro__bottom">
-          <div class="intro__socials" aria-label="Социальные сети"><a href="https://t.me/chinatownsite" target="_blank" rel="noopener noreferrer">ТГ-КАНАЛ</a><a href="https://www.tiktok.com/@chinatownmedia" target="_blank" rel="noopener noreferrer">ТИКТОК</a></div>
-          <button class="action-button intro__whitelist" data-action-button id="intro-whitelist" type="button" aria-haspopup="dialog" aria-controls="subscribe-modal">ПОПАСТЬ В ВАЙТ-ЛИСТ</button>
-        </div>
-        <p class="intro__copy-status" id="intro-copy-status" role="status" aria-live="polite"></p>
-      </div>
-    </section>
-    <div class="subscribe-modal" id="subscribe-modal" hidden>
-      <div class="subscribe-modal__backdrop" data-close-modal></div>
-      <section class="subscribe-modal__panel" role="dialog" aria-modal="true" aria-labelledby="subscribe-title" aria-describedby="subscribe-description" tabindex="-1">
-        <div class="subscribe-modal__deco" aria-hidden="true">
-          <img src="./assets/figma/subscribe-star.svg" alt="" width="673.132" height="676.456" />
-        </div>
-        <div class="subscribe-modal__head" aria-hidden="true">
-          <img src="./assets/figma/subscribe-head.webp" alt="" width="640" height="653" decoding="async" />
-        </div>
-        <div class="subscribe-modal__body">
-          <div>
-            <h2 id="subscribe-title">держим связь</h2>
-            <p id="subscribe-description"><strong>подпишись на нас, чтобы участвовать в розыгрыше мерча,</strong> а&nbsp;также&nbsp;быть в курсе новостей медиа и тусовок на&nbsp;китай-городе.</p>
+    <a class="skip-link" href="#materials">К материалам</a>
+
+    <div class="page-shell review-shell home-shell" id="top">
+      <header class="site-header">
+        <a class="site-name" href="./" aria-current="page">Цветули</a>
+        <nav class="site-navigation" aria-label="Разделы медиа">
+          <a href="./friends.html">Подборки друзей</a>
+          <a aria-label="Ещё чо — статьи" href="./articles.html">Ещё чо</a>
+          <a href="./about.html">О проекте</a>
+        </nav>
+      </header>
+
+      <main class="home-layout" id="materials" tabindex="-1">
+        <h1 class="home-heading">Цветули</h1>
+
+        <section class="home-feature" aria-label="Избранные материалы">
+          <div class="home-feature__track" id="feature-track">
+            <article class="feature-card" data-position="current">
+              <header class="feature-card__heading">
+                <h2 class="home-card-title">Как вещь становится другом</h2>
+                <p class="home-card-meta"><span>О дружбе</span><span>Альбина Сексова</span><span>5 минут</span></p>
+              </header>
+              <p class="feature-card__intro">Почему один камень мы оставляем на дороге, а другой несём домой? Три истории о вещах, которым мы даём имена, придумываем характер и находим место рядом с собой.</p>
+              <img class="feature-card__cover"
+                src="/assets/friends/sock.webp"
+                srcset="/assets/home/sock-480.webp 480w, /assets/friends/sock.webp 800w, /assets/home/sock-1254.webp 1254w"
+                sizes="(max-width: 46rem) min(30rem, calc(100vw - 64px)), (width < 60rem) calc(33.333vw - 26.667px), calc(33.333vw - 16px - clamp(16px, 1.25vw, 24px))"
+                width="1254" height="1254" alt="Синий пластилиновый носок рядом с жёлтой пуговицей" fetchpriority="high">
+              <a class="home-card-link feature-card__link" href="./object-friend.html" aria-label="Читать больше о том, как вещь становится другом">Читать больше</a>
+            </article>
+
+            <article class="feature-card" data-position="next" inert>
+              <header class="feature-card__heading">
+                <h2 class="home-card-title">Ракушка, с которой можно помолчать</h2>
+                <p class="home-card-meta"><span>Подборки друзей</span><span>Находки</span></p>
+              </header>
+              <p class="feature-card__intro">У ракушки на полке может быть своя история. Вспомни, откуда она у тебя, и найди ей место среди вещей, которые хочется держать рядом.</p>
+              <img class="feature-card__cover" src="/assets/friends/seashell.webp" width="800" height="800" alt="Розово-оранжевая ракушка из пластилина" decoding="async">
+              <a class="home-card-link feature-card__link" href="./stories/seashell.html" aria-label="Читать больше о ракушке">Читать больше</a>
+            </article>
+
+            <article class="feature-card" data-position="previous" inert>
+              <header class="feature-card__heading">
+                <h2 class="home-card-title">Знакомьтесь, это Лёша. Он камень</h2>
+                <p class="home-card-meta"><span>О дружбе</span><span>Находки</span></p>
+              </header>
+              <p class="feature-card__intro">У камня с прогулки появляется имя, шарф и место на полке. Составляем ему короткую биографию.</p>
+              <img class="feature-card__cover" src="/assets/articles/stone-v2.webp" width="1254" height="1254" alt="Сине-серый пластилиновый камень Лёша в коралловом шарфе" loading="lazy" decoding="async">
+              <a class="home-card-link feature-card__link" href="./stories/stone.html" aria-label="Читать больше о камне Лёше">Читать больше</a>
+            </article>
           </div>
-          <form class="subscribe-modal__form" id="subscribe-form" action="https://formspree.io/f/xkjjgwgy" method="POST" novalidate>
-            <label class="visually-hidden" for="subscribe-email">электропочта</label>
-            <input class="email-field" id="subscribe-email" name="email" type="email" placeholder="ЭЛЕКТРОПОЧТА" autocomplete="email" inputmode="email" aria-describedby="subscribe-status" required />
-            <button class="action-button" data-action-button type="submit">ПОДПИСАТЬСЯ</button>
-            <p class="subscribe-modal__status" id="subscribe-status" role="status" aria-live="polite"></p>
-          </form>
-        </div>
-        <button class="subscribe-modal__close" id="subscribe-close" type="button" aria-label="Закрыть окно"><img src="./assets/figma/subscribe-close.svg" alt="" aria-hidden="true" /></button>
-      </section>
+
+          <div class="home-feature__controls" role="group" aria-label="Перелистывание материалов" hidden>
+            <button type="button" class="home-feature__button" data-step="-1" aria-controls="feature-track" aria-label="Предыдущий материал">←</button>
+            <button type="button" class="home-feature__button" data-step="1" aria-controls="feature-track" aria-label="Следующий материал">→</button>
+          </div>
+          <p class="home-visually-hidden" role="status" id="feature-status"></p>
+        </section>
+
+        <section class="home-feed" aria-label="Материалы и идеи">
+          <article class="home-editorial">
+            <img class="home-editorial__cover" src="/assets/home/frog.webp" width="680" height="680" alt="Зелёная пластилиновая лягушка с оранжевым ртом" loading="lazy" decoding="async">
+            <h2 class="home-card-title home-editorial__text home-editorial__title">
+              <a href="./stories/frog.html">Лягушка для важных разговоров</a>
+            </h2>
+          </article>
+
+          <article class="home-editorial">
+            <img class="home-editorial__cover" src="/assets/home/tea.webp" width="900" height="900" alt="Бирюзовая чашка с чаем на красном блюдце рядом с пустым сиреневым блюдцем" loading="lazy" decoding="async">
+            <div class="home-editorial__text home-editorial__text--feature">
+              <header class="home-editorial__heading">
+                <h2 class="home-card-title">Пригласи невидимого друга на чай</h2>
+                <p class="home-card-meta"><span>О дружбе</span><span>Идея на вечер</span></p>
+                <p class="home-editorial__intro">Поставь на стол два блюдца. На одном будет твой чай, а второе подождёт гостя. Пока чай остывает, придумай, о чём вы поговорите.</p>
+              </header>
+              <a class="home-card-link" href="./stories/invisible-tea.html" aria-label="Читать больше о чаепитии с невидимым другом">Читать больше</a>
+            </div>
+          </article>
+
+          <article class="home-editorial">
+            <img class="home-editorial__cover" src="/assets/editorial/key.webp" width="800" height="800" alt="Пластилиновый ключ с бирюзовой головкой" loading="lazy" decoding="async">
+            <div class="home-editorial__text">
+              <h2 class="home-visually-hidden">Что осталось в карманах старого пальто</h2>
+              <p class="home-editorial__excerpt">Карман старого пальто похож на ящик, о котором забыли. Ключ, пуговица или старый билет могут вернуть к вполне конкретному утру или дороге домой.</p>
+              <a class="home-card-link" href="./stories/coat-pockets.html" aria-label="Читать больше о находках в карманах старого пальто">Читать больше</a>
+            </div>
+          </article>
+        </section>
+
+        <section class="home-friends" aria-labelledby="home-friends-title">
+          <header class="home-friends__heading">
+            <h2 class="home-card-title" id="home-friends-title">Твои возможные друзья</h2>
+            <a class="home-card-link home-friends__more" href="./friends.html">Все друзья</a>
+          </header>
+          <ul class="home-friends__rail" role="list">
+            <li class="home-card">
+              <a class="home-friends__card" href="./stories/frog.html">
+                <h3 class="home-card-title">Лягушка для важных разговоров</h3>
+                <img class="home-card__cover" src="/assets/home/frog.webp" width="680" height="680" alt="" loading="lazy" decoding="async">
+              </a>
+            </li>
+            <li class="home-card">
+              <a class="home-friends__card" href="./stories/alarm-clock.html">
+                <h3 class="home-card-title">Будильник, который ждёт тебя</h3>
+                <img class="home-card__cover" src="/assets/friends/alarm-clock.webp" width="800" height="800" alt="" loading="lazy" decoding="async">
+              </a>
+            </li>
+            <li class="home-card">
+              <a class="home-friends__card" href="./oxalis.html">
+                <h3 class="home-card-title">Кислица треугольная</h3>
+                <img class="home-card__cover" src="/assets/plant-review/oxalis-768.webp" width="768" height="768" alt="" loading="lazy" decoding="async">
+              </a>
+            </li>
+            <li class="home-card">
+              <a class="home-friends__card" href="./stories/brick.html">
+                <h3 class="home-card-title">Чем заняться вдвоём с кирпичом</h3>
+                <img class="home-card__cover" src="/assets/articles/brick.webp" width="1254" height="1254" alt="" loading="lazy" decoding="async">
+              </a>
+            </li>
+            <li class="home-card">
+              <a class="home-friends__card" href="./stories/matchbox.html">
+                <h3 class="home-card-title">Друг из спичечного коробка</h3>
+                <img class="home-card__cover" src="/assets/friends/matchbox.webp" width="1254" height="1254" alt="" loading="lazy" decoding="async">
+              </a>
+            </li>
+            <li class="home-card">
+              <a class="home-friends__card" href="./stories/pocket-cloud.html">
+                <h3 class="home-card-title">Карманная туча</h3>
+                <img class="home-card__cover" src="/assets/friends/pocket-cloud.webp" width="800" height="800" alt="" loading="lazy" decoding="async">
+              </a>
+            </li>
+            <li class="home-card">
+              <a class="home-friends__card" href="./stories/sock.html">
+                <h3 class="home-card-title">Носок без пары</h3>
+                <img class="home-card__cover" src="/assets/friends/sock.webp" width="800" height="800" alt="" loading="lazy" decoding="async">
+              </a>
+            </li>
+          </ul>
+        </section>
+      </main>
+
+      <footer class="review-footer home-footer" aria-label="О проекте и навигация">
+        <a class="review-footer__brand" href="./">Цветули</a>
+        <p class="review-footer__about">Медиа об общении, дружбе и необычных компаньонах.</p>
+        <nav class="review-footer__navigation" aria-label="Навигация в подвале">
+          <a href="./about.html">О проекте</a>
+          <a href="./articles.html">Статьи</a>
+          <a href="./friends.html">Подборки друзей</a>
+          <a href="./styleguide.html">Стайлгайд</a>
+        </nav>
+        <a class="review-footer__top" href="#top">Наверх <span aria-hidden="true">↑</span></a>
+      </footer>
     </div>
-    <script type="module" src="./src/focus-modality.js"></script>
-    <script type="module" src="./src/intro.js"></script>
-    <script type="module" src="./src/subscribe-modal.js"></script>
-    <script type="module" src="./src/site-cursor.js"></script>
-    <script type="module" src="./src/dev-tools.js"></script>
-    <script type="module" src="./src/mat-gate.js"></script>
   </body>
 </html>

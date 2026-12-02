@@ -1,0 +1,54 @@
+:root {
+  --motion-paper: cubic-bezier(.22, .72, .24, 1);
+  --motion-ease-in-out: cubic-bezier(0.85, 0, 0.15, 1);
+  --motion-header-time: 220ms;
+  --motion-card-time: 380ms;
+  --motion-card-hover-time: 200ms;
+}
+
+.site-header[data-scroll-header] {
+  transition: translate var(--motion-header-time) var(--motion-paper);
+}
+
+.site-header[data-withdrawn]:not(:focus-within) {
+  translate: 0 calc(-100% - 9px);
+  pointer-events: none;
+}
+
+.site-header[data-scroll-header]:focus-within { transition: none; }
+
+@keyframes card-arrival {
+  from { opacity: .8; transform: translateY(.625rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-card-arrival]:not(:focus-within) {
+    animation: card-arrival var(--motion-card-time) var(--motion-paper) var(--card-delay, 0ms) backwards;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :root { --motion-card-lift: 4px; }
+
+  :is(.home-card, .story-card:has(> a, > summary, > h3 > a), .friends-gallery__link, .friend-card) {
+    position: relative;
+    transition: translate var(--motion-card-hover-time) var(--motion-ease-in-out);
+
+    &:hover:not([inert]) {
+      translate: 0 calc(-1 * var(--motion-card-lift));
+
+      &::after {
+        /* Keep the original bottom edge hovered while the card moves up. */
+        content: "";
+        position: absolute;
+        inset: 100% 0 auto;
+        block-size: var(--motion-card-lift);
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header[data-scroll-header] { transition: none; }
+}

@@ -1,19 +1,14 @@
 import { cp, mkdir, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 
-import { writeStaticArticle } from './generate-article.mjs';
+const projectRoot = fileURLToPath(new URL('../', import.meta.url));
+const output = join(projectRoot, 'dist');
 
-await writeStaticArticle();
-const dist = new URL('../dist/', import.meta.url);
-
-await rm(dist, { recursive: true, force: true });
-await mkdir(dist, { recursive: true });
-for (const file of ['index.html', 'about.html', 'article.html', 'glitch-test.html', 'components.html', 'component-preview.html', 'components.css', 'styles.css', 'media.css', 'landing.css', 'article.css', 'scene-rail.css', 'light-editor.css', 'dev-panel.css']) {
-  await cp(new URL(`../${file}`, import.meta.url), new URL(`../dist/${file}`, import.meta.url));
+await rm(output, { recursive: true, force: true });
+await mkdir(output, { recursive: true });
+for (const file of ['index.html', 'style.css', 'site-header.css', 'app.js', 'thicket-wall.js', 'articles.html', 'articles.css', 'motion.html', 'motion.css', 'motion.js', 'motion-transport.js', 'passersby.css', 'passersby.js']) {
+  await cp(join(projectRoot, file), join(output, file));
 }
-await cp(new URL('../src/', import.meta.url), new URL('../dist/src/', import.meta.url), { recursive: true });
-await cp(new URL('../docs/', import.meta.url), new URL('../dist/docs/', import.meta.url), { recursive: true });
-await cp(new URL('../assets/', import.meta.url), new URL('../dist/assets/', import.meta.url), {
-  recursive: true,
-});
-console.log(`Built static site in ${fileURLToPath(dist)}`);
+await cp(join(projectRoot, 'public'), output, { recursive: true });
+console.log('Собран статический сайт: dist/');

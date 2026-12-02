@@ -1,0 +1,139 @@
+{
+  "fps": 12,
+  "duration": 3,
+  "sequence": [
+    0,
+    0,
+    0,
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    24,
+    24,
+    24,
+    26,
+    28,
+    30,
+    32,
+    34,
+    36,
+    38,
+    40,
+    42,
+    44,
+    46,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "poses": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    26,
+    28,
+    30,
+    32,
+    34,
+    36,
+    38,
+    40,
+    42,
+    44,
+    46
+  ],
+  "plants": [
+    {
+      "id": "oxalis",
+      "name": "Кислица",
+      "latin": "Oxalis triangularis",
+      "gesture": "Собирает крылья",
+      "description": "Восемь воздушных групп, по три треугольных листочка в каждой. Они чуть складываются и снова раскрываются; тонкие черешки сгибаются по-разному. Пурпурная форма без утверждения точного сорта.",
+      "sources": [
+        {
+          "title": "NC State Extension",
+          "url": "https://plants.ces.ncsu.edu/plants/oxalis-triangularis/"
+        },
+        {
+          "title": "University of Arkansas",
+          "url": "https://www.uaex.uada.edu/yard-garden/resource-library/plant-week/purple-leafed-oxalis.aspx"
+        }
+      ],
+      "files": {
+        "loop-512.webm": 275468,
+        "loop-512.mp4": 511298,
+        "loop-768.webm": 507378,
+        "loop-768.mp4": 1010833
+      }
+    },
+    {
+      "id": "nepenthes",
+      "name": "Непентес",
+      "latin": "Nepenthes × ventrata",
+      "gesture": "Подтягивает кувшинчики",
+      "description": "Четыре полые ловушки следуют за изгибами своих усиков. Ободки и отдельные крышечки сохраняют форму; ловушки остаются открытыми. Молодой свёрнутый лист и завиток двигаются каждый в своём ритме.",
+      "sources": [
+        {
+          "title": "NParks",
+          "url": "https://www.nparks.gov.sg/florafaunaweb/flora/6/9/6989"
+        },
+        {
+          "title": "Indiana University",
+          "url": "https://greenhouse.biology.indiana.edu/features/carnivores/Nepenthes-sp.html"
+        }
+      ],
+      "files": {
+        "loop-512.webm": 227657,
+        "loop-512.mp4": 431170,
+        "loop-768.webm": 411864,
+        "loop-768.mp4": 828934
+      }
+    },
+    {
+      "id": "haworthia",
+      "name": "Хавортия",
+      "latin": "Haworthia cooperi var. truncata",
+      "gesture": "Собирается поближе",
+      "description": "Плотная розетка с округлыми светлыми оконцами и маленькой дочерней розеткой. Листья немного поворачиваются к центру, не меняя объём. Мятные пластилиновые вставки условно передают природные просвечивающие оконца.",
+      "sources": [
+        {
+          "title": "NParks",
+          "url": "https://www.nparks.gov.sg/florafaunaweb/flora/4/2/4248"
+        },
+        {
+          "title": "RHS",
+          "url": "https://www.rhs.org.uk/plants/155369/haworthia-cooperi/details"
+        }
+      ],
+      "files": {
+        "loop-512.webm": 241717,
+        "loop-512.mp4": 497542,
+        "loop-768.webm": 462213,
+        "loop-768.mp4": 1053395
+      }
+    }
+  ]
+}

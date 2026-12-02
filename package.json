@@ -1,14 +1,22 @@
 {
-  "name": "chinatown-media",
+  "name": "cvetuli",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
+  "description": "Статический сайт медиа «Цветули»",
   "scripts": {
-    "dev": "node scripts/serve.mjs",
-    "build": "node scripts/build.mjs",
-    "test": "node --test",
-    "article:generate": "node scripts/generate-article.mjs",
-    "video:prepare": "node scripts/prepare-videos.mjs",
-    "mat:mask": "node scripts/mask-profanity.mjs",
-    "mat:check": "node scripts/mask-profanity.mjs --check"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "node --check app.js && node --check home.js && node --check site-motion.js && node --check site-clock.js && node --check scripts/render-stories.mjs && node --check thicket-wall.js && node --check motion.js && node --check motion-transport.js && node --check passersby.js && node --check scripts/serve.mjs && node --check scripts/build.mjs && node --check scripts/render-motion.mjs && node --check scripts/check-motion.mjs && node --check scripts/inspect-motion.mjs && node scripts/check.mjs && node --test tests/*.test.mjs",
+    "motion:render": "node scripts/render-motion.mjs",
+    "motion:check": "node scripts/check-motion.mjs",
+    "motion:inspect": "node scripts/inspect-motion.mjs"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.0"
   }
 }
