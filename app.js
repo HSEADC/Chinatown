@@ -1,8 +1,12 @@
-const careDetails = document.querySelector('#care-details');
-if (careDetails) {
-  document.querySelector('.review-read-more')?.addEventListener('click', () => {
-    careDetails.open = true;
-  });
+const disclosure = document.querySelector('.review-disclosure');
+if (disclosure) {
+  function revealLinkedText() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target && disclosure.contains(target)) disclosure.open = true;
+  }
+
+  revealLinkedText();
+  addEventListener('hashchange', revealLinkedText);
 }
 
 document.querySelector('.review-sheet')?.addEventListener('focusin', (event) => {

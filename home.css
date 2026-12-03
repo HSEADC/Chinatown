@@ -179,7 +179,7 @@
   justify-content: center;
   justify-self: center;
   min-block-size: 2.75rem;
-  padding-inline: .5rem;
+  padding: var(--control-padding);
   text-transform: uppercase;
   text-align: center;
   text-decoration-thickness: .055em;
@@ -213,7 +213,7 @@
   place-items: center;
   min-inline-size: 2.75rem;
   min-block-size: 2.75rem;
-  padding: 0;
+  padding: var(--control-padding);
   border: 0;
   background: var(--paper);
   color: var(--ink);
@@ -252,7 +252,12 @@
 }
 
 .home-editorial__title { max-inline-size: 26.25rem; }
-.home-editorial__title a { text-decoration: none; }
+.home-editorial__title a {
+  display: inline-block;
+  margin: calc(-1 * var(--control-padding));
+  padding: var(--control-padding);
+  text-decoration: none;
+}
 
 .home-editorial__text--feature {
   grid-template-rows: auto 1fr;
@@ -304,7 +309,7 @@
   column-gap: 1rem;
 }
 
-.home-friends__more { padding-inline: 0; }
+.home-friends__more { margin-inline-end: calc(-1 * var(--control-padding)); }
 
 .home-friends__rail {
   grid-column: 1 / -1;
@@ -361,7 +366,7 @@
   block-size: 100%;
 }
 
-.home-footer .review-footer__navigation { grid-column: 9 / 12; gap: .25rem 1rem; }
+.home-footer .review-footer__navigation { grid-column: 9 / 12; }
 .home-footer .review-footer__top { grid-column: 12 / -1; }
 
 .home-story {
@@ -379,8 +384,8 @@
 .home-story__text h2 { margin-block: 1.5em .35em; line-height: 1.1; }
 .home-story__text > :first-child { margin-block-start: 0; }
 .home-story__text p + p { margin-block-start: .75em; }
-.home-story__text nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-block-start: 1.5rem; }
-.home-story__text nav a { display: inline-flex; align-items: center; min-block-size: 2.75rem; }
+.home-story__text nav { display: flex; flex-wrap: wrap; margin-block-start: 1.5rem; margin-inline-start: calc(-1 * var(--control-padding)); }
+.home-story__text nav a { display: inline-flex; align-items: center; min-block-size: 2.75rem; padding: var(--control-padding); }
 
 @media (width < 70rem) {
   .feature-card__intro { grid-column: 2 / -1; text-align: start; line-height: 1; }

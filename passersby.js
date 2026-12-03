@@ -5,16 +5,6 @@ const visitCooldown = 3 * 60 * 1000;
 const cooldownKey = 'cvetuli:last-passer';
 const preview = new URLSearchParams(location.search).get('passer') === 'preview';
 
-if (document.querySelector('.articles-layout')) {
-  function openLinkedStory() {
-    const story = document.getElementById(location.hash.slice(1));
-    if (story instanceof HTMLDetailsElement) story.open = true;
-  }
-
-  openLinkedStory();
-  window.addEventListener('hashchange', openLinkedStory);
-}
-
 function recentlyMetPasser() {
   try {
     const time = Number(sessionStorage.getItem(cooldownKey));

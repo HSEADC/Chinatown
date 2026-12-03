@@ -37,21 +37,12 @@
   min-width: 0;
 }
 
-.story-card > summary,
 .story-card__link {
   display: block;
   color: inherit;
   cursor: pointer;
   text-decoration: none;
   scroll-margin-top: var(--articles-header-clearance);
-}
-
-.story-card > summary { list-style: none; }
-.story-card > summary::-webkit-details-marker { display: none; }
-
-.story-card > summary:focus-visible {
-  outline: 2px solid #783268;
-  outline-offset: 5px;
 }
 
 .story-card__heading {
@@ -67,12 +58,6 @@
 
 .story-card__heading span { justify-self: start; }
 
-.story-card[open] > summary .story-card__heading span {
-  text-decoration: underline;
-  text-decoration-thickness: .055em;
-  text-underline-offset: .1em;
-}
-
 .story-card__cover {
   display: block;
   width: 100%;
@@ -83,14 +68,11 @@
 
 .story-card--shadow .story-card__cover { object-position: right; }
 
-.story-card__preview,
 .story-card--text p {
   max-width: 38ch;
   font-size: 1rem;
   line-height: 1.45;
 }
-
-.story-card__preview { margin-block-start: .625rem; }
 
 .story-card--letter { grid-area: letter; }
 .story-card--apartment { grid-area: apartment; }
@@ -98,7 +80,6 @@
 .story-card--teddy { grid-area: teddy; }
 .story-card--sponge { grid-area: sponge; }
 .story-card--sculpture { grid-area: sculpture; }
-.story-card--stone { grid-area: stone; }
 
 .story-card--feature .story-card__heading {
   font-size: clamp(2.5rem, 7.3vw, 5rem);
@@ -109,8 +90,6 @@
 
 .articles-archive {
   margin-block-start: var(--articles-space);
-  padding-block-start: 1.25rem;
-  border-top: 1px solid var(--ink);
   row-gap: clamp(1.75rem, 4vw, 4rem);
 }
 
@@ -132,24 +111,29 @@
   align-self: start;
   display: grid;
   gap: .625rem;
-  padding-top: .75rem;
-  border-top: 1px solid var(--ink);
 }
 
 .story-card--text h3 { margin: 0; }
+.story-card--text h3 a {
+  display: inline-block;
+  margin: calc(-1 * var(--control-padding));
+  padding: var(--control-padding);
+  scroll-margin-block-start: var(--articles-header-clearance);
+}
 
 .articles-footer {
   display: flex;
   grid-column: 1 / -1;
   justify-content: flex-end;
   margin-top: var(--articles-space);
-  border-top: 1px solid var(--ink);
 }
 
 .articles-footer a {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
+  margin-inline-end: calc(-1 * var(--control-padding));
+  padding: var(--control-padding);
 }
 
 .story-card[id] { scroll-margin-block-start: var(--articles-header-clearance); }
@@ -162,8 +146,7 @@
     grid-template-areas:
       ". . . letter letter . . . apartment apartment . ."
       "brick brick brick brick brick brick brick brick brick teddy teddy ."
-      ". sponge sponge . . . . sculpture sculpture . . ."
-      ". . stone stone stone stone stone stone stone stone stone .";
+      ". sponge sponge . . . . sculpture sculpture . . .";
   }
 
   .articles-lead .story-card:not(.story-card--feature) .story-card__heading span {
@@ -181,7 +164,6 @@
   }
 
   .story-card--feature .story-card__heading span { padding-inline-end: .12em; }
-  .story-card--feature .story-card__preview { margin-inline-start: calc(100% * 4 / 9); }
 
   .story-card--archive { grid-column: span 4; }
   .story-card--archive .story-card__cover { max-width: 28rem; }
@@ -197,7 +179,7 @@
       "letter letter letter letter letter letter apartment apartment apartment apartment apartment apartment"
       "brick brick brick brick brick brick brick brick brick brick brick brick"
       "teddy teddy teddy teddy teddy teddy sponge sponge sponge sponge sponge sponge"
-      "sculpture sculpture sculpture sculpture stone stone stone stone stone stone stone stone";
+      "sculpture sculpture sculpture sculpture sculpture sculpture . . . . . .";
   }
 
   .story-card--letter,
@@ -207,10 +189,7 @@
 
   .story-card--apartment,
   .story-card--sponge,
-  .story-card--stone,
   .story-card--archive:nth-child(odd) { margin-inline-start: calc(var(--archive-gap) / 2); }
-
-  .story-card--stone .story-card__heading { font-size: clamp(1.875rem, 5vw, 4rem); }
 }
 
 @media (40rem <= width < 64rem) {

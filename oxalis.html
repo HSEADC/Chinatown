@@ -19,15 +19,15 @@
       <header class="site-header">
         <a class="site-name" href="./">Цветули</a>
         <nav class="site-navigation" aria-label="Разделы медиа">
-          <a href="./friends.html">Подборки друзей</a>
-          <a aria-label="Ещё чо — статьи" href="./articles.html">Ещё чо</a>
+          <a href="./friends.html" aria-current="location">Подборки друзей</a>
+          <a href="./articles.html">Статьи</a>
           <a href="./about.html">О проекте</a>
         </nav>
       </header>
 
       <main class="plant-review" aria-labelledby="plant-title">
         <header class="review-heading">
-          <a class="review-back" href="./articles.html" aria-label="К списку статей">
+          <a class="review-back" href="./friends.html" aria-label="К подборкам друзей">
             <img src="/assets/plant-review/back.svg" width="64" height="64" alt="">
           </a>
           <hgroup>
@@ -72,16 +72,14 @@
             <div class="review-excerpt">
               <p class="review-annotated"><span class="review-marker" aria-hidden="true">ℬ</span><span>Утром кислица раскрывает <strong>треугольные листья</strong>, а к ночи складывает их.</span></p>
               <p class="review-annotated"><span class="review-marker" aria-hidden="true">¶</span><span>Если листья поникли, сначала посмотри, раскрываются ли они <strong>на свету</strong> и подсохла ли земля.</span></p>
-              <a class="review-read-more" href="#full-article">Читать больше</a>
             </div>
-          </section>
-
-          <article class="review-article" id="full-article" tabindex="-1" aria-label="Подробнее о кислице треугольной">
-            <p class="review-body review-annotated"><span class="review-marker" aria-hidden="true">¶</span><span>Каждый <a href="https://plants.ces.ncsu.edu/plants/oxalis-triangularis/">тройчатый лист</a> держится на тонком черешке. Под землёй у кислицы <strong>чешуйчатые корневища</strong>, в них растение запасает воду и питательные вещества.</span></p>
-
-            <details class="review-care" id="care-details">
-              <summary>Свет, полив и период покоя</summary>
-              <div class="review-care__body">
+            <details class="review-disclosure" id="full-article">
+              <summary class="review-read-more">
+                <span>Читать больше</span>
+                <span>Свернуть</span>
+              </summary>
+              <div class="review-care__body" id="care-details">
+                <p class="review-body review-annotated"><span class="review-marker" aria-hidden="true">¶</span><span>Каждый <a href="https://plants.ces.ncsu.edu/plants/oxalis-triangularis/">тройчатый лист</a> держится на тонком черешке. Под землёй у кислицы <strong>чешуйчатые корневища</strong>, в них растение запасает воду и питательные вещества.</span></p>
                 <section aria-labelledby="light-title">
                   <h2 id="light-title">Свет</h2>
                   <p>Поставь кислицу там, где есть мягкое утреннее солнце. Подойдёт место у восточного окна. Если в середине дня на листья падают прямые лучи, прикрой окно лёгкой занавеской или отодвинь горшок.</p>
@@ -106,32 +104,30 @@
                     <li><a href="https://libguides.nybg.org/falseshamrock" lang="en">New York Botanical Garden · False Shamrock</a></li>
                   </ul>
                 </footer>
+                <p class="review-lead" id="review-lead">Листья сложились вечером? Утром посмотри, раскроются ли они на свету.</p>
               </div>
             </details>
-            <aside class="review-note" aria-label="Примечание">
-              <p class="review-lead" id="review-lead">Листья сложились вечером? Утром посмотри, раскроются ли они на свету.</p>
-            </aside>
-          </article>
+          </section>
 
           <section class="review-friends" aria-labelledby="friends-title">
             <h2 class="review-section-title" id="friends-title" tabindex="-1">Больше друзей</h2>
             <ul class="friends-strip" role="list" aria-label="Материалы о друзьях">
               <li>
-                <a class="friend-card" href="./stories/letter.html">
-                  <img src="/assets/plant-review/letter.webp" width="640" height="640" alt="" loading="lazy" decoding="async">
-                  <span>Письмо воображаемому другу</span>
+                <a class="friend-card" href="./stories/seashell.html">
+                  <img src="/assets/friends/seashell.webp" width="800" height="800" alt="" loading="lazy" decoding="async">
+                  <span>Ракушка, с которой можно помолчать</span>
                 </a>
               </li>
               <li>
-                <a class="friend-card" href="./stories/brick.html">
-                  <img src="/assets/articles/brick.webp" width="1254" height="1254" alt="" loading="lazy" decoding="async">
-                  <span>Чем заняться вдвоём, если один из вас — кирпич</span>
+                <a class="friend-card" href="./stories/stone.html">
+                  <img src="/assets/articles/stone-v2.webp" width="1254" height="1254" alt="" loading="lazy" decoding="async">
+                  <span>Знакомьтесь, это Лёша. Он камень</span>
                 </a>
               </li>
               <li>
-                <a class="friend-card" href="./stories/teddy.html">
-                  <img src="/assets/articles/teddy.webp" width="720" height="720" alt="" loading="lazy" decoding="async">
-                  <span>Плюшевый друг переезжает во взрослую жизнь</span>
+                <a class="friend-card" href="./stories/sock.html">
+                  <img src="/assets/friends/sock.webp" width="800" height="800" alt="" loading="lazy" decoding="async">
+                  <span>Найди пару носку, у которого нет пары</span>
                 </a>
               </li>
             </ul>

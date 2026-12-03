@@ -31,7 +31,7 @@
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   :root { --motion-card-lift: 4px; }
 
-  :is(.home-card, .story-card:has(> a, > summary, > h3 > a), .friends-gallery__link) {
+  :is(.home-card, .story-card:has(> a, > h3 > a), .friends-gallery__link) {
     position: relative;
     transition: translate var(--motion-card-hover-time) var(--motion-ease-in-out);
 
