@@ -322,8 +322,10 @@
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   scroll-padding-inline: var(--page-gutter-start) var(--page-gutter-end);
-  scrollbar-width: thin;
+  scrollbar-width: none;
 }
+
+.home-friends__rail::-webkit-scrollbar { display: none; }
 
 .home-friends__rail .home-card {
   aspect-ratio: 468 / 454;
