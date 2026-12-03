@@ -4,6 +4,7 @@
   color-scheme: light;
   --paper: #fff;
   --ink: #000;
+  --paper-shadow-card: 0 3px 5px 0 rgb(var(--paper-shadow-color) / 6%);
   --font: "Plant Narrow", "Arial Narrow", "Liberation Sans Narrow", "Nimbus Sans Narrow", sans-serif;
   --text: 1rem;
   --title: 2.5rem;

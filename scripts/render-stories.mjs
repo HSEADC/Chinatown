@@ -25,12 +25,13 @@ function renderParagraph(text, marker) {
 }
 
 function renderSections(sections, isArticle) {
+  const indent = isArticle ? '            ' : '                  ';
   return sections.map(([heading, ...paragraphs], index) => {
     const id = `section-${index + 1}`;
-    return `            <section aria-labelledby="${id}">
-              <h2${isArticle ? ' class="review-section-title"' : ''} id="${id}">${escapeHtml(heading)}</h2>
-${paragraphs.map((text) => `              ${renderParagraph(text, isArticle ? '' : '¶')}`).join('\n')}
-            </section>`;
+    return `${indent}<section aria-labelledby="${id}">
+${indent}  <h2${isArticle ? ' class="review-section-title"' : ''} id="${id}">${escapeHtml(heading)}</h2>
+${paragraphs.map((text) => `${indent}  ${renderParagraph(text, isArticle ? '' : '¶')}`).join('\n')}
+${indent}</section>`;
   }).join('\n');
 }
 
@@ -96,9 +97,11 @@ ${preview}
                 <span>Читать больше</span>
                 <span>Свернуть</span>
               </summary>
-              <div class="review-care__body">
+              <div class="review-disclosure__content">
+                <div class="review-care__body">
 ${renderSections(sections, false)}
-                <p class="review-lead" id="review-lead">${escapeHtml(opening)}</p>
+                  <p class="review-lead" id="review-lead">${escapeHtml(opening)}</p>
+                </div>
               </div>
             </details>
           </section>

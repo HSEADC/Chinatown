@@ -1,5 +1,38 @@
 const disclosure = document.querySelector('.review-disclosure');
 if (disclosure) {
+  const summary = disclosure.querySelector('summary');
+  const content = disclosure.querySelector('.review-disclosure__content');
+  const body = content.querySelector('.review-care__body');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let reveal;
+  let fade;
+
+  function stopReveal() {
+    reveal?.cancel();
+    fade?.cancel();
+    reveal = fade = undefined;
+    delete disclosure.dataset.revealing;
+  }
+
+  summary.addEventListener('click', () => {
+    stopReveal();
+    if (disclosure.open || motion.matches || typeof content.animate !== 'function') return;
+
+    // Let the native disclosure open before measuring, then animate before the next paint.
+    requestAnimationFrame(() => {
+      if (!disclosure.open || motion.matches || reveal) return;
+      const height = body.offsetHeight;
+      const duration = Math.min(850, Math.max(360, height * 1.25));
+      disclosure.dataset.revealing = '';
+      fade = body.animate({ maskPosition: ['0% 100%', '0% 0%'] }, duration);
+      reveal = content.animate({ blockSize: ['0px', `${height}px`] }, duration);
+      reveal.addEventListener('finish', stopReveal, { once: true });
+    });
+  });
+
+  motion.addEventListener('change', stopReveal);
+  addEventListener('resize', stopReveal, { passive: true });
+
   function revealLinkedText() {
     const target = document.getElementById(location.hash.slice(1));
     if (target && disclosure.contains(target)) disclosure.open = true;

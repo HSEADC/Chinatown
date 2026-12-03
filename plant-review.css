@@ -4,10 +4,11 @@
   --review-anchor-offset: calc(var(--review-masthead-height) + var(--article-masthead-size, var(--review-title-height)) + 1.5rem);
   --review-display: clamp(1.75rem, 2.5vw, 3rem);
   --review-section-gap: clamp(4rem, 6.667vw, 8rem);
-  --review-paper-shadow: 0 2px 6px rgb(0 0 0 / 15%);
   --review-muted: #595959;
   --review-marker-size: 2.25rem;
 }
+
+.review-document:has(.review-disclosure) { scrollbar-gutter: stable; }
 
 .review-shell {
   --page-gutter-start: max(1.5rem, env(safe-area-inset-left, 0px));
@@ -48,7 +49,7 @@
   inset: 0 calc(-1 * var(--page-gutter-end)) 0 calc(var(--review-column) / 4);
   z-index: -1;
   background: var(--paper);
-  box-shadow: var(--review-paper-shadow);
+  box-shadow: var(--paper-shadow-card);
 }
 
 .review-back {
@@ -113,14 +114,23 @@
   display: grid;
   place-items: center;
   min-width: 0;
-  height: 100svh;
   margin-inline-start: calc(-1 * var(--page-gutter-start));
 }
 
 @media (width >= 60rem) and (height > 33rem) {
   /* The title keeps its place under the moving masthead. The sheet covers the space above it. */
   .review-heading::before { inset-block-start: calc(-1 * var(--review-masthead-height)); }
-  .review-stage { margin-block-start: calc(-1 * var(--review-masthead-height)); }
+  /* The sticky point stays inside the review even when the collapsed sheet is short. */
+  .review-stage {
+    block-size: 0;
+    margin-block-start: calc(-1 * var(--review-masthead-height));
+  }
+  .review-stage .review-portrait {
+    position: absolute;
+    inset: 50svh auto auto 50%;
+    translate: -50% -50%;
+  }
+  .plant-review + .review-footer { position: relative; z-index: 1; }
 }
 
 .review-portrait {
@@ -143,12 +153,13 @@
 }
 
 .review-sheet::before {
+  --review-fold-offset: -2px 0;
   content: "";
   position: absolute;
   inset: 0 calc(-1 * var(--page-gutter-end)) 0 0;
   z-index: -1;
   background: var(--paper);
-  box-shadow: -2px 0 6px rgb(0 0 0 / 12%);
+  box-shadow: var(--review-fold-offset) 2px 0 rgb(var(--paper-shadow-color) / 5%);
 }
 
 .review-facts {
@@ -224,6 +235,7 @@
 .review-excerpt p + p { margin-block-start: 1rem; }
 
 .review-read-more {
+  display: grid;
   inline-size: fit-content;
   min-block-size: 2.75rem;
   margin: .25rem 0 0 calc(-1 * var(--control-padding));
@@ -239,8 +251,33 @@
 
 .review-read-more::-webkit-details-marker { display: none; }
 .review-read-more:focus-visible { outline: 2px solid #783268; outline-offset: 3px; }
+.review-read-more > span { grid-area: 1 / 1; }
 .review-disclosure:not([open]) .review-read-more > :last-child,
-.review-disclosure[open] .review-read-more > :first-child { display: none; }
+.review-disclosure[open] .review-read-more > :first-child { visibility: hidden; }
+
+.review-disclosure__content {
+  --review-marker-outset: calc(var(--review-marker-size) + .75rem);
+  margin-inline-start: calc(-1 * var(--review-marker-outset));
+  padding-inline-start: var(--review-marker-outset);
+}
+
+.review-disclosure[data-revealing] .review-disclosure__content { overflow: clip; }
+
+.review-disclosure[data-revealing] .review-care__body {
+  --review-line-fade: 1.75rem;
+  /* Include the paragraph markers in the opacity mask. */
+  margin-inline-start: calc(-1 * var(--review-marker-outset));
+  padding-inline-start: var(--review-marker-outset);
+  max-inline-size: calc(38rem + var(--review-marker-outset));
+  mask-image: linear-gradient(to bottom, #000 0 calc(50% - var(--review-line-fade) / 2), transparent calc(50% + var(--review-line-fade) / 2));
+  mask-size: 100% calc(200% + var(--review-line-fade));
+  mask-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes review-label-in { from { opacity: .6; } }
+  .review-disclosure[open] .review-read-more > :last-child { animation: review-label-in 140ms ease-out; }
+}
 
 .companion-review .review-portrait { object-fit: contain; }
 .companion-review .review-sheet {
@@ -460,7 +497,7 @@
 .styleguide-type__buttons a.styleguide-type__underlined { text-decoration: underline; }
 
 .styleguide-paper { grid-column: 9 / -1; }
-.styleguide-paper figure { margin-block-start: 1.5rem; padding: 1rem; box-shadow: var(--review-paper-shadow); }
+.styleguide-paper figure { margin-block-start: 1.5rem; padding: 1rem; box-shadow: var(--paper-shadow-card); }
 .styleguide-paper img { display: block; width: min(100%, 22rem); height: auto; margin-inline: auto; }
 .styleguide-paper figcaption { margin-block-start: .5rem; text-align: center; }
 
@@ -514,7 +551,6 @@
     position: static;
     grid-column: 1 / -1;
     grid-row: 2;
-    height: auto;
     margin: 0;
     padding-block: 1rem;
   }
@@ -529,9 +565,9 @@
 
   .review-sheet::before { display: none; }
   .companion-review .review-sheet::before {
+    --review-fold-offset: 0 -2px;
     display: block;
     inset-inline: calc(-1 * var(--page-gutter-start)) calc(-1 * var(--page-gutter-end));
-    box-shadow: 0 -2px 5px rgb(0 0 0 / 8%);
   }
   .review-facts { column-gap: 0; row-gap: 1.5rem; }
   .review-facts li:nth-child(n) { min-height: auto; }
@@ -545,6 +581,7 @@
     gap: .75rem;
   }
   .review-marker { position: static; }
+  .review-disclosure__content { --review-marker-outset: 0px; }
   .review-friends { grid-column: 2 / -1; margin-block-start: 0; }
   .review-footer__brand { grid-column: 1 / 7; }
   .review-footer__about { grid-column: 7 / -1; }
@@ -571,5 +608,4 @@
 @media (max-height: 33rem) {
   .review-document { --review-anchor-offset: calc(var(--site-masthead-size, 0px) + 1rem); }
   .review-heading, .review-stage { position: relative; top: auto; }
-  .review-stage { height: auto; }
 }

@@ -26,7 +26,6 @@
   --home-display: clamp(1.875rem, 2.5vw, 3rem);
   --home-title-line: 1;
   --home-feed-gap: clamp(3rem, 8.125vw, 9.75rem);
-  --home-card-shadow: 0 2px 8px rgb(0 0 0 / 15%);
   --home-feature-gap: clamp(1rem, 2.5vw, 3rem);
 }
 
@@ -70,16 +69,16 @@
 }
 
 .feature-card,
-.home-card {
+.home-friends__card {
   min-inline-size: 0;
   background: var(--paper);
-  box-shadow: var(--home-card-shadow);
 }
 
 .feature-card {
   display: grid;
   grid-column: 3 / 11;
   grid-row: 1;
+  box-shadow: 0 4px 8px 0 rgb(var(--paper-shadow-color) / 7%);
 }
 
 .feature-card__link {
@@ -334,11 +333,13 @@
 
 .home-friends__rail .home-card {
   aspect-ratio: 468 / 454;
+  min-inline-size: 0;
   min-block-size: 0;
 }
 
 .home-friends__card {
   display: grid;
+  box-shadow: var(--paper-shadow-card);
   grid-template-rows: auto minmax(0, 1fr);
   justify-items: center;
   row-gap: .25rem;
@@ -359,6 +360,25 @@
 }
 
 .home-friends__card:focus-visible { outline-offset: -2px; }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .home-friends__card {
+    position: relative;
+    transition: translate 140ms var(--motion-paper, ease-out);
+  }
+
+  :is(.home-card[data-rail-hover], .home-friends__rail:not([data-track-hover]) > .home-card:hover) > .home-friends__card {
+    translate: 0 calc(-1 * var(--motion-card-lift, 4px));
+  }
+
+  .home-friends__card::after {
+    /* Keep the original bottom edge of the link clickable during the lift. */
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    block-size: var(--motion-card-lift, 4px);
+  }
+}
 
 .home-friends__card .home-card__cover {
   inline-size: auto;

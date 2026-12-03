@@ -106,6 +106,59 @@ friendsRail?.addEventListener('focusin', (event) => {
   }
 });
 
+if (friendsRail) trackFriendHover(friendsRail);
+
+function trackFriendHover(rail) {
+  const hoverPreference = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  let pointer;
+  let hovered;
+  let frame = 0;
+
+  function updateHover() {
+    frame = 0;
+    const hit = pointer && hoverPreference.matches
+      ? document.elementFromPoint(pointer.x, pointer.y)?.closest('.home-card')
+      : null;
+    const next = hit?.parentElement === rail ? hit : null;
+    if (hovered === next) return;
+
+    hovered?.removeAttribute('data-rail-hover');
+    next?.setAttribute('data-rail-hover', '');
+    hovered = next;
+  }
+
+  function queueHover() {
+    if (!frame && (hovered || (pointer && hoverPreference.matches))) frame = requestAnimationFrame(updateHover);
+  }
+
+  function rememberPointer(event) {
+    if (event.pointerType === 'touch') return;
+    if (!pointer) rail.dataset.trackHover = '';
+    pointer = { x: event.clientX, y: event.clientY };
+    if (hovered || rail.contains(event.target)) queueHover();
+  }
+
+  function clearPointer() {
+    pointer = undefined;
+    queueHover();
+  }
+
+  // Scrolling can move new cards under a stationary cursor without refreshing :hover.
+  rail.addEventListener('scroll', queueHover, { passive: true });
+  addEventListener('scroll', queueHover, { passive: true });
+  addEventListener('pointermove', rememberPointer, { passive: true });
+  rail.addEventListener('pointerover', rememberPointer);
+  rail.addEventListener('wheel', (event) => {
+    if (!event.ctrlKey && !event.metaKey) rememberPointer(event);
+  }, { passive: true });
+  document.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'touch') clearPointer();
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', clearPointer);
+  addEventListener('blur', clearPointer);
+  hoverPreference.addEventListener('change', queueHover);
+}
+
 feature.addEventListener('keydown', (event) => {
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
