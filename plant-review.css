@@ -6,6 +6,7 @@
   --review-section-gap: clamp(4rem, 6.667vw, 8rem);
   --review-paper-shadow: 0 2px 6px rgb(0 0 0 / 15%);
   --review-muted: #595959;
+  --review-marker-size: 2.25rem;
 }
 
 .review-shell {
@@ -55,9 +56,10 @@
   grid-column: 1;
   display: grid;
   place-items: center;
+  align-self: center;
   justify-self: end;
-  width: clamp(2.75rem, 3.333vw, 4rem);
-  min-height: 2.75rem;
+  inline-size: clamp(2.75rem, 3.333vw, 4rem);
+  aspect-ratio: 1;
   margin-inline-end: clamp(0rem, 1.51vw, 1.8125rem);
 }
 
@@ -77,6 +79,8 @@
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
+
+.review-heading h1, .styleguide-type__h1 { line-height: 1.06; }
 
 .review-caption {
   font-size: .875rem;
@@ -178,10 +182,6 @@
 
 .review-intro {
   grid-column: 2 / 6;
-  display: grid;
-  grid-template-columns: subgrid;
-  align-items: start;
-  row-gap: 2rem;
 }
 
 .review-section-title {
@@ -191,51 +191,32 @@
   letter-spacing: -.05em;
 }
 
-.review-intro h2 { grid-column: 1 / -1; }
-
-.review-reading-tools {
-  grid-column: 1;
-  grid-row: 2;
-  display: grid;
-  justify-items: end;
-  gap: 1.75rem;
-  padding-inline-end: .5rem;
+.review-annotated {
+  position: relative;
+  min-block-size: var(--review-marker-size);
 }
 
-.review-reading-tools[hidden] { display: none; }
-
-.review-mode {
-  position: relative;
-  isolation: isolate;
+.review-marker {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: calc(100% + .75rem);
   display: grid;
   place-items: center;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-  padding: 0;
-  border: 0;
+  inline-size: var(--review-marker-size);
+  block-size: var(--review-marker-size);
   color: var(--paper);
-  background: transparent;
-  cursor: pointer;
-}
-
-.review-mode::before {
-  content: "";
-  position: absolute;
-  inset: .25rem;
-  z-index: -1;
   background: var(--ink);
+  font: 1rem/1 Georgia, serif;
+  user-select: none;
 }
-
-.review-mode:focus-visible::before { background: #422238; }
-.review-mode[aria-pressed="true"]::before { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px #aaa; }
 
 .review-excerpt {
-  grid-column: 2 / -1;
-  grid-row: 2;
-  padding-block-start: .5rem;
-  font-size: 1rem;
-  line-height: 1.5;
+  margin-block-start: clamp(1.25rem, 2.25vw, 2.5rem);
+  font-size: 1.125rem;
+  line-height: 1.55;
 }
+
+.review-excerpt p + p { margin-block-start: 1rem; }
 
 .review-read-more {
   display: flex;
@@ -243,7 +224,7 @@
   justify-content: center;
   width: fit-content;
   min-height: 2.75rem;
-  margin-inline: auto;
+  margin-block-start: .75rem;
   text-transform: uppercase;
 }
 
@@ -252,51 +233,39 @@
   min-width: 0;
 }
 
-.companion-review { grid-template-rows: auto auto 1fr; }
-.companion-review .review-stage { grid-row: 1 / 4; }
 .companion-review .review-portrait { object-fit: contain; }
 .companion-review .review-sheet {
-  grid-row: 3;
-  gap: clamp(2.5rem, 5vw, 5.5rem) 0;
-  padding-block-start: clamp(2.5rem, 4vw, 4rem);
+  row-gap: clamp(2.5rem, 4.5vw, 5rem);
 }
 
-.companion-deck {
-  display: grid;
-  grid-column: 7 / -1;
-  grid-row: 2;
-  grid-template-columns: subgrid;
-  padding-block-start: clamp(1.5rem, 3vw, 3.5rem);
+.companion-review .review-facts li {
+  min-block-size: 0;
+  align-items: center;
 }
 
-.companion-deck p {
-  grid-column: 2 / -1;
+.companion-review .review-facts p {
+  padding-block: .25rem;
   max-inline-size: 30ch;
-  font-size: clamp(1.375rem, 2.15vw, 2.625rem);
-  font-weight: 700;
-  line-height: 1.11;
+  font-size: clamp(1.375rem, 2.1vw, 2.5rem);
+  line-height: 1.08;
 }
 
-.companion-contents { margin: 0; padding-inline-start: 1.25rem; }
-.companion-contents li + li { margin-block-start: .25rem; }
 .companion-review .review-friends { margin-block-start: 0; }
-.companion-review .review-care__body { border-block-start: 1px solid #ccc; margin-block-start: 1.5rem; }
+.review-article > .review-care__body { padding-block-start: 0; }
+.review-note { margin-block-start: clamp(2rem, 3.5vw, 4rem); }
 
 .review-lead {
-  font-size: var(--review-display);
+  font-size: clamp(1.5rem, 2.05vw, 2.5rem);
   font-weight: 700;
-  line-height: 1.04;
-  letter-spacing: -.065em;
-  text-align: justify;
+  line-height: 1.1;
+  letter-spacing: -.035em;
+  text-wrap: pretty;
   overflow-wrap: anywhere;
 }
 
-.review-lead[data-reading-mode="regular"] {
-  font-size: clamp(1.125rem, 1.25vw, 1.5rem);
-  font-weight: 400;
+.review-body {
+  font-size: 1.125rem;
   line-height: 1.5;
-  letter-spacing: 0;
-  text-align: start;
 }
 
 .review-care { margin-block-start: 1.5rem; }
@@ -339,21 +308,15 @@
 }
 
 .friends-strip {
-  --friends-strip-gap: 2rem;
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: calc(2 * var(--review-column));
-  margin-block-start: calc(var(--friends-strip-gap) - var(--motion-card-lift, 0px));
-  margin-inline-end: calc(-1 * var(--page-gutter-end));
-  padding: var(--motion-card-lift, 0px) var(--page-gutter-end) .75rem 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.875rem, 1.667vw, 2rem);
+  margin-block-start: clamp(1.25rem, 1.667vw, 2rem);
+  padding: 0;
   list-style: none;
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
-  scroll-snap-type: inline proximity;
-  scrollbar-width: thin;
 }
 
-.friends-strip li { min-width: 0; scroll-snap-align: start; }
+.friends-strip li { min-width: 0; }
 
 .friend-card {
   display: block;
@@ -363,7 +326,7 @@
 }
 
 .friend-card img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
-.friend-card span { display: block; padding-inline: 0 clamp(1rem, 2.5vw, 3rem); line-height: 1.5; }
+.friend-card span { display: block; line-height: 1.5; overflow-wrap: anywhere; }
 .friend-card:focus-visible { outline-offset: -2px; }
 
 .review-footer {
@@ -515,12 +478,6 @@
     padding-block: 1rem;
   }
 
-  .companion-review { grid-template-rows: auto auto auto 1fr; }
-  .companion-review .review-stage { grid-row: 3; }
-  .companion-review .review-sheet { grid-row: 4; padding-block-start: 1.5rem; }
-  .companion-deck { grid-column: 1 / -1; padding-block-start: 1.5rem; }
-  .companion-deck p { grid-column: 2 / -1; padding-inline-end: .5rem; }
-
   .review-portrait { width: min(100%, 31rem); }
 
   .review-sheet {
@@ -530,16 +487,25 @@
   }
 
   .review-sheet::before { display: none; }
+  .companion-review .review-sheet::before {
+    display: block;
+    inset-inline: calc(-1 * var(--page-gutter-start)) calc(-1 * var(--page-gutter-end));
+    box-shadow: 0 -2px 5px rgb(0 0 0 / 8%);
+  }
   .review-facts { column-gap: 0; row-gap: 1.5rem; }
   .review-facts li:nth-child(n) { min-height: auto; }
   .review-facts img { grid-column: 1 / 3; justify-self: start; }
   .review-facts li p { grid-column: 3 / -1; padding-block: .25rem; line-height: 1.08; }
 
-  .review-intro { grid-column: 2 / 12; row-gap: 1.25rem; }
+  .review-intro { grid-column: 2 / 12; }
   .review-article { grid-column: 2 / 12; }
-  .review-lead { text-align: start; letter-spacing: -.04em; }
+  .review-annotated {
+    display: grid;
+    grid-template-columns: var(--review-marker-size) minmax(0, 1fr);
+    gap: .75rem;
+  }
+  .review-marker { position: static; }
   .review-friends { grid-column: 2 / -1; margin-block-start: 0; }
-  .friends-strip { --friends-strip-gap: 1.25rem; grid-auto-columns: calc(4 * var(--review-column)); }
   .review-footer__brand { grid-column: 1 / 7; }
   .review-footer__about { grid-column: 7 / -1; }
   .review-footer__navigation { grid-column: 1 / 9; }
@@ -553,11 +519,7 @@
   .review-next { display: none; }
   .review-facts img { width: 2.25rem; }
   .review-intro, .review-article, .review-friends { grid-column: 1 / -1; }
-  .companion-deck p { grid-column: 1 / -1; }
-  .review-intro h2 { grid-row: 1; }
-  .review-reading-tools { grid-column: 1 / -1; grid-row: 2; grid-auto-flow: column; justify-content: start; gap: .25rem; padding-inline-end: 0; }
-  .review-excerpt { grid-column: 1 / -1; grid-row: auto; padding-block-start: 0; }
-  .friends-strip { grid-auto-columns: calc(9 * var(--review-column)); }
+  .friends-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .review-footer__brand, .review-footer__about { grid-column: 1 / -1; }
   .review-footer__about { max-width: none; }
   .styleguide-type__list > div { grid-template-columns: minmax(0, 1fr); }

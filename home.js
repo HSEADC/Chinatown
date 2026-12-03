@@ -57,15 +57,23 @@ function stepBy(step, { announce = true } = {}) {
 
   slidePosition += step;
   const current = ((slidePosition % cards.length) + cards.length) % cards.length;
+  const activeCard = cards[current];
+  const activeLink = activeCard.querySelector('.feature-card__link');
   track.style.setProperty('--feature-slide-position', slidePosition);
+  activeCard.removeAttribute('aria-hidden');
+  activeLink.removeAttribute('tabindex');
+  if (focusWasInCard) activeLink.focus({ preventScroll: true });
+
   for (const [index, card] of cards.entries()) {
     const position = (index - current + cards.length) % cards.length;
     card.dataset.position = positions[position];
-    card.inert = position !== 0;
+    if (card !== activeCard) {
+      card.setAttribute('aria-hidden', 'true');
+      card.querySelector('.feature-card__link').tabIndex = -1;
+    }
   }
 
-  if (focusWasInCard) cards[current].querySelector('a').focus({ preventScroll: true });
-  status.textContent = announce ? cards[current].querySelector('h2').textContent : '';
+  status.textContent = announce ? activeCard.querySelector('h2').textContent : '';
   scheduleRotation();
 }
 
@@ -108,22 +116,7 @@ feature.addEventListener('keydown', (event) => {
 feature.addEventListener('pointerdown', () => { swiped = false; });
 
 feature.addEventListener('click', (event) => {
-  if (swiped && event.detail > 0) {
-    event.preventDefault();
-    return;
-  }
-  if (event.defaultPrevented || event.detail === 0 || event.target.closest('a, button')) return;
-
-  const selection = getSelection();
-  if (selection && !selection.isCollapsed && track.contains(selection.anchorNode)) return;
-
-  // Side cards are inert, so clicking one targets the carousel behind it.
-  const card = cards.find((item) => {
-    const { left, right, top, bottom } = item.getBoundingClientRect();
-    return event.clientX >= left && event.clientX < right
-      && event.clientY >= top && event.clientY < bottom;
-  });
-  if (card) stepBy(card.dataset.position === 'previous' ? -1 : 1);
+  if (swiped && event.detail > 0) event.preventDefault();
 });
 
 feature.addEventListener('wheel', (event) => {

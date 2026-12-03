@@ -69,19 +69,15 @@
 
           <section class="review-intro" aria-labelledby="intro-title">
             <h2 class="review-section-title" id="intro-title">Узнать поближе</h2>
-            <div class="review-reading-tools" role="group" aria-label="Размер вводного текста" hidden>
-              <button type="button" class="review-mode" data-reading-mode="expressive" aria-controls="review-lead" aria-pressed="true" aria-label="Крупный текст" title="Крупный текст">ℬ</button>
-              <button type="button" class="review-mode" data-reading-mode="regular" aria-controls="review-lead" aria-pressed="false" aria-label="Обычный размер текста" title="Обычный размер текста">❡</button>
-            </div>
             <div class="review-excerpt">
-              <p>Утром кислица раскрывает треугольные листья, а к ночи складывает их. Под землёй у неё чешуйчатые корневища. В них растение запасает воду и питательные вещества.</p>
-              <p>Если листья поникли, сначала посмотри, раскрываются ли они на свету и подсохла ли земля.</p>
+              <p class="review-annotated"><span class="review-marker" aria-hidden="true">ℬ</span><span>Утром кислица раскрывает <strong>треугольные листья</strong>, а к ночи складывает их.</span></p>
+              <p class="review-annotated"><span class="review-marker" aria-hidden="true">¶</span><span>Если листья поникли, сначала посмотри, раскрываются ли они <strong>на свету</strong> и подсохла ли земля.</span></p>
               <a class="review-read-more" href="#full-article">Читать больше</a>
             </div>
           </section>
 
           <article class="review-article" id="full-article" tabindex="-1" aria-label="Подробнее о кислице треугольной">
-            <p class="review-lead" id="review-lead" data-reading-mode="expressive">Кислица раскрывает <a href="https://plants.ces.ncsu.edu/plants/oxalis-triangularis/">тройчатые листья</a> днём и складывает их ночью. Каждый лист держится на тонком черешке. Под землёй чешуйчатые корневища запасают воду и питательные вещества.</p>
+            <p class="review-body review-annotated"><span class="review-marker" aria-hidden="true">¶</span><span>Каждый <a href="https://plants.ces.ncsu.edu/plants/oxalis-triangularis/">тройчатый лист</a> держится на тонком черешке. Под землёй у кислицы <strong>чешуйчатые корневища</strong>, в них растение запасает воду и питательные вещества.</span></p>
 
             <details class="review-care" id="care-details">
               <summary>Свет, полив и период покоя</summary>
@@ -112,6 +108,9 @@
                 </footer>
               </div>
             </details>
+            <aside class="review-note" aria-label="Примечание">
+              <p class="review-lead" id="review-lead">Листья сложились вечером? Утром посмотри, раскроются ли они на свету.</p>
+            </aside>
           </article>
 
           <section class="review-friends" aria-labelledby="friends-title">

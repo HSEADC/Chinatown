@@ -3,6 +3,7 @@ import { stories } from '../content/friend-stories.mjs';
 
 const root = new URL('../', import.meta.url);
 const bySlug = new Map(stories.map((story) => [story.slug, story]));
+const factIcons = ['friend-look.svg', 'friend-detail.svg', 'friend-do.svg'];
 
 const pathFor = ({ file, slug }) => file ?? `stories/${slug}.html`;
 export const storyPages = stories.map(pathFor);
@@ -13,17 +14,26 @@ function escapeHtml(text) {
   })[character]);
 }
 
+function renderParagraph(text, marker) {
+  const formatted = escapeHtml(text).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  if (!formatted.includes('<strong>')) return `<p>${formatted}</p>`;
+  return `<p class="review-annotated"><span class="review-marker" aria-hidden="true">${marker}</span><span>${formatted}</span></p>`;
+}
+
 function renderStory(story) {
-  const { title, lead, opening, category, sections, cover, related } = story;
+  const { title, lead, opening, category, sections, cover, related, facts, excerpt = [lead], genre = category } = story;
   const base = story.file ? './' : '../';
   const hub = category === 'Подборки друзей' ? 'friends.html' : 'articles.html';
   const [image, width, height, alt] = cover;
-  const toc = sections.map(([heading], index) =>
-    `                <li><a href="#section-${index + 1}">${escapeHtml(heading)}</a></li>`).join('\n');
-  const body = sections.map(([heading, paragraph], index) => `              <section aria-labelledby="section-${index + 1}">
+  const body = sections.map(([heading, ...paragraphs], index) => `              <section aria-labelledby="section-${index + 1}">
                 <h2 id="section-${index + 1}">${escapeHtml(heading)}</h2>
-                <p>${escapeHtml(paragraph)}</p>
+${paragraphs.map((text) => `                ${renderParagraph(text, '¶')}`).join('\n')}
               </section>`).join('\n');
+  const overview = facts.map((fact, index) => `            <li>
+              <img src="/assets/plant-review/${factIcons[index]}" width="64" height="64" alt="">
+              <p>${escapeHtml(fact)}</p>
+            </li>`).join('\n');
+  const preview = excerpt.map((text, index) => `              ${renderParagraph(text, index === 0 ? 'ℬ' : '¶')}`).join('\n');
   const cards = related.map((slug) => {
     const next = bySlug.get(slug);
     const [image, width, height] = next.cover;
@@ -40,7 +50,7 @@ function renderStory(story) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#ffffff">
-    <meta name="description" content="${escapeHtml(lead)}">
+    <meta name="description" content="${escapeHtml(lead.replaceAll('**', ''))}">
     <title>${escapeHtml(title)} — Цветули</title>
     <link rel="icon" href="/assets/sun.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/style.css">
@@ -67,7 +77,7 @@ function renderStory(story) {
           </a>
           <hgroup>
             <h1 id="story-title" tabindex="-1">${escapeHtml(title)}</h1>
-            <p class="review-caption">${escapeHtml(category)}</p>
+            <p class="review-caption">${escapeHtml(genre)}</p>
           </hgroup>
           <a class="review-next" href="#friends-title">
             Больше друзей
@@ -75,34 +85,30 @@ function renderStory(story) {
           </a>
         </header>
 
-        <div class="companion-deck">
-          <p>${escapeHtml(lead)}</p>
-        </div>
-
         <figure class="review-stage">
           <img class="review-portrait" src="/assets/${image}" width="${width}" height="${height}" alt="${escapeHtml(alt)}" fetchpriority="high">
         </figure>
 
         <div class="review-sheet">
+          <ul class="review-facts" role="list" aria-label="Главное о материале">
+${overview}
+          </ul>
+
           <section class="review-intro" aria-labelledby="intro-title">
             <h2 class="review-section-title" id="intro-title">Узнать поближе</h2>
-            <div class="review-reading-tools" role="group" aria-label="Размер вводного текста" hidden>
-              <button type="button" class="review-mode" data-reading-mode="expressive" aria-controls="review-lead" aria-pressed="true" aria-label="Крупный текст" title="Крупный текст">ℬ</button>
-              <button type="button" class="review-mode" data-reading-mode="regular" aria-controls="review-lead" aria-pressed="false" aria-label="Обычный размер текста" title="Обычный размер текста">❡</button>
-            </div>
             <div class="review-excerpt">
-              <ol class="companion-contents">
-${toc}
-              </ol>
+${preview}
               <a class="review-read-more" href="#full-article">Читать статью</a>
             </div>
           </section>
 
           <article class="review-article" id="full-article" tabindex="-1" aria-label="${escapeHtml(title)}">
-            <p class="review-lead" id="review-lead" data-reading-mode="expressive">${escapeHtml(opening)}</p>
             <div class="review-care__body">
 ${body}
             </div>
+            <aside class="review-note" aria-label="Примечание">
+              <p class="review-lead" id="review-lead">${escapeHtml(opening)}</p>
+            </aside>
           </article>
 
           <section class="review-friends" aria-labelledby="friends-title">

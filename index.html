@@ -32,37 +32,43 @@
         <section class="home-feature" aria-label="Избранные материалы">
           <div class="home-feature__track" id="feature-track">
             <article class="feature-card" data-position="current">
-              <header class="feature-card__heading">
-                <h2 class="home-card-title">Как вещь становится другом</h2>
-                <p class="home-card-meta"><span>О дружбе</span><span>Альбина Сексова</span><span>5 минут</span></p>
-              </header>
-              <p class="feature-card__intro">Почему один камень мы оставляем на дороге, а другой несём домой? Три истории о вещах, которым мы даём имена, придумываем характер и находим место рядом с собой.</p>
-              <img class="feature-card__cover"
-                src="/assets/friends/sock.webp"
-                srcset="/assets/home/sock-480.webp 480w, /assets/friends/sock.webp 800w, /assets/home/sock-1254.webp 1254w"
-                sizes="(max-width: 46rem) min(30rem, calc(100vw - 64px)), (width < 60rem) calc(33.333vw - 26.667px), calc(33.333vw - 16px - clamp(16px, 1.25vw, 24px))"
-                width="1254" height="1254" alt="Синий пластилиновый носок рядом с жёлтой пуговицей" fetchpriority="high">
-              <a class="home-card-link feature-card__link" href="./object-friend.html" aria-label="Читать больше о том, как вещь становится другом">Читать больше</a>
+              <a class="feature-card__link" href="./object-friend.html" aria-labelledby="feature-object-title">
+                <header class="feature-card__heading">
+                  <h2 class="home-card-title" id="feature-object-title">Как вещь становится другом</h2>
+                  <p class="home-card-meta"><span>О дружбе</span><span>Альбина Сексова</span><span>5 минут</span></p>
+                </header>
+                <p class="feature-card__intro">Почему один камень мы оставляем на дороге, а другой несём домой? Три истории о вещах, которым мы даём имена, придумываем характер и находим место рядом с собой.</p>
+                <img class="feature-card__cover"
+                  src="/assets/friends/sock.webp"
+                  srcset="/assets/home/sock-480.webp 480w, /assets/friends/sock.webp 800w, /assets/home/sock-1254.webp 1254w"
+                  sizes="(max-width: 46rem) min(30rem, calc(100vw - 64px)), (width < 60rem) calc(33.333vw - 26.667px), calc(33.333vw - 16px - clamp(16px, 1.25vw, 24px))"
+                  width="1254" height="1254" alt="Синий пластилиновый носок рядом с жёлтой пуговицей" fetchpriority="high" draggable="false">
+                <span class="home-card-link feature-card__label">Читать больше</span>
+              </a>
             </article>
 
-            <article class="feature-card" data-position="next" inert>
-              <header class="feature-card__heading">
-                <h2 class="home-card-title">Ракушка, с которой можно помолчать</h2>
-                <p class="home-card-meta"><span>Подборки друзей</span><span>Находки</span></p>
-              </header>
-              <p class="feature-card__intro">У ракушки на полке может быть своя история. Вспомни, откуда она у тебя, и найди ей место среди вещей, которые хочется держать рядом.</p>
-              <img class="feature-card__cover" src="/assets/friends/seashell.webp" width="800" height="800" alt="Розово-оранжевая ракушка из пластилина" decoding="async">
-              <a class="home-card-link feature-card__link" href="./stories/seashell.html" aria-label="Читать больше о ракушке">Читать больше</a>
+            <article class="feature-card" data-position="next" aria-hidden="true">
+              <a class="feature-card__link" href="./stories/seashell.html" aria-labelledby="feature-shell-title" tabindex="-1">
+                <header class="feature-card__heading">
+                  <h2 class="home-card-title" id="feature-shell-title">Ракушка, с которой можно помолчать</h2>
+                  <p class="home-card-meta"><span>Подборки друзей</span><span>Находки</span></p>
+                </header>
+                <p class="feature-card__intro">У ракушки на полке может быть своя история. Вспомни, откуда она у тебя, и найди ей место среди вещей, которые хочется держать рядом.</p>
+                <img class="feature-card__cover" src="/assets/friends/seashell.webp" width="800" height="800" alt="Розово-оранжевая ракушка из пластилина" decoding="async" draggable="false">
+                <span class="home-card-link feature-card__label">Читать больше</span>
+              </a>
             </article>
 
-            <article class="feature-card" data-position="previous" inert>
-              <header class="feature-card__heading">
-                <h2 class="home-card-title">Знакомьтесь, это Лёша. Он камень</h2>
-                <p class="home-card-meta"><span>О дружбе</span><span>Находки</span></p>
-              </header>
-              <p class="feature-card__intro">У камня с прогулки появляется имя, шарф и место на полке. Составляем ему короткую биографию.</p>
-              <img class="feature-card__cover" src="/assets/articles/stone-v2.webp" width="1254" height="1254" alt="Сине-серый пластилиновый камень Лёша в коралловом шарфе" loading="lazy" decoding="async">
-              <a class="home-card-link feature-card__link" href="./stories/stone.html" aria-label="Читать больше о камне Лёше">Читать больше</a>
+            <article class="feature-card" data-position="previous" aria-hidden="true">
+              <a class="feature-card__link" href="./stories/stone.html" aria-labelledby="feature-stone-title" tabindex="-1">
+                <header class="feature-card__heading">
+                  <h2 class="home-card-title" id="feature-stone-title">Знакомьтесь, это Лёша. Он камень</h2>
+                  <p class="home-card-meta"><span>О дружбе</span><span>Находки</span></p>
+                </header>
+                <p class="feature-card__intro">У камня с прогулки появляется имя, шарф и место на полке. Составляем ему короткую биографию.</p>
+                <img class="feature-card__cover" src="/assets/articles/stone-v2.webp" width="1254" height="1254" alt="Сине-серый пластилиновый камень Лёша в коралловом шарфе" loading="lazy" decoding="async" draggable="false">
+                <span class="home-card-link feature-card__label">Читать больше</span>
+              </a>
             </article>
           </div>
 
@@ -93,14 +99,6 @@
             </div>
           </article>
 
-          <article class="home-editorial">
-            <img class="home-editorial__cover" src="/assets/editorial/key.webp" width="800" height="800" alt="Пластилиновый ключ с бирюзовой головкой" loading="lazy" decoding="async">
-            <div class="home-editorial__text">
-              <h2 class="home-visually-hidden">Что осталось в карманах старого пальто</h2>
-              <p class="home-editorial__excerpt">Карман старого пальто похож на ящик, о котором забыли. Ключ, пуговица или старый билет могут вернуть к вполне конкретному утру или дороге домой.</p>
-              <a class="home-card-link" href="./stories/coat-pockets.html" aria-label="Читать больше о находках в карманах старого пальто">Читать больше</a>
-            </div>
-          </article>
         </section>
 
         <section class="home-friends" aria-labelledby="home-friends-title">
@@ -152,6 +150,50 @@
               </a>
             </li>
           </ul>
+        </section>
+
+        <section class="home-feed home-feed--continued" aria-label="Ещё материалы">
+          <article class="home-editorial home-editorial--reverse">
+            <img class="home-editorial__cover" src="/assets/editorial/key.webp" width="800" height="800" alt="Пластилиновый ключ с бирюзовой головкой" loading="lazy" decoding="async">
+            <div class="home-editorial__text">
+              <h2 class="home-visually-hidden">Что осталось в карманах старого пальто</h2>
+              <p class="home-editorial__excerpt">Карман старого пальто похож на ящик, о котором забыли. Ключ, пуговица или старый билет могут вернуть к вполне конкретному утру или дороге домой.</p>
+              <a class="home-card-link" href="./stories/coat-pockets.html" aria-label="Читать больше о находках в карманах старого пальто">Читать больше</a>
+            </div>
+          </article>
+
+          <article class="home-editorial home-editorial--compact">
+            <img class="home-editorial__cover" src="/assets/articles/letter.webp" width="720" height="720" alt="Зелёный пластилиновый конверт с сиреневым письмом" loading="lazy" decoding="async">
+            <h2 class="home-card-title home-editorial__text home-editorial__title">
+              <a href="./stories/letter.html">Письмо воображаемому другу</a>
+            </h2>
+          </article>
+
+          <article class="home-editorial home-editorial--compact home-editorial--offset">
+            <img class="home-editorial__cover" src="/assets/editorial/weekend.webp" width="800" height="800" alt="" loading="lazy" decoding="async">
+            <h2 class="home-card-title home-editorial__text home-editorial__title">
+              <a href="./stories/weekend.html">Отдам друга на выходные</a>
+            </h2>
+          </article>
+
+          <article class="home-editorial home-editorial--wide">
+            <img class="home-editorial__cover" src="/assets/articles/sculpture.webp" width="720" height="720" alt="Пластилиновая фигурка рядом с заготовкой" loading="lazy" decoding="async">
+            <div class="home-editorial__text home-editorial__text--feature">
+              <header class="home-editorial__heading">
+                <h2 class="home-card-title">Слепи себе кого-нибудь</h2>
+                <p class="home-card-meta"><span>Своими руками</span></p>
+                <p class="home-editorial__intro">Начни с одного куска пластилина. Прежде чем добавлять детали, реши, как фигурка держит вес и куда будто бы собирается двинуться.</p>
+              </header>
+              <a class="home-card-link" href="./stories/sculpture.html" aria-label="Читать больше о лепке фигурки">Читать больше</a>
+            </div>
+          </article>
+
+          <article class="home-editorial home-editorial--reverse home-editorial--closing">
+            <img class="home-editorial__cover" src="/assets/articles/shadow.webp" width="960" height="640" alt="Пластилиновый человек и его фиолетовая тень" loading="lazy" decoding="async">
+            <h2 class="home-card-title home-editorial__text home-editorial__title">
+              <a href="./stories/shadow.html">Собеседник из тени</a>
+            </h2>
+          </article>
         </section>
       </main>
 
