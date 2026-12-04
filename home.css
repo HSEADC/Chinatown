@@ -1,3 +1,5 @@
+@import "./marker-note.css";
+
 @font-face {
   font-family: "Review Condensed";
   src: url("/assets/fonts/roboto-condensed-italic-cyrillic.woff2") format("woff2");
@@ -324,6 +326,57 @@
 .home-editorial--closing { grid-column: 3 / 11; }
 .home-editorial--closing .home-editorial__cover { grid-column: 5 / -1; aspect-ratio: 3 / 2; }
 .home-editorial--closing .home-editorial__text { grid-column: 1 / 4; }
+
+.home-ink {
+  position: relative;
+  z-index: 2;
+  display: block;
+  grid-column: 1 / -1;
+  justify-self: start;
+  inline-size: min(100%, var(--home-ink-size));
+  margin-block-start: .625rem;
+  rotate: var(--home-ink-angle);
+  pointer-events: none;
+}
+
+.home-ink img { inline-size: 100%; block-size: auto; }
+.home-ink:not(.marker-note) img { display: block; }
+
+.home-ink--hand { --home-ink-size: clamp(3.75rem, 6.6vw, 6.5rem); --home-ink-angle: -10deg; justify-self: end; }
+.home-ink--was-here { --home-ink-size: clamp(10rem, 14vw, 12.5rem); --home-ink-angle: -5deg; justify-self: end; }
+.home-ink--tracks { --home-ink-size: clamp(5.5rem, 9.5vw, 8rem); --home-ink-angle: 13deg; justify-self: end; margin-block-start: 1.125rem; }
+.home-ink--seen { --home-ink-size: clamp(7rem, 10.5vw, 9.5rem); --home-ink-angle: 4deg; }
+.home-ink--figures { --home-ink-size: clamp(4.5rem, 8vw, 8rem); --home-ink-angle: 7deg; justify-self: end; }
+.home-ink--we-are-here { --home-ink-size: clamp(8.5rem, 12.5vw, 11rem); --home-ink-angle: -6deg; }
+
+@media (width > 46rem) {
+  .home-editorial:has(> :is(.home-ink--hand, .home-ink--figures)) { position: relative; }
+
+  .home-ink--hand, .home-ink--figures {
+    position: absolute;
+    margin-block-start: 0;
+  }
+
+  .home-ink--hand {
+    inset-inline-end: calc(100% + clamp(1.25rem, 3vw, 3rem));
+    inset-block-start: 36%;
+  }
+
+  .home-ink--figures {
+    inset-inline-start: calc(100% + clamp(.75rem, 2.8vw, 2.5rem));
+    inset-block-start: 66%;
+  }
+
+  .home-ink--was-here { grid-column: 4 / -1; grid-row: 2; }
+  .home-ink--tracks { grid-column: 9 / 12; }
+  .home-ink--seen { grid-column: 2 / 6; grid-row: 2; }
+  .home-ink--we-are-here { grid-column: 2 / 5; grid-row: 2; }
+}
+
+@media (forced-colors: active) {
+  .home-ink { rotate: none; }
+  .home-ink:not(.marker-note) { display: none; }
+}
 
 .home-friends {
   --friends-inset: clamp(.875rem, 1.25vw, 1.5rem);

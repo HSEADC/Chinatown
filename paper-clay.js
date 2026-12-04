@@ -11,7 +11,7 @@ const scraps = [
   ['scrap-coral', 190 / 244], ['scrap-lilac', 232 / 244], ['scrap-sage', 62 / 244],
 ];
 const protectedSelectors = {
-  home: '.home-feature__track, .home-feature__button, .home-friends, .home-editorial, .home-quote, .home-quote__open, .home-quote__close',
+  home: '.home-feature__track, .home-feature__button, .home-friends, .home-editorial, .home-quote, .home-quote__open, .home-quote__close, .home-ink',
   articles: '.story-card, .articles-archive > h2',
   friends: '.friends-gallery > li',
   about: '.home-story__heading, .home-story__cover, .home-story__text',
