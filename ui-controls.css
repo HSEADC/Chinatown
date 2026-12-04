@@ -1,0 +1,9 @@
+.text-button {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding: var(--control-padding);
+  text-decoration: underline;
+  text-underline-offset: .1em;
+  text-transform: uppercase;
+}

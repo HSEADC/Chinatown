@@ -16,7 +16,7 @@
   <body class="articles-page">
     <a class="skip-link" href="#articles">К статьям</a>
 
-    <div class="page-shell">
+    <div class="page-shell" id="top" tabindex="-1">
       <header class="site-header">
         <a class="site-name" href="./">Цветули</a>
         <nav class="site-navigation" aria-label="Разделы медиа">
@@ -26,7 +26,7 @@
         </nav>
       </header>
 
-      <main class="articles-layout" id="articles" tabindex="-1">
+      <main class="articles-layout" id="articles" tabindex="-1" data-paper-clay="articles">
         <h1 class="articles-page__title">Статьи</h1>
 
         <!-- The opening follows Figma 487:826, using the original covers from
@@ -130,10 +130,9 @@
           </article>
         </section>
 
-        <footer class="articles-footer">
-          <a href="#articles">Наверх ↑</a>
-        </footer>
       </main>
+
+      <!-- site-footer -->
     </div>
   </body>
 </html>

@@ -63,7 +63,7 @@ function renderCompanion(story, base) {
             </li>`).join('\n');
   const preview = excerpt.map((text, index) => `              ${renderParagraph(text, index === 0 ? 'ℬ' : '¶')}`).join('\n');
 
-  return `      <main class="plant-review companion-review" id="story" aria-labelledby="story-title">
+  return `      <main class="plant-review companion-review" data-paper-clay="review" id="story" aria-labelledby="story-title">
         <header class="review-heading">
           <a class="review-back" href="${base}friends.html" aria-label="К подборкам друзей">
             <img src="/assets/plant-review/back.svg" width="64" height="64" alt="">
@@ -72,7 +72,7 @@ function renderCompanion(story, base) {
             <h1 id="story-title" tabindex="-1">${escapeHtml(title)}</h1>
             <p class="review-caption">${escapeHtml(caption)}</p>
           </hgroup>
-          <a class="review-next" href="#friends-title">
+          <a class="text-button review-next" href="#friends-title">
             Больше друзей
             <img src="/assets/plant-review/east.svg" width="16" height="16" alt="">
           </a>
@@ -93,7 +93,7 @@ ${overview}
 ${preview}
             </div>
             <details class="review-disclosure" id="full-article">
-              <summary class="review-read-more">
+              <summary class="text-button review-read-more">
                 <span>Читать больше</span>
                 <span>Свернуть</span>
               </summary>
@@ -115,7 +115,7 @@ function renderArticle(story, base) {
   const { title, lead, opening, caption, sections, cover, related, pullQuote } = story;
   const [image, width, height, alt] = cover;
   const quote = pullQuote ? `\n            <blockquote class="review-lead">${escapeHtml(pullQuote)}</blockquote>` : '';
-  return `      <main class="editorial-story" id="story">
+  return `      <main class="editorial-story" data-paper-clay="editorial" id="story">
         <article class="editorial-story__article" aria-labelledby="story-title">
           <header class="editorial-story__heading">
             <a class="review-back" href="${base}articles.html" aria-label="К списку статей">
@@ -161,7 +161,7 @@ function renderStory(story) {
   </head>
   <body>
     <a class="skip-link" href="#story-title">К материалу</a>
-    <div class="page-shell review-shell" id="top">
+    <div class="page-shell review-shell" id="top" tabindex="-1">
       <header class="site-header">
         <a class="site-name" href="${base}">Цветули</a>
         <nav class="site-navigation" aria-label="Разделы медиа">
@@ -173,15 +173,7 @@ function renderStory(story) {
 
 ${isArticle ? renderArticle(story, base) : renderCompanion(story, base)}
 
-      <footer class="review-footer" aria-label="О проекте и навигация">
-        <a class="review-footer__brand" href="${base}">Цветули</a>
-        <p class="review-footer__about">Медиа об общении, дружбе и необычных компаньонах.</p>
-        <nav class="review-footer__navigation" aria-label="Навигация в подвале">
-          <a href="${base}articles.html">Статьи</a>
-          <a href="${base}styleguide.html">Стайлгайд</a>
-        </nav>
-        <a class="review-footer__top" href="#top">Наверх <span aria-hidden="true">↑</span></a>
-      </footer>
+      <!-- site-footer -->
     </div>
   </body>
 </html>

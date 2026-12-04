@@ -1,8 +1,34 @@
 import './site-motion.css';
+import { mountPaperClay } from './paper-clay.js';
 import { mountSiteClock } from './site-clock.js';
+import { mountPageTransition } from './page-transition.js';
 
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const masthead = document.querySelector('.site-header');
+const paper = document.querySelector('[data-paper-clay]');
+if (paper) mountPaperClay(paper, motionPreference);
+
+document.addEventListener('dragstart', (event) => {
+  if (event.target.matches?.('img, a:has(img)')) event.preventDefault();
+});
+
+let imagePress;
+document.addEventListener('pointerdown', (event) => {
+  imagePress = event.isPrimary && event.button === 0 && event.target.matches?.('a img')
+    ? { id: event.pointerId, x: event.clientX, y: event.clientY }
+    : undefined;
+});
+document.addEventListener('pointermove', (event) => {
+  if (imagePress?.id === event.pointerId && Math.hypot(event.clientX - imagePress.x, event.clientY - imagePress.y) >= 8) {
+    imagePress.moved = true;
+  }
+}, { passive: true });
+document.addEventListener('pointercancel', () => { imagePress = undefined; });
+document.addEventListener('click', (event) => {
+  // A mouseup over a linked image can still produce a click after native dragging is blocked.
+  if (event.detail && imagePress?.moved) event.preventDefault();
+  imagePress = undefined;
+}, { capture: true });
 
 if (masthead) {
   mountSiteClock(masthead);
@@ -28,6 +54,7 @@ if (masthead) {
 
   function trackScroll() {
     pendingFrame = 0;
+    if (root.dataset.pageTransition) return;
     const top = Math.max(0, scrollY);
     const step = Math.sign(top - lastScroll);
 
@@ -59,6 +86,7 @@ if (masthead) {
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll, { passive: true });
   addEventListener('pointermove', (event) => {
+    if (root.dataset.pageTransition) return;
     if (event.pointerType === 'mouse' && event.clientY <= 18 && masthead.hasAttribute('data-withdrawn')) showMasthead();
   }, { passive: true });
   masthead.addEventListener('focusin', showMasthead);
@@ -66,14 +94,15 @@ if (masthead) {
 
 if ('IntersectionObserver' in window && !motionPreference.matches) {
   const cards = document.querySelectorAll(
-    '.home-feed > .home-editorial, .home-friends__rail > .home-card, .articles-lead > .story-card, .articles-archive > .story-card, .friends-gallery > li, .friends-strip > li',
+    '[data-paper-settle], .home-feed > .home-editorial, .home-friends__rail > .home-card, .articles-lead > .story-card, .articles-archive > .story-card, .friends-gallery > li, .friends-strip > li',
   );
   const observer = new IntersectionObserver((entries) => {
     let count = 0;
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       observer.unobserve(entry.target);
-      if (document.hidden || motionPreference.matches || entry.target.contains(document.activeElement)) continue;
+      if (document.hidden || document.documentElement.dataset.pageTransition
+        || motionPreference.matches || entry.target.contains(document.activeElement)) continue;
 
       entry.target.style.setProperty('--card-delay', `${Math.min(count, 3) * 28}ms`);
       entry.target.dataset.cardArrival = '';
@@ -89,3 +118,5 @@ if ('IntersectionObserver' in window && !motionPreference.matches) {
     if (event.matches) observer.disconnect();
   });
 }
+
+mountPageTransition(motionPreference);

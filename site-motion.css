@@ -18,13 +18,27 @@
 .site-header[data-scroll-header]:focus-within { transition: none; }
 
 @keyframes card-arrival {
-  from { opacity: .8; transform: translateY(.625rem); }
+  from { opacity: .8; transform: translateY(var(--motion-card-offset, .625rem)); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes paper-settle {
+  from { opacity: .86; transform: translateY(var(--motion-card-offset, .625rem)); }
+  66% { opacity: 1; transform: translateY(-.25rem); }
+  to { transform: translateY(0); }
+}
+
+@media (width <= 46rem) {
+  :root { --motion-card-offset: .375rem; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   [data-card-arrival]:not(:focus-within) {
     animation: card-arrival var(--motion-card-time) var(--motion-paper) var(--card-delay, 0ms) backwards;
+  }
+  [data-paper-settle][data-card-arrival]:not(:focus-within) {
+    animation-name: paper-settle;
+    animation-duration: 480ms;
   }
 }
 

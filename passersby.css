@@ -66,14 +66,14 @@
 }
 
 .passer__trigger:focus-visible {
-  outline: 2px solid #783268;
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
-  box-shadow: 0 0 0 3px #fff;
+  box-shadow: 0 0 0 3px var(--paper);
 }
 
 .passer__name {
   padding: .375rem .625rem;
-  background: #fff;
+  background: var(--paper);
   border: 1px solid currentColor;
 }
 
@@ -97,8 +97,8 @@
   inline-size: min(20rem, calc(100vw - 24px));
   padding: .75rem 3.125rem .375rem .875rem;
   border: 1px solid currentColor;
-  background: #fff;
-  color: #20201f;
+  background: var(--paper);
+  color: var(--ink);
   font-size: 1rem;
   line-height: 1.4;
   overflow-wrap: anywhere;

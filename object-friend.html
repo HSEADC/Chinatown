@@ -15,7 +15,7 @@
   </head>
   <body>
     <a class="skip-link" href="#story-title">К материалу</a>
-    <div class="page-shell review-shell" id="top">
+    <div class="page-shell review-shell" id="top" tabindex="-1">
       <header class="site-header">
         <a class="site-name" href="./">Цветули</a>
         <nav class="site-navigation" aria-label="Разделы медиа">
@@ -25,7 +25,7 @@
         </nav>
       </header>
 
-      <main class="plant-review companion-review" id="story" aria-labelledby="story-title">
+      <main class="plant-review companion-review" data-paper-clay="review" id="story" aria-labelledby="story-title">
         <header class="review-heading">
           <a class="review-back" href="./friends.html" aria-label="К подборкам друзей">
             <img src="/assets/plant-review/back.svg" width="64" height="64" alt="">
@@ -34,7 +34,7 @@
             <h1 id="story-title" tabindex="-1">Как вещь становится другом</h1>
             <p class="review-caption">Три воображаемые истории</p>
           </hgroup>
-          <a class="review-next" href="#friends-title">
+          <a class="text-button review-next" href="#friends-title">
             Больше друзей
             <img src="/assets/plant-review/east.svg" width="16" height="16" alt="">
           </a>
@@ -66,7 +66,7 @@
               <p class="review-annotated"><span class="review-marker" aria-hidden="true">ℬ</span><span>Почему один камень мы оставляем на дороге, а другой несём домой? <strong>Три истории</strong> о вещах, которым мы даём имена, придумываем характер и находим место рядом с собой.</span></p>
             </div>
             <details class="review-disclosure" id="full-article">
-              <summary class="review-read-more">
+              <summary class="text-button review-read-more">
                 <span>Читать больше</span>
                 <span>Свернуть</span>
               </summary>
@@ -110,15 +110,7 @@
         </div>
       </main>
 
-      <footer class="review-footer" aria-label="О проекте и навигация">
-        <a class="review-footer__brand" href="./">Цветули</a>
-        <p class="review-footer__about">Медиа об общении, дружбе и необычных компаньонах.</p>
-        <nav class="review-footer__navigation" aria-label="Навигация в подвале">
-          <a href="./articles.html">Статьи</a>
-          <a href="./styleguide.html">Стайлгайд</a>
-        </nav>
-        <a class="review-footer__top" href="#top">Наверх <span aria-hidden="true">↑</span></a>
-      </footer>
+      <!-- site-footer -->
     </div>
   </body>
 </html>

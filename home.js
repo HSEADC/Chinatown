@@ -34,6 +34,7 @@ track.dataset.sliding = '';
 
 function canRotate() {
   return rotationEnabled && !motionPreference.matches && trackInView && !document.hidden
+    && !document.documentElement.dataset.pageTransition
     && !touchStart && !track.contains(document.activeElement);
 }
 
@@ -61,7 +62,7 @@ function stepBy(step, { announce = true } = {}) {
   const activeLink = activeCard.querySelector('.feature-card__link');
   track.style.setProperty('--feature-slide-position', slidePosition);
   activeCard.removeAttribute('aria-hidden');
-  activeLink.removeAttribute('tabindex');
+  activeLink.inert = false;
   if (focusWasInCard) activeLink.focus({ preventScroll: true });
 
   for (const [index, card] of cards.entries()) {
@@ -69,7 +70,7 @@ function stepBy(step, { announce = true } = {}) {
     card.dataset.position = positions[position];
     if (card !== activeCard) {
       card.setAttribute('aria-hidden', 'true');
-      card.querySelector('.feature-card__link').tabIndex = -1;
+      card.querySelector('.feature-card__link').inert = true;
     }
   }
 
@@ -94,6 +95,7 @@ feature.addEventListener('pointerenter', (event) => {
 });
 feature.addEventListener('focusin', stopRotation);
 document.addEventListener('visibilitychange', scheduleRotation);
+document.addEventListener('page-transition-end', scheduleRotation);
 
 controls.hidden = false;
 for (const button of controls.querySelectorAll('[data-step]')) {
@@ -169,7 +171,26 @@ feature.addEventListener('keydown', (event) => {
 feature.addEventListener('pointerdown', () => { swiped = false; });
 
 feature.addEventListener('click', (event) => {
-  if (swiped && event.detail > 0) event.preventDefault();
+  if (event.defaultPrevented) return;
+  if (swiped && event.detail > 0) {
+    event.preventDefault();
+    return;
+  }
+
+  const card = event.target.closest('.feature-card');
+  if (!card) return;
+  if (card.dataset.position !== 'current') {
+    event.preventDefault();
+    stepBy(card.dataset.position === 'next' ? 1 : -1);
+    return;
+  }
+
+  // A second click while the incoming link is still clipped shouldn't open it yet.
+  if (event.detail > 0) {
+    const banner = card.getBoundingClientRect();
+    const bounds = feature.getBoundingClientRect();
+    if (banner.left < bounds.left - 1 || banner.right > bounds.right + 1) event.preventDefault();
+  }
 });
 
 feature.addEventListener('wheel', (event) => {

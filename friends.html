@@ -15,7 +15,7 @@
   <body>
     <a class="skip-link" href="#friends">К подборкам</a>
 
-    <div class="page-shell review-shell friends-shell">
+    <div class="page-shell review-shell friends-shell" id="top" tabindex="-1">
       <header class="site-header">
         <a class="site-name" href="./">Цветули</a>
         <nav class="site-navigation" aria-label="Разделы медиа">
@@ -25,7 +25,7 @@
         </nav>
       </header>
 
-      <main class="friends-layout" id="friends" tabindex="-1">
+      <main class="friends-layout" id="friends" tabindex="-1" data-paper-clay="friends">
         <h1>Подборки друзей</h1>
         <!-- WebP exports of the five matching originals in companion-covers-10. -->
         <ul class="friends-gallery" role="list">
@@ -76,6 +76,8 @@
           </li>
         </ul>
       </main>
+
+      <!-- site-footer -->
     </div>
   </body>
 </html>

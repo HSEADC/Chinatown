@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import { pages } from '../vite.config.js';
 import { renderStories } from './render-stories.mjs';
+import { renderSiteFooter } from './site-footer.mjs';
 
 const checkBuild = process.argv.includes('--dist');
 const root = new URL(checkBuild ? '../dist/' : '../', import.meta.url);
@@ -13,7 +14,8 @@ const localFiles = new Set();
 if (!checkBuild) await renderStories();
 
 for (const page of pages) {
-  const html = await readFile(new URL(page, root), 'utf8');
+  const source = await readFile(new URL(page, root), 'utf8');
+  const html = checkBuild ? source : renderSiteFooter(source, page);
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => id);
   assert.equal(new Set(ids).size, ids.length, `Duplicate HTML ids in ${page}`);
   pageIds.set(page, new Set(ids));
@@ -38,7 +40,7 @@ for (const [page, html] of pageContents) {
 }
 
 if (!checkBuild) {
-  for (const file of ['style.css', 'site-header.css', 'plant-review.css', 'home.css', 'articles.css', 'friends.css', 'motion.css', 'site-motion.css', 'app.js', 'home.js', 'site-motion.js', 'site-clock.js', 'thicket-wall.js', 'motion.js', 'motion-transport.js', 'passersby.css', 'passersby.js']) {
+  for (const file of ['style.css', 'site-header.css', 'ui-controls.css', 'plant-review.css', 'home.css', 'paper-clay.css', 'articles.css', 'friends.css', 'motion.css', 'site-motion.css', 'page-transition.css', 'app.js', 'home.js', 'paper-clay.js', 'paper-walker.js', 'paper-passers.js', 'site-motion.js', 'site-clock.js', 'thicket-wall.js', 'motion.js', 'motion-transport.js', 'passersby.css', 'passersby.js']) {
     const content = await readFile(new URL(file, root), 'utf8');
     assert(!/figma\.com\/api\/mcp\/asset|\/Users\/|\.\.\/\.\.\//.test(content), `External project dependency in ${file}`);
     for (const [, path] of content.matchAll(/\burl\("\/([^"]+)"\)/g)) localFiles.add(path);
