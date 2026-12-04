@@ -127,7 +127,7 @@ function mountLayer(surface, kind, motion) {
 
   const seed = Math.floor(Math.random() * 0x100000000);
   const walker = kind === 'home' ? makePaperWalker(layer, motion) : null;
-  const passers = kind === 'home' ? makePaperPassers(layer, motion) : null;
+  const passers = kind === 'portrait' ? null : makePaperPassers(layer, motion, findOpenPaper);
   const visibility = 'IntersectionObserver' in window ? new IntersectionObserver((entries, observer) => {
     for (const { target, isIntersecting } of entries) {
       if (!isIntersecting) continue;
@@ -155,7 +155,7 @@ function mountLayer(surface, kind, motion) {
         x1: rect.left - left, x2: rect.right - left, y1: rect.top - top, y2: rect.bottom - top,
       }));
     const path = walker?.({ top, width, height });
-    const lanes = passers?.({ top, width, height }, path) ?? [];
+    const lanes = passers?.({ left, top, width, height }, path, randomFor(seed ^ 0x7d192ee1)) ?? [];
     if (path) obstacles.push(path);
     const open = findOpenPaper(width, height, [...obstacles, ...lanes]);
 

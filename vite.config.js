@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { readFile } from 'node:fs/promises';
 import { renderStories, storyPages } from './scripts/render-stories.mjs';
 import { renderSiteFooter } from './scripts/site-footer.mjs';
+import { renderSitePassers } from './scripts/site-passers.mjs';
 
 export const pages = ['index.html', 'about.html', 'articles.html', 'friends.html', 'motion.html', 'oxalis.html', 'styleguide.html', ...storyPages];
 const local = { host: '127.0.0.1', port: 4321 };
@@ -16,7 +17,7 @@ function siteHtml() {
       order: 'pre',
       async handler(html, { filename }) {
         const page = pages.find((path) => filename === fileURLToPath(new URL(path, import.meta.url)));
-        const content = page ? renderSiteFooter(html, page) : html;
+        const content = page ? renderSitePassers(renderSiteFooter(html, page), page) : html;
         const pageHtml = content.replace(/<img(?=\s|>)(?![^>]*\sdraggable\s*=)/gi, '<img draggable="false"');
         if (!transitionPages.includes(page)) return pageHtml;
         const bootstrap = await readFile(bootstrapPath, 'utf8');

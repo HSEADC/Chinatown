@@ -1,21 +1,4 @@
-const visitKey = 'cvetuli:caterpillar-walked';
 const strideRatio = 38 / 160;
-
-function alreadyWalked() {
-  try {
-    return sessionStorage.getItem(visitKey) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function rememberWalk() {
-  try {
-    sessionStorage.setItem(visitKey, '1');
-  } catch {
-    // The animation can still play when storage is disabled.
-  }
-}
 
 export function makePaperWalker(layer, motion) {
   const art = document.querySelector('#paper-walker-art');
@@ -23,8 +6,7 @@ export function makePaperWalker(layer, motion) {
   const requested = new URLSearchParams(location.search).get('passer');
   const preview = requested === 'caterpillar';
   if (!art || !quote || !('IntersectionObserver' in window) || motion.matches
-    || (requested && !preview)
-    || (!preview && (alreadyWalked() || navigator.connection?.saveData || Math.random() >= .4))) return null;
+    || (requested && !preview) || (!preview && navigator.connection?.saveData)) return null;
 
   const illustrations = [...layer.parentElement.querySelectorAll('.home-feature__track, .home-friends, .home-editorial__cover')];
   let track;
@@ -33,15 +15,20 @@ export function makePaperWalker(layer, motion) {
   let timer;
   let loading = false;
 
-  function release() {
+  function removeTrack() {
     clearTimeout(timer);
+    timer = undefined;
     observer.disconnect();
     track?.remove();
     track = undefined;
+    visible = false;
+    layer.dispatchEvent(new Event('paper-caterpillar-change'));
+  }
+
+  function release() {
+    removeTrack();
     document.removeEventListener('visibilitychange', sync);
     motion.removeEventListener('change', stopForReducedMotion);
-    layer.removeEventListener('paper-passer-idle', sync);
-    layer.dispatchEvent(new Event('paper-passer-idle'));
   }
 
   function stopForReducedMotion() {
@@ -52,8 +39,7 @@ export function makePaperWalker(layer, motion) {
 
   async function start() {
     timer = undefined;
-    if (!track || !visible || document.hidden || motion.matches || used || loading
-      || layer.querySelector('.paper-passer')) return;
+    if (!track || !visible || document.hidden || motion.matches || used || loading) return;
 
     loading = true;
     const activeTrack = track;
@@ -75,15 +61,14 @@ export function makePaperWalker(layer, motion) {
       release();
       return;
     }
-    if (!visible || document.hidden || motion.matches || layer.querySelector('.paper-passer')) return;
+    if (!visible || document.hidden || motion.matches) return;
     used = true;
     track.dataset.walking = '';
-    if (!preview) rememberWalk();
   }
 
   function sync() {
     if (!track) return;
-    const active = visible && !document.hidden && !motion.matches && !layer.querySelector('.paper-passer');
+    const active = visible && !document.hidden && !motion.matches;
     const wasActive = track.dataset.inView === 'true';
     track.dataset.inView = String(active);
     if (!active) {
@@ -92,7 +77,7 @@ export function makePaperWalker(layer, motion) {
     } else if (!used && !timer && !loading) {
       timer = setTimeout(start, preview ? 250 : 850);
     }
-    if (wasActive && !active) layer.dispatchEvent(new Event('paper-passer-idle'));
+    if (wasActive !== active) layer.dispatchEvent(new Event('paper-caterpillar-change'));
   }
 
   const observer = new IntersectionObserver(([entry]) => {
@@ -104,14 +89,10 @@ export function makePaperWalker(layer, motion) {
   });
 
   document.addEventListener('visibilitychange', sync);
-  layer.addEventListener('paper-passer-idle', sync);
   motion.addEventListener('change', stopForReducedMotion);
 
   return function place({ top, width, height }) {
-    if (used) {
-      if (track) release();
-      return;
-    }
+    if (used && !track) return;
 
     // The quote occupies its own row, so the walker can cross the type and reach both edges.
     const text = quote.getBoundingClientRect();
@@ -123,10 +104,7 @@ export function makePaperWalker(layer, motion) {
       return box.bottom - top > y1 - 12 && box.top - top < y2 + 12;
     });
     if (size < 120 || y1 < 0 || y2 > height || crossesArt) {
-      track?.remove();
-      observer.disconnect();
-      track = undefined;
-      visible = false;
+      if (track) removeTrack();
       return;
     }
 

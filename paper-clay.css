@@ -21,6 +21,12 @@
   inset-inline: calc(-1 * var(--page-gutter-start)) calc(-1 * var(--page-gutter-end));
 }
 
+@media (width < 54rem) {
+  .paper-clay--friends {
+    inset-inline: calc(-1 * var(--page-gutter-start)) calc(-1 * var(--page-gutter-end));
+  }
+}
+
 .paper-clay__mark {
   position: absolute;
   aspect-ratio: 1;
@@ -42,7 +48,6 @@
 
 .paper-passer-lane {
   position: absolute;
-  inset-inline: 0;
   overflow: clip;
 }
 
@@ -62,6 +67,11 @@
 
 .paper-passer:focus-visible { outline-offset: -2px; }
 
+.paper-passer-lane[data-vertical] .paper-passer {
+  inset-block-start: 0;
+  transform: translateY(-100%);
+}
+
 .paper-passer img {
   display: block;
   inline-size: 400%;
@@ -76,8 +86,6 @@
   block-size: calc(var(--paper-walker-size) / 2);
   overflow: clip;
 }
-
-.paper-clay:has(.paper-passer) .paper-walker { visibility: hidden; }
 
 .paper-walker__stride {
   position: absolute;

@@ -7,38 +7,63 @@ const characters = {
 };
 
 const pressFrames = [[4, 75], [5, 340], [6, 90], [7, 85]];
-const clearance = 17;
+const blockers = [
+  '.home-feature', '.home-friends', '.story-card', '.friends-gallery > li',
+  'img', 'svg', '.home-ink', '.review-marker', '.article-tag',
+  'a', 'button', 'summary', 'input', 'select', 'textarea',
+].join(', ');
 
-function openLanes(blockers, { top, width, height }, reserved) {
-  const areas = blockers.map((element) => element.getBoundingClientRect())
+function openLanes(paper, { left, top, width, height }, reserved, findOpenPaper, random) {
+  const buffer = 8;
+  const swayRoom = 17;
+  const areas = [...paper.querySelectorAll(blockers)]
+    .filter((element) => !element.closest('.paper-clay'))
+    .map((element) => element.getBoundingClientRect())
     .filter((rect) => rect.width && rect.height)
-    .map((rect) => ({ y1: rect.top - top, y2: rect.bottom - top }));
+    .map((rect) => ({
+      x1: rect.left - left - buffer, x2: rect.right - left + buffer,
+      y1: rect.top - top - buffer, y2: rect.bottom - top + buffer,
+    }));
   if (reserved) areas.push(reserved);
-  areas.push({ y1: height, y2: height });
-  areas.sort((a, b) => a.y1 - b.y1);
-
   const wanted = Math.round(Math.min(170, Math.max(108, width * .13)));
-  const lanes = [];
-  let end = 0;
-  for (const { y1, y2 } of areas) {
-    const gap = Math.min(height, y1) - end;
-    const size = Math.min(wanted, Math.floor(gap - clearance * 2));
-    if (size >= 76) {
-      const laneHeight = size + clearance * 2;
-      const y = Math.round(end + (gap - laneHeight) / 2);
-      lanes.push({ x1: 0, x2: width, y1: y, y2: y + laneHeight, size });
-    }
-    end = Math.max(end, y2);
+  const minimum = width < 600 ? 46 : 62;
+  const lanes = new Map();
+  const pockets = findOpenPaper(width, height, areas);
+  for (const { x1, x2, y1, y2 } of pockets) {
+    const start = Math.ceil(y1);
+    const gap = Math.floor(y2) - start;
+    const size = Math.floor(Math.min(wanted, (x2 - x1) / 2.65, gap - 2 * swayRoom - 16));
+    if (size < minimum) continue;
+
+    const rise = Math.min(76, gap - size - 2 * swayRoom);
+    const laneHeight = size + rise + 2 * swayRoom;
+    const y = start + Math.floor((gap - laneHeight) * random());
+    const band = Math.floor((y + laneHeight / 2) / 280);
+    const score = size * (.75 + random() / 2) + (x2 - x1) / 28;
+    if ((lanes.get(band)?.score ?? 0) >= score) continue;
+    lanes.set(band, { score, lane: { x1, x2, y1: y, y2: y + laneHeight, size, rise } });
   }
-  return lanes;
+  if (lanes.size) return [...lanes.values()].map(({ lane }) => lane);
+
+  // Tall, narrow margins also work when the page is filled by stacked cards.
+  return pockets.flatMap(({ x1, x2, y1, y2 }) => {
+    const size = Math.floor(Math.min(68, x2 - x1 - 8));
+    const length = Math.min(280, Math.floor(y2) - Math.ceil(y1));
+    if (size < 44 || length < size * 2.8) return [];
+    const y = Math.ceil(y1) + Math.floor((Math.floor(y2) - Math.ceil(y1) - length) * random());
+    const rise = Math.min(20, x2 - x1 - size - 4);
+    return [{ x1, x2, y1: y, y2: y + length, size, rise, vertical: true }];
+  });
 }
 
-function play(actor, sprite, character, lane, onFinish) {
+function play(actor, sprite, character, lane, preview, onFinish) {
   let elapsed = 0;
   let pressed = null;
   let lastTime;
   let frame;
   let lastPose = -1;
+  const direction = preview || Math.random() < .5 ? 1 : -1;
+  const rise = lane.rise * (.6 + .4 * Math.random()) * (Math.random() < .5 ? -1 : 1);
 
   function draw(pose) {
     if (pose === lastPose) return;
@@ -52,21 +77,28 @@ function play(actor, sprite, character, lane, onFinish) {
     lastTime = now;
     if (pressed === null) elapsed += dt;
     const { cycle, speed, sway, rhythm } = character;
-    const { size, x2: width } = lane;
+    const { size, x1, x2, y1, y2, vertical } = lane;
+    const width = x2 - x1;
+    const length = vertical ? y2 - y1 : width;
     const steps = elapsed / cycle;
     const pose = Math.floor(steps % 1 * 4);
     const distance = rhythm ? (Math.floor(steps) + rhythm[pose]) * cycle : elapsed;
-    const x = distance * speed / 1000 - size;
+    const travel = distance * speed / 1000;
+    const position = direction === 1 ? travel - size : length - travel;
     const wave = elapsed / (cycle * 2) * Math.PI;
-    const y = Math.sin(wave) * sway;
+    const wobble = vertical ? Math.min(sway, (width - size) / 8) : sway;
+    const drift = (travel / (length + size) - .5) * rise + Math.sin(wave) * wobble;
     const tilt = Math.sin(wave - .7) * (sway / 2);
-    if (x >= width) {
+    if (travel >= length + size) {
       onFinish();
       return;
     }
 
-    actor.style.transform = `translate(${x}px, ${y}px) rotate(${tilt}deg)`;
-    actor.tabIndex = x >= -size / 3 && x + size / 3 < width ? 0 : -1;
+    const x = vertical ? (width - size) / 2 + drift : position;
+    const y = vertical ? position : drift;
+    const angle = vertical ? 90 + tilt : tilt;
+    actor.style.transform = `translate(${x}px, ${y}px) rotate(${angle}deg) scaleX(${direction})`;
+    actor.tabIndex = position >= -size / 3 && position + size / 3 < length ? 0 : -1;
 
     if (pressed === null) {
       draw(pose);
@@ -97,16 +129,15 @@ function play(actor, sprite, character, lane, onFinish) {
   return () => cancelAnimationFrame(frame);
 }
 
-export function makePaperPassers(layer, motion) {
+export function makePaperPassers(layer, motion, findOpenPaper) {
   const requested = new URLSearchParams(location.search).get('passer');
   const preview = Object.hasOwn(characters, requested);
   const art = document.querySelector('#paper-passer-art');
   if (!art || !('IntersectionObserver' in window) || motion.matches
     || (requested && !preview) || (!preview && navigator.connection?.saveData)) return null;
 
-  const home = layer.parentElement;
-  const quote = home.querySelector('.home-quote');
-  const blockers = [...home.querySelectorAll('.home-feature, .home-friends, .home-editorial__cover, a, button')];
+  const paper = layer.parentElement;
+  const quote = paper.querySelector('.home-quote');
   const sprites = new Map([...art.content.querySelectorAll('img')].map((image) => [image.dataset.passer, image]));
   const routes = new Map();
   const visible = new Set();
@@ -120,7 +151,7 @@ export function makePaperPassers(layer, motion) {
   let done = false;
 
   function caterpillarInView() {
-    return layer.querySelector('.paper-walker[data-walking][data-in-view="true"]');
+    return layer.querySelector('.paper-walker[data-in-view="true"]');
   }
 
   function finish() {
@@ -130,7 +161,6 @@ export function makePaperPassers(layer, motion) {
     live = undefined;
     done = preview;
     nextAt = performance.now() + 18000 + Math.random() * 12000;
-    layer.dispatchEvent(new Event('paper-passer-idle'));
   }
 
   async function start() {
@@ -170,14 +200,21 @@ export function makePaperPassers(layer, motion) {
     actor.append(sprite);
     route.append(actor);
     const lane = routes.get(route);
-    live = { route, actor, stop: play(actor, sprite, characters[name], lane, finish) };
+    live = { route, actor, stop: play(actor, sprite, characters[name], lane, preview, () => {
+      finish();
+      schedule();
+    }) };
     remaining = rotation.filter((entry) => entry !== name);
     last = name;
   }
 
   function schedule() {
     clearTimeout(timer);
-    if (done || live || loading || !visible.size || document.hidden || motion.matches || caterpillarInView()) return;
+    if (caterpillarInView()) {
+      finish();
+      return;
+    }
+    if (done || live || loading || !visible.size || document.hidden || motion.matches) return;
     timer = setTimeout(start, Math.max(preview ? 180 : 500, nextAt - performance.now()));
   }
 
@@ -192,14 +229,14 @@ export function makePaperPassers(layer, motion) {
   }, { threshold: .65, rootMargin: preview ? '0px' : `-${Math.round(innerHeight * .12)}px 0px` });
 
   document.addEventListener('visibilitychange', schedule);
-  layer.addEventListener('paper-passer-idle', schedule);
+  layer.addEventListener('paper-caterpillar-change', schedule);
   motion.addEventListener('change', () => {
     if (motion.matches) finish();
     schedule();
   });
 
-  return function place(dimensions, reserved) {
-    let lanes = openLanes(blockers, dimensions, reserved);
+  return function place(dimensions, reserved, random) {
+    let lanes = openLanes(paper, dimensions, reserved, findOpenPaper, random);
     if (preview && quote && lanes.length) {
       const rect = quote.getBoundingClientRect();
       const middle = (rect.top + rect.bottom) / 2 - dimensions.top;
@@ -220,6 +257,9 @@ export function makePaperPassers(layer, motion) {
     for (const lane of lanes) {
       const route = document.createElement('div');
       route.className = 'paper-passer-lane';
+      route.toggleAttribute('data-vertical', Boolean(lane.vertical));
+      route.style.left = `${lane.x1}px`;
+      route.style.width = `${lane.x2 - lane.x1}px`;
       route.style.top = `${lane.y1}px`;
       route.style.height = `${lane.y2 - lane.y1}px`;
       route.style.setProperty('--passer-size', `${lane.size}px`);
