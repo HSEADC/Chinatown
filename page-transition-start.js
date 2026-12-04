@@ -7,16 +7,26 @@
     sessionStorage.removeItem(key);
     const { destination, expires } = JSON.parse(pending);
     if (destination !== location.href || Date.now() >= expires
-      || performance.getEntriesByType('navigation')[0]?.type !== 'navigate'
       || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // The navigation timing entry is not always available while the head is parsing.
+    const navigationType = performance.getEntriesByType('navigation')[0]?.type;
+    const isNewNavigation = navigationType ? navigationType === 'navigate'
+      : ![1, 2].includes(performance.navigation?.type); // Reload or history traversal.
+    if (!isNewNavigation) return;
 
     const root = document.documentElement;
     root.dataset.pageTransition = 'pending';
-    const timer = setTimeout(() => {
+    const awaitingArrival = () => ['pending', 'ready'].includes(root.dataset.pageTransition);
+    // A slow module can still start the animation. Reveal the page if it never takes over.
+    document.addEventListener('DOMContentLoaded', () => {
       if (root.dataset.pageTransition === 'pending') delete root.dataset.pageTransition;
-    }, 2500);
+    }, { once: true });
+    const timer = setTimeout(() => {
+      if (awaitingArrival()) delete root.dataset.pageTransition;
+    }, 10000);
     const observer = new MutationObserver(() => {
-      if (root.dataset.pageTransition === 'pending') return;
+      if (awaitingArrival()) return;
       clearTimeout(timer);
       observer.disconnect();
     });

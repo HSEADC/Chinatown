@@ -141,21 +141,27 @@ export function mountPageTransition(motion) {
 
   function clear({ keepMarker = false, focus = false } = {}) {
     const current = phase;
+    const wasTransitioning = Boolean(view.dataset.pageTransition);
     phase = undefined;
-    delete view.dataset.pageTransition;
     delete view.dataset.pageDestination;
-    if (!current) return;
-    current.events.abort();
-    clearTimeout(current.timeout);
-    current.layout?.restore();
-    current.hint?.remove();
-    document.body.inert = false;
-    for (const animation of current.paused ?? []) animation.play();
-    if (current.destination && !keepMarker) {
-      try { sessionStorage.removeItem(storageKey); } catch { /* Storage is optional. */ }
+
+    if (current) {
+      current.events.abort();
+      clearTimeout(current.timeout);
+      current.layout?.restore();
+      current.hint?.remove();
+      document.body.inert = false;
+      for (const animation of current.paused ?? []) animation.play();
+      if (current.destination && !keepMarker) {
+        try { sessionStorage.removeItem(storageKey); } catch { /* Storage is optional. */ }
+      }
     }
-    if (focus && current.focus?.isConnected) current.focus.focus({ preventScroll: true });
-    document.dispatchEvent(new Event('page-transition-end'));
+
+    // The old document can still paint after pagehide. Keep it covered until a history restore.
+    if (keepMarker) return;
+    delete view.dataset.pageTransition;
+    if (focus && current?.focus?.isConnected) current.focus.focus({ preventScroll: true });
+    if (wasTransitioning) document.dispatchEvent(new Event('page-transition-end'));
   }
 
   function run(direction, options, done) {
@@ -203,8 +209,9 @@ export function mountPageTransition(motion) {
   }
 
   if (view.dataset.pageTransition === 'pending') {
+    view.dataset.pageTransition = 'ready';
     requestAnimationFrame(() => {
-      if (view.dataset.pageTransition !== 'pending') return;
+      if (view.dataset.pageTransition !== 'ready') return;
       if (motion.matches || document.hidden) { clear(); return; }
       // The target may be in a disclosure opened by the destination's own script.
       if (location.hash) {
@@ -252,7 +259,7 @@ export function mountPageTransition(motion) {
   }
 
   addEventListener('keydown', (event) => {
-    if (view.dataset.pageTransition === 'pending' && event.key === 'Tab') {
+    if (view.dataset.pageTransition === 'ready' && event.key === 'Tab') {
       clear();
     } else if (phase && event.key === 'Escape') {
       interrupt();
@@ -284,6 +291,7 @@ export function mountPageTransition(motion) {
   });
   addEventListener('pageshow', (event) => {
     // Keep the browser's restored view in place. Restore focus lost to the outgoing inert layer.
+    if (event.persisted && view.dataset.pageTransition === 'wait') clear();
     if (event.persisted && document.activeElement === document.body && departingFocus?.isConnected) {
       departingFocus.focus({ preventScroll: true });
     }

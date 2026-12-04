@@ -23,7 +23,7 @@ function siteHtml() {
         const prefix = page.includes('/') ? '../' : './';
         const routes = transitionPages.map((route) => prefix + route).join(' ');
         return pageHtml.replace('<meta charset="UTF-8">', `<meta charset="UTF-8">
-    <style>html[data-page-transition]{background:#fff}html:is([data-page-transition="pending"],[data-page-transition="wait"]) body{visibility:hidden}</style>
+    <style>html[data-page-transition]{background:#fff}html:is([data-page-transition="pending"],[data-page-transition="ready"],[data-page-transition="wait"]) body{visibility:hidden}</style>
     <script>${bootstrap}</script>
     <meta name="page-transition-routes" content="${routes}">`);
       },
