@@ -1,6 +1,7 @@
 import './paper-clay.css';
 import { makePaperWalker } from './paper-walker.js';
 import { makePaperPassers } from './paper-passers.js';
+import { findOpenPaper, measureRouteBlockers, paperRect, paperRouteBlockers } from './paper-space.js';
 
 const transfers = [
   ['coral', 131 / 224], ['sage', 101 / 224], ['lilac', 117 / 224],
@@ -15,6 +16,7 @@ const protectedSelectors = {
   friends: '.friends-gallery > li',
   about: '.home-story__heading, .home-story__cover, .home-story__text',
   editorial: '.editorial-story__heading, .editorial-story__cover, .editorial-story__body > *, .editorial-story .review-back, .editorial-story > .review-friends',
+  review: '.review-heading',
   portrait: '.review-portrait',
   sheet: '.review-facts li, .review-intro, .review-marker, .review-friends',
 };
@@ -43,32 +45,6 @@ function markSizes(viewport) {
     medium: { min: smallMax + 3, preferred: Math.max(36, viewport * .045), max: mediumMax },
     large: { min: mediumMax + 4, preferred: Math.max(62, viewport * .087), max: Math.max(73, viewport * .12) },
   };
-}
-
-function findOpenPaper(width, height, obstacles) {
-  const edges = new Set([0, height]);
-  for (const { y1, y2 } of obstacles) {
-    if (y1 > 0 && y1 < height) edges.add(y1);
-    if (y2 > 0 && y2 < height) edges.add(y2);
-  }
-  const rows = [...edges].sort((a, b) => a - b);
-  const sortedObstacles = [...obstacles].sort((a, b) => a.x1 - b.x1);
-  const open = [];
-
-  for (let row = 1; row < rows.length; row++) {
-    const y1 = rows[row - 1];
-    const y2 = rows[row];
-    let left = 0;
-    for (const rect of sortedObstacles) {
-      if (rect.y1 >= y2 || rect.y2 <= y1) continue;
-      const right = Math.min(width, rect.x1);
-      if (left < right) open.push({ x1: left, x2: right, y1, y2 });
-      left = Math.max(left, rect.x2);
-    }
-    if (left < width) open.push({ x1: left, x2: width, y1, y2 });
-  }
-
-  return open;
 }
 
 function choosePosition(open, { from, to, size: originalSize, minSize, ratio, angle, clearance, spacing }, placed, random) {
@@ -107,17 +83,20 @@ function choosePosition(open, { from, to, size: originalSize, minSize, ratio, an
 export function mountPaperClay(surface, motion) {
   const kind = surface.dataset.paperClay;
   if (kind === 'review') {
-    mountLayer(surface.querySelector('.review-stage'), 'portrait', motion);
-    mountLayer(surface.querySelector('.review-sheet'), 'sheet', motion);
+    const updateCrossings = mountLayer(surface, 'review', motion);
+    mountLayer(surface.querySelector('.review-stage'), 'portrait', motion, updateCrossings);
+    mountLayer(surface.querySelector('.review-sheet'), 'sheet', motion, updateCrossings);
     return;
   }
   mountLayer(surface, kind, motion);
 }
 
-function mountLayer(surface, kind, motion) {
+function mountLayer(surface, kind, motion, afterLayout) {
   if (!surface || !protectedSelectors[kind]) return;
 
   const protectedElements = [...surface.querySelectorAll(protectedSelectors[kind])];
+  const stickySpread = (kind === 'review' || kind === 'portrait') && matchMedia('(width >= 60rem) and (height > 33rem)');
+  const masthead = kind === 'review' ? document.querySelector('.site-header') : null;
   const layer = document.createElement('div');
   const marks = document.createElement('div');
   layer.className = `paper-clay paper-clay--${kind}`;
@@ -127,7 +106,12 @@ function mountLayer(surface, kind, motion) {
 
   const seed = Math.floor(Math.random() * 0x100000000);
   const walker = kind === 'home' ? makePaperWalker(layer, motion) : null;
-  const passers = kind === 'portrait' ? null : makePaperPassers(layer, motion, findOpenPaper);
+  const passers = kind === 'portrait' || kind === 'sheet' ? null : makePaperPassers(layer, motion);
+  if (kind === 'review' && !passers) {
+    layer.remove();
+    return;
+  }
+  const routeBlockers = walker || passers ? paperRouteBlockers(surface) : [];
   const visibility = 'IntersectionObserver' in window ? new IntersectionObserver((entries, observer) => {
     for (const { target, isIntersecting } of entries) {
       if (!isIntersecting) continue;
@@ -145,17 +129,30 @@ function mountLayer(surface, kind, motion) {
       return;
     }
 
-    const { left, top, width, height } = layer.getBoundingClientRect();
+    const bounds = layer.getBoundingClientRect();
+    const { width, height } = bounds;
     if (!width || !height) return;
 
     const obstacles = protectedElements
       .map((element) => element.getBoundingClientRect())
       .filter((rect) => rect.width && rect.height)
-      .map((rect) => ({
-        x1: rect.left - left, x2: rect.right - left, y1: rect.top - top, y2: rect.bottom - top,
-      }));
-    const path = walker?.({ top, width, height });
-    const lanes = passers?.({ left, top, width, height }, path, randomFor(seed ^ 0x7d192ee1)) ?? [];
+      .map((rect) => paperRect(rect, bounds));
+    const blockedRoutes = measureRouteBlockers(routeBlockers, bounds);
+    if (kind === 'review') {
+      const marks = [...surface.querySelectorAll('.paper-clay__mark')]
+        .map((mark) => paperRect(mark.getBoundingClientRect(), bounds, 4));
+      const topEdge = Math.max(0, masthead?.getBoundingClientRect().bottom ?? 0) + 4;
+      const visibleWindow = stickySpread.matches ? { from: topEdge - bounds.top, to: innerHeight - 8 - bounds.top } : undefined;
+      passers(bounds, [...blockedRoutes, ...obstacles, ...marks], randomFor(seed), visibleWindow);
+      return;
+    }
+    if (kind === 'portrait' && stickySpread.matches && obstacles.length) {
+      // Leave space under the fixed portrait for crossings from one edge of the spread to the other.
+      obstacles.push({ x1: 0, x2: width, y1: obstacles[0].y2 + 12, y2: height });
+    }
+    const path = walker?.(bounds, blockedRoutes);
+    if (path) blockedRoutes.push(path);
+    const lanes = passers?.(bounds, blockedRoutes, randomFor(seed ^ 0x7d192ee1)) ?? [];
     if (path) obstacles.push(path);
     const open = findOpenPaper(width, height, [...obstacles, ...lanes]);
 
@@ -233,6 +230,7 @@ function mountLayer(surface, kind, motion) {
       if (visibility) visibility.observe(mark);
       else mark.dataset.clayVisible = '';
     }
+    afterLayout?.();
   }
 
   function scheduleLayout() {
@@ -240,11 +238,15 @@ function mountLayer(surface, kind, motion) {
   }
 
   scheduleLayout();
+  if (kind === 'review') addEventListener('scroll', () => {
+    if (stickySpread.matches) scheduleLayout();
+  }, { passive: true });
   if (!('ResizeObserver' in window)) {
     addEventListener('resize', scheduleLayout, { passive: true });
-    return;
+  } else {
+    const sizes = new ResizeObserver(scheduleLayout);
+    sizes.observe(layer);
+    for (const element of new Set([...protectedElements, ...routeBlockers])) sizes.observe(element);
   }
-  const sizes = new ResizeObserver(scheduleLayout);
-  sizes.observe(layer);
-  for (const element of protectedElements) sizes.observe(element);
+  return scheduleLayout;
 }

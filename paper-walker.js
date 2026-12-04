@@ -1,3 +1,5 @@
+import { overlaps } from './paper-space.js';
+
 const strideRatio = 38 / 160;
 
 export function makePaperWalker(layer, motion) {
@@ -8,7 +10,6 @@ export function makePaperWalker(layer, motion) {
   if (!art || !quote || !('IntersectionObserver' in window) || motion.matches
     || (requested && !preview) || (!preview && navigator.connection?.saveData)) return null;
 
-  const illustrations = [...layer.parentElement.querySelectorAll('.home-feature__track, .home-friends, .home-editorial__cover')];
   let track;
   let visible = false;
   let used = false;
@@ -91,19 +92,16 @@ export function makePaperWalker(layer, motion) {
   document.addEventListener('visibilitychange', sync);
   motion.addEventListener('change', stopForReducedMotion);
 
-  return function place({ top, width, height }) {
+  return function place({ top, width, height }, obstacles) {
     if (used && !track) return;
 
     // The quote occupies its own row, so the walker can cross the type and reach both edges.
-    const text = quote.getBoundingClientRect();
-    const size = Math.min(width * (width < 700 ? .56 : .31), 446, (text.height - 24) * 2);
+    const text = quote.querySelector('blockquote').getBoundingClientRect();
+    const size = Math.min(width * (width < 700 ? .56 : .31), 446, (quote.offsetHeight - 24) * 2);
     const y1 = text.top - top + (text.height - size / 2) / 2;
     const y2 = y1 + size / 2;
-    const crossesArt = illustrations.some((image) => {
-      const box = image.getBoundingClientRect();
-      return box.bottom - top > y1 - 12 && box.top - top < y2 + 12;
-    });
-    if (size < 120 || y1 < 0 || y2 > height || crossesArt) {
+    const path = { x1: 0, x2: width, y1, y2 };
+    if (size < 120 || y1 < 0 || y2 > height || obstacles.some((obstacle) => overlaps(obstacle, path))) {
       if (track) removeTrack();
       return;
     }
@@ -133,6 +131,6 @@ export function makePaperWalker(layer, motion) {
     track.style.setProperty('--paper-walker-size', `${size}px`);
     track.style.setProperty('--paper-walker-stride', `${stride}px`);
     track.style.setProperty('--paper-walker-strides', strides);
-    return { x1: 0, x2: width, y1, y2 };
+    return path;
   };
 }

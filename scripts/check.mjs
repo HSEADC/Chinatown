@@ -41,7 +41,7 @@ for (const [page, html] of pageContents) {
 }
 
 if (!checkBuild) {
-  for (const file of ['style.css', 'site-header.css', 'ui-controls.css', 'plant-review.css', 'home.css', 'paper-clay.css', 'articles.css', 'friends.css', 'motion.css', 'site-motion.css', 'page-transition.css', 'app.js', 'home.js', 'paper-clay.js', 'paper-walker.js', 'paper-passers.js', 'site-motion.js', 'site-clock.js', 'thicket-wall.js', 'motion.js', 'motion-transport.js', 'passersby.css', 'passersby.js']) {
+  for (const file of ['style.css', 'site-header.css', 'ui-controls.css', 'plant-review.css', 'home.css', 'paper-clay.css', 'articles.css', 'friends.css', 'motion.css', 'site-motion.css', 'page-transition.css', 'app.js', 'home.js', 'paper-clay.js', 'paper-walker.js', 'paper-passers.js', 'paper-space.js', 'site-motion.js', 'site-clock.js', 'thicket-wall.js', 'motion.js', 'motion-transport.js', 'passersby.css', 'passersby.js']) {
     const content = await readFile(new URL(file, root), 'utf8');
     assert(!/figma\.com\/api\/mcp\/asset|\/Users\/|\.\.\/\.\.\//.test(content), `External project dependency in ${file}`);
     for (const [, path] of content.matchAll(/\burl\("\/([^"]+)"\)/g)) localFiles.add(path);

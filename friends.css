@@ -82,7 +82,7 @@
 @media (width < 54rem) {
   .friends-gallery {
     row-gap: clamp(2rem, 6vw, 3.5rem);
-    padding-block-start: clamp(1.75rem, 7vw, 3.75rem);
+    padding-block-start: clamp(3.5rem, 7vw, 3.75rem);
   }
 
   .friends-gallery__clock, .friends-gallery__sock, .friends-gallery__oxalis { grid-column: 1 / 11; }

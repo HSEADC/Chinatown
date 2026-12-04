@@ -1,9 +1,13 @@
+import { measureRouteBlockers, overlaps, paperCrossings, paperRect, paperRouteBlockers, paperTextLines } from './paper-space.js';
+
 const encounterChance = 0.25;
 const readingDelay = 1600;
 const firstScreenDelay = 10000;
 const visitCooldown = 3 * 60 * 1000;
 const cooldownKey = 'cvetuli:last-passer';
-const preview = new URLSearchParams(location.search).get('passer') === 'preview';
+const requested = new URLSearchParams(location.search).get('passer');
+const preview = requested === 'preview';
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
 function recentlyMetPasser() {
   try {
@@ -23,26 +27,53 @@ function rememberEncounter() {
 }
 
 function revealPasser() {
-  const surface = document.querySelector('.page-shell') || document.body;
+  const surface = document.querySelector('main');
+  if (!surface || motion.matches || surface.querySelector('.paper-passer') || document.documentElement.dataset.pageTransition) return false;
+
+  const bounds = surface.getBoundingClientRect();
+  const origin = { top: bounds.top, left: 0, width: document.documentElement.clientWidth, height: bounds.height };
+  const blockers = paperRouteBlockers(surface);
+
+  function obstacles(frame) {
+    const marks = [...surface.querySelectorAll('.paper-clay__mark')]
+      .map((mark) => paperRect(mark.getBoundingClientRect(), frame, 4));
+    return [...measureRouteBlockers(blockers, frame), ...marks];
+  }
+
+  const masthead = document.querySelector('.site-header')?.getBoundingClientRect();
+  const lanes = paperCrossings(origin, obstacles(origin), paperTextLines(surface, origin), {
+    wanted: Math.round(Math.max(84, Math.min(origin.width * .08, 112))), minimum: 32, random: Math.random,
+    from: Math.max(0, masthead?.bottom ?? 0) + 4 - origin.top, to: innerHeight - 12 - origin.top,
+  });
+  const textLanes = lanes.filter((lane) => lane.crossesText);
+  const candidates = textLanes.length ? textLanes : lanes;
+  const lane = candidates[Math.floor(Math.random() * candidates.length)];
+  if (!lane) return false;
+
   const layer = document.createElement('div');
   const anchor = document.createElement('span');
   const scene = document.createElement('div');
-  const width = document.documentElement.clientWidth;
   const travelsLeft = preview || Math.random() < 0.5;
-  const horizontal = width < 640
-    ? (travelsLeft ? 67 : 4)
-    : (preview ? 44 : 25 + Math.random() * 43);
-  const vertical = (preview ? 0.38 : 0.30 + Math.random() * 0.23) * window.innerHeight;
+  const start = (origin.width - lane.size) * (.36 + Math.random() * .28);
+  const rise = lane.rise * .4 * (Math.random() < .5 ? -1 : 1);
+  const enterTime = (travelsLeft ? origin.width - start : start + lane.size) / 210;
   layer.className = 'passer-layer';
-  layer.style.setProperty('--passer-top', `${Math.round(vertical - surface.getBoundingClientRect().top)}px`);
+  layer.style.setProperty('--passer-layer-left', `${-bounds.left}px`);
+  layer.style.setProperty('--passer-width', `${origin.width}px`);
+  layer.style.setProperty('--passer-size', `${lane.size}px`);
+  layer.style.setProperty('--passer-top', `${(lane.y1 + lane.y2 - lane.size) / 2}px`);
   anchor.className = 'passer-layer__anchor';
   anchor.setAttribute('aria-hidden', 'true');
   scene.className = 'passer';
   scene.dataset.direction = travelsLeft ? 'left' : 'right';
-  scene.style.setProperty('--passer-left', `${horizontal}%`);
+  scene.style.setProperty('--passer-start', `${start}px`);
+  scene.style.setProperty('--passer-rise', `${rise}px`);
+  scene.style.setProperty('--passer-enter-time', `${enterTime}s`);
+  scene.style.setProperty('--passer-enter-cycles', Math.max(1, Math.floor(enterTime / .66)));
+  scene.style.setProperty('--passer-exit-time', `${(travelsLeft ? start + lane.size : origin.width - start) / 210}s`);
   scene.innerHTML = `
     <div class="passer__body">
-      <button class="passer__trigger" type="button" aria-label="Лёша" aria-expanded="false" aria-controls="passer-message">
+      <button class="passer__trigger" type="button" tabindex="-1" aria-label="Лёша" aria-expanded="false" aria-controls="passer-message">
         <span class="passer__pose" aria-hidden="true">
           <img src="./assets/passersby/lesha.webp" width="640" height="160" alt="" decoding="async">
         </span>
@@ -55,7 +86,7 @@ function revealPasser() {
       </div>
     </div>`;
   layer.append(anchor, scene);
-  if (surface === document.body) surface.classList.add('passer-page');
+  surface.classList.add('passer-page');
   surface.append(layer);
 
   const trigger = scene.querySelector('.passer__trigger');
@@ -115,17 +146,36 @@ function revealPasser() {
   document.addEventListener('visibilitychange', syncMotion);
   scene.addEventListener('focusout', () => queueMicrotask(syncMotion));
 
+  function checkCrossing() {
+    const liveBounds = surface.getBoundingClientRect();
+    if (motion.matches || origin.width !== document.documentElement.clientWidth || bounds.left !== liveBounds.left
+      || lane.y2 > liveBounds.height || obstacles({ top: liveBounds.top, left: 0 }).some((rect) => overlaps(rect, lane))) {
+      releasePasser();
+    }
+  }
+  const sizes = new ResizeObserver(checkCrossing);
+  sizes.observe(surface);
+  for (const element of blockers) sizes.observe(element);
+  window.addEventListener('resize', checkCrossing);
+  motion.addEventListener('change', checkCrossing);
+
   function releasePasser() {
     observer.disconnect();
+    sizes.disconnect();
+    motion.removeEventListener('change', checkCrossing);
     window.removeEventListener('resize', positionMessage);
+    window.removeEventListener('resize', checkCrossing);
     document.removeEventListener('visibilitychange', syncMotion);
     layer.remove();
-    if (surface === document.body) surface.classList.remove('passer-page');
+    surface.classList.remove('passer-page');
+    surface.dispatchEvent(new Event('stone-passer-end'));
   }
 
   scene.addEventListener('animationend', (event) => {
-    if (event.target === scene) releasePasser();
+    if (event.animationName === 'passer-enter') trigger.tabIndex = 0;
+    if (event.animationName === 'passer-exit') releasePasser();
   });
+  return true;
 }
 
 function watchReading() {
@@ -139,11 +189,11 @@ function watchReading() {
     timer = setTimeout(() => {
       if (document.hidden) return;
 
+      if (!preview && recentlyMetPasser()) return;
+      if (!revealPasser()) return;
       window.removeEventListener('scroll', waitForPause);
       document.removeEventListener('visibilitychange', waitForPause);
-      if (!preview && recentlyMetPasser()) return;
       if (!preview) rememberEncounter();
-      revealPasser();
     }, delay);
   }
 
@@ -152,6 +202,7 @@ function watchReading() {
   waitForPause();
 }
 
-if ('IntersectionObserver' in window && (preview || (Math.random() < encounterChance && !recentlyMetPasser()))) {
+if ('IntersectionObserver' in window && 'ResizeObserver' in window && !motion.matches
+  && (preview || (!requested && Math.random() < encounterChance && !recentlyMetPasser()))) {
   watchReading();
 }

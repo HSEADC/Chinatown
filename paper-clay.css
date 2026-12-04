@@ -17,14 +17,8 @@
   z-index: 2;
 }
 
-.paper-clay--home {
+[data-paper-clay] > .paper-clay {
   inset-inline: calc(-1 * var(--page-gutter-start)) calc(-1 * var(--page-gutter-end));
-}
-
-@media (width < 54rem) {
-  .paper-clay--friends {
-    inset-inline: calc(-1 * var(--page-gutter-start)) calc(-1 * var(--page-gutter-end));
-  }
 }
 
 .paper-clay__mark {
@@ -48,6 +42,7 @@
 
 .paper-passer-lane {
   position: absolute;
+  inset-inline: 0;
   overflow: clip;
 }
 
@@ -66,11 +61,6 @@
 }
 
 .paper-passer:focus-visible { outline-offset: -2px; }
-
-.paper-passer-lane[data-vertical] .paper-passer {
-  inset-block-start: 0;
-  transform: translateY(-100%);
-}
 
 .paper-passer img {
   display: block;

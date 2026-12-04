@@ -3,13 +3,11 @@
 .passer-page { position: relative; }
 
 .passer-layer {
-  --passer-size: clamp(5.25rem, 8vw, 7rem);
-  --passer-step: clamp(1.75rem, 4vw, 4rem);
   --passer-rest: 5.5s;
-  --passer-exit-time: 3.3s;
   position: absolute;
   z-index: 3;
-  inset: 0;
+  inset: 0 auto 0 var(--passer-layer-left);
+  inline-size: var(--passer-width);
   overflow: clip;
   pointer-events: none;
 }
@@ -22,10 +20,10 @@
 }
 
 .passer {
-  --passer-from: 0px;
-  --passer-to: var(--passer-step);
-  --passer-start: clamp(12px, var(--passer-left), calc(100% - var(--passer-size) - var(--passer-step) - 12px));
-  --passer-exit: 100%;
+  --passer-past-left: calc(-1 * (var(--passer-start) + var(--passer-size)));
+  --passer-past-right: calc(var(--passer-width) - var(--passer-start));
+  --passer-from: var(--passer-past-left);
+  --passer-to: var(--passer-past-right);
   position: absolute;
   inset-block-start: var(--passer-top);
   inset-inline-start: var(--passer-start);
@@ -35,9 +33,8 @@
 }
 
 .passer[data-direction="left"] {
-  --passer-from: var(--passer-step);
-  --passer-to: 0px;
-  --passer-exit: calc(-1 * var(--passer-size));
+  --passer-from: var(--passer-past-right);
+  --passer-to: var(--passer-past-left);
 }
 
 .passer:not(:is([data-art-ready], [data-art-error])) { visibility: hidden; }
@@ -47,7 +44,6 @@
 .passer__body {
   position: relative;
   block-size: 100%;
-  transform: translateX(var(--passer-to));
 }
 
 .passer__trigger {
@@ -55,6 +51,7 @@
   place-items: center;
   inline-size: 100%;
   block-size: 100%;
+  min-block-size: 0;
   padding: 0;
   border: 0;
   background: transparent;
@@ -137,43 +134,33 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .passer:is([data-art-ready], [data-art-error]) {
-    animation: passer-exit var(--passer-exit-time) steps(24, jump-end) var(--passer-rest) both paused;
-  }
-
-  .passer[data-art-ready] .passer__body {
-    animation: passer-cross 1.2s steps(4, jump-end) .18s both paused;
+    animation: passer-enter var(--passer-enter-time) linear both paused,
+               passer-exit var(--passer-exit-time) linear calc(var(--passer-enter-time) + var(--passer-rest)) forwards paused;
   }
 
   .passer[data-art-ready] .passer__pose img {
-    animation: passer-wobble 1.2s steps(1, end) .18s paused,
-               passer-wobble .66s steps(1, end) var(--passer-rest) 5 paused;
+    animation: passer-wobble .66s steps(1, end) var(--passer-enter-cycles) paused,
+               passer-wobble .66s steps(1, end) calc(var(--passer-enter-time) + var(--passer-rest)) infinite paused;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .passer:is([data-art-ready], [data-art-error]) {
-    animation: passer-hide 1ms step-end calc(var(--passer-rest) + var(--passer-exit-time)) both paused;
-  }
+  .passer-layer { display: none; }
 }
 
 .passer[data-in-view="true"]:not(:focus-within, :has([aria-expanded="true"])),
-.passer[data-in-view="true"]:not(:focus-within, :has([aria-expanded="true"])) :is(.passer__body, .passer__pose img) {
+.passer[data-in-view="true"]:not(:focus-within, :has([aria-expanded="true"])) .passer__pose img {
   animation-play-state: running;
 }
 
-@keyframes passer-cross {
-  from { transform: translateX(var(--passer-from)); }
-  to { transform: translateX(var(--passer-to)); }
+@keyframes passer-enter {
+  from { transform: translate(var(--passer-from), calc(-1 * var(--passer-rise))); }
+  to { transform: translate(0, 0); }
 }
 
 @keyframes passer-exit {
-  from { inset-inline-start: var(--passer-start); }
-  to { inset-inline-start: var(--passer-exit); }
-}
-
-@keyframes passer-hide {
-  from { visibility: visible; }
-  to { visibility: hidden; }
+  from { transform: translate(0, 0); }
+  to { transform: translate(var(--passer-to), var(--passer-rise)); }
 }
 
 @keyframes passer-wobble {
