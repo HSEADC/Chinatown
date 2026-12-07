@@ -10,10 +10,10 @@
       || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     // The navigation timing entry is not always available while the head is parsing.
-    const navigationType = performance.getEntriesByType('navigation')[0]?.type;
-    const isNewNavigation = navigationType ? navigationType === 'navigate'
-      : ![1, 2].includes(performance.navigation?.type); // Reload or history traversal.
-    if (!isNewNavigation) return;
+    const activation = window.navigation?.activation?.navigationType;
+    const timing = performance.getEntriesByType('navigation')[0]?.type;
+    if (activation === 'traverse' || activation === 'reload'
+      || (timing ? timing !== 'navigate' : [1, 2].includes(performance.navigation?.type))) return;
 
     const root = document.documentElement;
     root.dataset.pageTransition = 'pending';

@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#ffffff">
-    <meta name="description" content="Подборки необычных друзей от Цветулей: вещи, растения и воображаемые компаньоны.">
-    <title>Подборки друзей — Цветули</title>
+    <meta name="description" content="Подборки необычных друзей от медиа «Влипли»: вещи, растения и воображаемые компаньоны.">
+    <title>Подборки друзей — Влипли</title>
     <link rel="icon" href="/assets/sun.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="/plant-review.css">
@@ -17,7 +17,7 @@
 
     <div class="page-shell review-shell friends-shell" id="top" tabindex="-1">
       <header class="site-header">
-        <a class="site-name" href="./">Цветули</a>
+        <a class="site-name" href="./">Влипли</a>
         <nav class="site-navigation" aria-label="Разделы медиа">
           <a href="./friends.html" aria-current="page">Подборки друзей</a>
           <a href="./articles.html">Статьи</a>
@@ -30,45 +30,76 @@
         <!-- WebP exports of the five matching originals in companion-covers-10. -->
         <ul class="friends-gallery" role="list">
           <li class="friends-gallery__clock">
-            <a class="friends-gallery__link" href="./stories/alarm-clock.html">
+            <a class="friends-gallery__link" href="./stories/alarm-clock.html" aria-labelledby="gallery-clock-title" aria-describedby="gallery-clock-note">
               <img src="/assets/friends/alarm-clock.webp" width="800" height="800" alt="Жёлтый будильник с бирюзовым циферблатом и красными звонками" fetchpriority="high">
-              <span class="friends-caption">Будильник, который ждёт тебя с работы</span>
+              <span class="marker-note friends-gallery__note">
+                <img src="./graphics/markers/note-clock.svg" width="192" height="31" alt="">
+                <span class="marker-note__text" id="gallery-clock-note">Жду тебя</span>
+              </span>
+              <span class="friends-caption" id="gallery-clock-title">Будильник, который ждёт тебя с работы</span>
             </a>
           </li>
           <li class="friends-gallery__shell" id="seashell">
-            <a class="friends-gallery__link" href="./stories/seashell.html">
+            <a class="friends-gallery__link" href="./stories/seashell.html" aria-labelledby="gallery-shell-title" aria-describedby="gallery-shell-note">
               <img src="/assets/friends/seashell.webp" width="800" height="800" alt="Розово-оранжевая ракушка из пластилина" decoding="async">
-              <span class="friends-caption">Ракушка, с которой можно помолчать</span>
+              <span class="marker-note friends-gallery__note friends-gallery__note--start">
+                <img src="./graphics/markers/note-shell.svg" width="192" height="28" alt="">
+                <span class="marker-note__text" id="gallery-shell-note">Море внутри</span>
+              </span>
+              <span class="friends-caption" id="gallery-shell-title">Ракушка, с которой можно помолчать</span>
             </a>
           </li>
           <li class="friends-gallery__matchbox">
-            <a class="friends-gallery__link" href="./stories/matchbox.html">
+            <a class="friends-gallery__link" href="./stories/matchbox.html" aria-labelledby="gallery-matchbox-title" aria-describedby="gallery-matchbox-note">
               <img src="/assets/friends/matchbox.webp" srcset="/assets/friends/matchbox-640.webp 640w, /assets/friends/matchbox.webp 1254w" sizes="(max-width: 53.99rem) calc(100vw - 32px), calc(50vw - 24px)" width="1254" height="1254" alt="Друг из спичечного коробка выглядывает из-под бирюзовой крышки" loading="lazy" decoding="async">
-              <span class="friends-caption">Как поселить друга в спичечном коробке</span>
+              <span class="marker-note friends-gallery__note friends-gallery__note--on-paper friends-gallery__note--start">
+                <img src="./graphics/markers/note-matchbox.svg" width="192" height="36" alt="">
+                <span class="marker-note__text" id="gallery-matchbox-note">Тут друг</span>
+              </span>
+              <span class="friends-caption" id="gallery-matchbox-title">Как поселить друга в спичечном коробке</span>
             </a>
           </li>
           <li class="friends-gallery__cloud">
-            <a class="friends-gallery__link" href="./stories/pocket-cloud.html">
+            <a class="friends-gallery__link" href="./stories/pocket-cloud.html" aria-labelledby="gallery-cloud-title" aria-describedby="gallery-cloud-note">
+              <span class="marker-note friends-gallery__note">
+                <img src="./graphics/markers/note-cloud.svg" width="192" height="28" alt="">
+                <span class="marker-note__text" id="gallery-cloud-note">В карман!</span>
+              </span>
               <img src="/assets/friends/pocket-cloud.webp" width="800" height="800" alt="Сиреневая карманная туча с тремя синими каплями" loading="lazy" decoding="async">
-              <span class="friends-caption">Как завести карманную тучу</span>
+              <span class="friends-caption" id="gallery-cloud-title">Как завести карманную тучу</span>
             </a>
           </li>
           <li class="friends-gallery__sock">
             <a class="friends-gallery__link" href="./stories/sock.html">
               <img src="/assets/friends/sock.webp" width="800" height="800" alt="Синий носок без пары рядом с жёлтой пуговицей" loading="lazy" decoding="async">
-              <span class="friends-caption">Найди пару носку, у которого нет пары</span>
+              <span class="friends-caption">
+                <span class="friends-caption__marked">
+                  <img src="./graphics/markers/doodle-heart.svg" width="26" height="26" alt="">
+                  Найди пару носку, у которого нет пары
+                </span>
+              </span>
             </a>
           </li>
           <li class="friends-gallery__stone">
             <a class="friends-gallery__link" href="./stories/stone.html">
               <img src="/assets/articles/stone-v2.webp" width="1254" height="1254" alt="Сине-серый камень в коралловом шарфе" loading="lazy" decoding="async">
-              <span class="friends-caption">Знакомьтесь, это Лёша. Он камень</span>
+              <span class="friends-caption">
+                <span class="friends-caption__marked">
+                  <img src="./graphics/markers/doodle-stone.svg" width="26" height="26" alt="">
+                  Знакомьтесь, это Лёша. Он камень
+                </span>
+              </span>
             </a>
           </li>
           <li class="friends-gallery__oxalis">
             <a class="friends-gallery__link" href="./oxalis.html">
               <img src="/assets/plant-review/oxalis-768.webp" width="768" height="768" alt="Кислица с пурпурными тройчатыми листьями" loading="lazy" decoding="async">
-              <span class="friends-caption">Кислица треугольная</span>
+              <span class="friends-caption">
+                <span class="friends-caption__marked">
+                  <img src="./graphics/markers/doodle-flower.svg" width="26" height="26" alt="">
+                  Кислица треугольная
+                </span>
+              </span>
             </a>
           </li>
           <li class="friends-gallery__collection">

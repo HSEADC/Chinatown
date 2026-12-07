@@ -21,6 +21,11 @@
   inset-inline: calc(-1 * var(--page-gutter-start)) calc(-1 * var(--page-gutter-end));
 }
 
+@media (width >= 60rem) {
+  .review-stage[data-paper-clay] > .paper-clay { inset-inline: 0; }
+  .review-sheet[data-paper-clay] > .paper-clay { inset-inline-start: 0; }
+}
+
 .paper-clay__mark {
   position: absolute;
   aspect-ratio: 1;
@@ -30,15 +35,9 @@
 
 .paper-clay__mark[data-clay-visible] { background-image: var(--paper-clay-art); }
 .paper-clay__mark--coral { --paper-clay-art: url("/assets/paper-clay/coral.webp"); }
-.paper-clay__mark--sage { --paper-clay-art: url("/assets/paper-clay/sage.webp"); }
 .paper-clay__mark--lilac { --paper-clay-art: url("/assets/paper-clay/lilac.webp"); }
-.paper-clay__mark--cobalt { --paper-clay-art: url("/assets/paper-clay/cobalt.webp"); }
-.paper-clay__mark--butter { --paper-clay-art: url("/assets/paper-clay/butter.webp"); }
-.paper-clay__mark--rose { --paper-clay-art: url("/assets/paper-clay/rose.webp"); }
-.paper-clay__mark--mint { --paper-clay-art: url("/assets/paper-clay/mint.webp"); }
 .paper-clay__mark--scrap-coral { --paper-clay-art: url("/assets/paper-clay/scrap-coral.webp"); }
 .paper-clay__mark--scrap-lilac { --paper-clay-art: url("/assets/paper-clay/scrap-lilac.webp"); }
-.paper-clay__mark--scrap-sage { --paper-clay-art: url("/assets/paper-clay/scrap-sage.webp"); }
 
 .paper-passer-lane {
   position: absolute;

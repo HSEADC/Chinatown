@@ -4,12 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#ffffff">
-    <meta name="description" content="Цветули — русскоязычное медиа об общении, дружбе и необычных компаньонах.">
-    <title>Цветули — медиа о дружбе</title>
+    <meta name="description" content="Влипли — русскоязычное медиа об общении, дружбе и необычных компаньонах.">
+    <title>Влипли — медиа о дружбе</title>
     <link rel="icon" href="/assets/sun.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="/plant-review.css">
     <link rel="stylesheet" href="/home.css">
+    <link rel="stylesheet" href="/markers.css">
     <script type="module" src="/home.js"></script>
     <script type="module" src="/site-motion.js"></script>
   </head>
@@ -18,7 +19,7 @@
 
     <div class="page-shell review-shell home-shell" id="top" tabindex="-1">
       <header class="site-header">
-        <a class="site-name" href="./" aria-current="page">Цветули</a>
+        <a class="site-name" href="./" aria-current="page">Влипли</a>
         <nav class="site-navigation" aria-label="Разделы медиа">
           <a href="./friends.html">Подборки друзей</a>
           <a href="./articles.html">Статьи</a>
@@ -27,7 +28,7 @@
       </header>
 
       <main class="home-layout" id="materials" tabindex="-1" data-paper-clay="home">
-        <h1 class="home-heading">Цветули</h1>
+        <h1 class="home-heading">Влипли</h1>
         <template id="paper-walker-art">
           <img src="./assets/paper-clay/caterpillar-topdown-large.webp" width="2880" height="240" alt="">
         </template>
@@ -35,12 +36,12 @@
         <section class="home-feature" aria-label="Избранные материалы">
           <div class="home-feature__track" id="feature-track">
             <article class="feature-card" data-position="current">
-              <a class="feature-card__link" href="./object-friend.html" aria-labelledby="feature-object-title">
+              <a class="feature-card__link" href="./object-friend.html" aria-labelledby="feature-object-title" aria-describedby="feature-object-category">
                 <header class="feature-card__heading">
-                  <h2 class="home-card-title" id="feature-object-title">Как вещь становится другом</h2>
-                  <p class="home-card-meta"><span>Подборки друзей</span><span>Альбина Сексова</span><span>5 минут</span></p>
+                  <h2 class="display-title" id="feature-object-title">Как вещь становится другом</h2>
+                  <p class="home-card-meta"><span class="marker-tag" id="feature-object-category">Подборки друзей</span><span>5 минут</span></p>
                 </header>
-                <p class="feature-card__intro">Почему один камень мы оставляем на дороге, а другой несём домой? Три истории о вещах, которым мы даём имена, придумываем характер и находим место рядом с собой.</p>
+                <p class="body-large feature-card__intro">Почему один камень мы оставляем на дороге, а другой несём домой? Три истории о вещах, которым мы даём имена, придумываем характер и находим место рядом с собой.</p>
                 <img class="feature-card__cover"
                   src="/assets/friends/sock.webp"
                   srcset="/assets/home/sock-480.webp 480w, /assets/friends/sock.webp 800w, /assets/home/sock-1254.webp 1254w"
@@ -51,24 +52,24 @@
             </article>
 
             <article class="feature-card" data-position="next" aria-hidden="true">
-              <a class="feature-card__link" href="./stories/seashell.html" aria-labelledby="feature-shell-title" inert>
+              <a class="feature-card__link" href="./stories/seashell.html" aria-labelledby="feature-shell-title" aria-describedby="feature-shell-category" inert>
                 <header class="feature-card__heading">
-                  <h2 class="home-card-title" id="feature-shell-title">Ракушка, с которой можно помолчать</h2>
-                  <p class="home-card-meta"><span>Подборки друзей</span><span>Находки</span></p>
+                  <h2 class="display-title" id="feature-shell-title">Ракушка, с которой можно помолчать</h2>
+                  <p class="home-card-meta"><span class="marker-tag" id="feature-shell-category">Подборки друзей</span><span>Находки</span></p>
                 </header>
-                <p class="feature-card__intro">У ракушки на полке может быть своя история. Вспомни, откуда она у тебя, и найди ей место среди вещей, которые хочется держать рядом.</p>
+                <p class="body-large feature-card__intro">У ракушки на полке может быть своя история. Вспомни, откуда она у тебя, и найди ей место среди вещей, которые хочется держать рядом.</p>
                 <img class="feature-card__cover" src="/assets/friends/seashell.webp" width="800" height="800" alt="Розово-оранжевая ракушка из пластилина" decoding="async" draggable="false">
                 <span class="text-button home-card-link feature-card__label">Читать больше</span>
               </a>
             </article>
 
             <article class="feature-card" data-position="previous" aria-hidden="true">
-              <a class="feature-card__link" href="./stories/stone.html" aria-labelledby="feature-stone-title" inert>
+              <a class="feature-card__link" href="./stories/stone.html" aria-labelledby="feature-stone-title" aria-describedby="feature-stone-category" inert>
                 <header class="feature-card__heading">
-                  <h2 class="home-card-title" id="feature-stone-title">Знакомьтесь, это Лёша. Он камень</h2>
-                  <p class="home-card-meta"><span>Подборки друзей</span><span>Находки</span></p>
+                  <h2 class="display-title" id="feature-stone-title">Знакомьтесь, это Лёша. Он камень</h2>
+                  <p class="home-card-meta"><span class="marker-tag" id="feature-stone-category">Подборки друзей</span><span>Находки</span></p>
                 </header>
-                <p class="feature-card__intro">У камня с прогулки появляется имя, шарф и место на полке. Составляем ему короткую биографию.</p>
+                <p class="body-large feature-card__intro">У камня с прогулки появляется имя, шарф и место на полке. Составляем ему короткую биографию.</p>
                 <img class="feature-card__cover" src="/assets/articles/stone-v2.webp" width="1254" height="1254" alt="Сине-серый пластилиновый камень Лёша в коралловом шарфе" loading="lazy" decoding="async" draggable="false">
                 <span class="text-button home-card-link feature-card__label">Читать больше</span>
               </a>
@@ -85,7 +86,7 @@
         <section class="home-feed" aria-label="Материалы и идеи">
           <article class="home-editorial">
             <img class="home-editorial__cover" src="/assets/home/frog.webp" width="680" height="680" alt="Зелёная пластилиновая лягушка с оранжевым ртом" loading="lazy" decoding="async">
-            <h2 class="home-card-title home-editorial__text home-editorial__title">
+            <h2 class="display-title home-editorial__text home-editorial__title">
               <a href="./stories/frog.html">Лягушка для важных разговоров</a>
             </h2>
             <span class="home-ink home-ink--hand" aria-hidden="true">
@@ -97,8 +98,8 @@
             <img class="home-editorial__cover" src="/assets/home/tea.webp" width="900" height="900" alt="Бирюзовая чашка с чаем на красном блюдце рядом с пустым сиреневым блюдцем" loading="lazy" decoding="async">
             <div class="home-editorial__text home-editorial__text--feature">
               <header class="home-editorial__heading">
-                <h2 class="home-card-title">Пригласи невидимого друга на чай</h2>
-                <p class="home-card-meta"><span>О дружбе</span><span>Идея на вечер</span></p>
+                <h2 class="display-title">Пригласи невидимого друга на чай</h2>
+                <p class="home-card-meta"><span class="marker-tag" data-marker-tone="rose">О дружбе</span><span>Идея на вечер</span></p>
                 <p class="home-editorial__intro">Поставь на стол два блюдца. На одном будет твой чай, а второе подождёт гостя. Пока чай остывает, придумай, о чём вы поговорите.</p>
               </header>
               <a class="text-button home-card-link" href="./stories/invisible-tea.html" aria-label="Читать больше о чаепитии с невидимым другом">Читать больше</a>
@@ -113,49 +114,49 @@
 
         <section class="home-friends" aria-labelledby="home-friends-title">
           <header class="home-friends__heading">
-            <h2 class="home-card-title" id="home-friends-title">Твои возможные друзья</h2>
+            <h2 class="display-title" id="home-friends-title">Твои возможные друзья</h2>
             <a class="text-button home-card-link home-friends__more" href="./friends.html">Все друзья</a>
           </header>
           <ul class="home-friends__rail" role="list">
             <li class="home-card">
               <a class="home-friends__card" href="./stories/stone.html">
-                <h3 class="home-card-title">Знакомьтесь, это Лёша. Он камень</h3>
+                <h3 class="display-title">Знакомьтесь, это Лёша. Он камень</h3>
                 <img class="home-card__cover" src="/assets/articles/stone-v2.webp" width="1254" height="1254" alt="" loading="lazy" decoding="async">
               </a>
             </li>
             <li class="home-card">
               <a class="home-friends__card" href="./stories/alarm-clock.html">
-                <h3 class="home-card-title">Будильник, который ждёт тебя</h3>
+                <h3 class="display-title">Будильник, который ждёт тебя</h3>
                 <img class="home-card__cover" src="/assets/friends/alarm-clock.webp" width="800" height="800" alt="" loading="lazy" decoding="async">
               </a>
             </li>
             <li class="home-card">
               <a class="home-friends__card" href="./oxalis.html">
-                <h3 class="home-card-title">Кислица треугольная</h3>
+                <h3 class="display-title">Кислица треугольная</h3>
                 <img class="home-card__cover" src="/assets/plant-review/oxalis-768.webp" width="768" height="768" alt="" loading="lazy" decoding="async">
               </a>
             </li>
             <li class="home-card">
               <a class="home-friends__card" href="./stories/seashell.html">
-                <h3 class="home-card-title">Ракушка, с которой можно помолчать</h3>
+                <h3 class="display-title">Ракушка, с которой можно помолчать</h3>
                 <img class="home-card__cover" src="/assets/friends/seashell.webp" width="800" height="800" alt="" loading="lazy" decoding="async">
               </a>
             </li>
             <li class="home-card">
               <a class="home-friends__card" href="./stories/matchbox.html">
-                <h3 class="home-card-title">Друг из спичечного коробка</h3>
+                <h3 class="display-title">Друг из спичечного коробка</h3>
                 <img class="home-card__cover" src="/assets/friends/matchbox.webp" width="1254" height="1254" alt="" loading="lazy" decoding="async">
               </a>
             </li>
             <li class="home-card">
               <a class="home-friends__card" href="./stories/pocket-cloud.html">
-                <h3 class="home-card-title">Карманная туча</h3>
+                <h3 class="display-title">Карманная туча</h3>
                 <img class="home-card__cover" src="/assets/friends/pocket-cloud.webp" width="800" height="800" alt="" loading="lazy" decoding="async">
               </a>
             </li>
             <li class="home-card">
               <a class="home-friends__card" href="./stories/sock.html">
-                <h3 class="home-card-title">Носок без пары</h3>
+                <h3 class="display-title">Носок без пары</h3>
                 <img class="home-card__cover" src="/assets/friends/sock.webp" width="800" height="800" alt="" loading="lazy" decoding="async">
               </a>
             </li>
@@ -170,7 +171,7 @@
             <img class="home-editorial__cover" src="/assets/editorial/key.webp" width="800" height="800" alt="Пластилиновый ключ с бирюзовой головкой" loading="lazy" decoding="async">
             <div class="home-editorial__text">
               <h2 class="home-visually-hidden">Что осталось в карманах старого пальто</h2>
-              <p class="home-editorial__excerpt">Карман старого пальто похож на ящик, о котором забыли. Ключ, пуговица или старый билет могут вернуть к вполне конкретному утру или дороге домой.</p>
+              <p class="body-large home-editorial__excerpt">Карман старого пальто похож на ящик, о котором забыли. Ключ, пуговица или старый билет могут вернуть к вполне конкретному утру или дороге домой.</p>
               <a class="text-button home-card-link" href="./stories/coat-pockets.html" aria-label="Читать больше о находках в карманах старого пальто">Читать больше</a>
             </div>
             <span class="home-ink home-ink--seen marker-note">
@@ -186,7 +187,7 @@
 
           <article class="home-editorial home-editorial--compact">
             <img class="home-editorial__cover" src="/assets/articles/letter.webp" width="720" height="720" alt="Зелёный пластилиновый конверт с сиреневым письмом" loading="lazy" decoding="async">
-            <h2 class="home-card-title home-editorial__text home-editorial__title">
+            <h2 class="display-title home-editorial__text home-editorial__title">
               <a href="./stories/letter.html">Письмо воображаемому другу</a>
             </h2>
             <span class="home-ink home-ink--figures" aria-hidden="true">
@@ -196,7 +197,7 @@
 
           <article class="home-editorial home-editorial--compact home-editorial--offset">
             <img class="home-editorial__cover" src="/assets/editorial/weekend.webp" width="800" height="800" alt="" loading="lazy" decoding="async">
-            <h2 class="home-card-title home-editorial__text home-editorial__title">
+            <h2 class="display-title home-editorial__text home-editorial__title">
               <a href="./stories/weekend.html">Отдам друга на выходные</a>
             </h2>
           </article>
@@ -205,7 +206,7 @@
             <img class="home-editorial__cover" src="/assets/articles/sculpture.webp" width="720" height="720" alt="Пластилиновая фигурка рядом с заготовкой" loading="lazy" decoding="async">
             <div class="home-editorial__text home-editorial__text--feature">
               <header class="home-editorial__heading">
-                <h2 class="home-card-title">Слепи себе кого-нибудь</h2>
+                <h2 class="display-title">Слепи себе кого-нибудь</h2>
                 <p class="home-card-meta"><span>Своими руками</span></p>
                 <p class="home-editorial__intro">Начни с одного куска пластилина. Прежде чем добавлять детали, реши, как фигурка держит вес и куда будто бы собирается двинуться.</p>
               </header>
@@ -215,7 +216,7 @@
 
           <article class="home-editorial home-editorial--reverse home-editorial--closing">
             <img class="home-editorial__cover" src="/assets/articles/shadow.webp" width="960" height="640" alt="Пластилиновый человек и его фиолетовая тень" loading="lazy" decoding="async">
-            <h2 class="home-card-title home-editorial__text home-editorial__title">
+            <h2 class="display-title home-editorial__text home-editorial__title">
               <a href="./stories/shadow.html">Собеседник из тени</a>
             </h2>
             <span class="home-ink home-ink--we-are-here marker-note">

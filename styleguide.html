@@ -4,18 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#ffffff">
-    <meta name="description" content="Сетка, шрифт и пластилиновые иллюстрации медиа «Цветули».">
-    <title>Стайлгайд — Цветули</title>
+    <meta name="description" content="Шрифт, маркеры, бумага, пластилин и сетка медиа «Влипли».">
+    <title>Стайлгайд — Влипли</title>
     <link rel="icon" href="/assets/sun.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="/plant-review.css">
+    <link rel="stylesheet" href="/markers.css">
+    <link rel="stylesheet" href="/marker-underline.css">
+    <link rel="stylesheet" href="/marker-styleguide.css">
+    <link rel="stylesheet" href="/paper-clay.css">
     <script type="module" src="/site-motion.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#guide">К стайлгайду</a>
     <div class="page-shell review-shell" id="top" tabindex="-1">
       <header class="site-header">
-        <a class="site-name" href="./">Цветули</a>
+        <a class="site-name" href="./">Влипли</a>
         <nav class="site-navigation" aria-label="Разделы медиа">
           <a href="./friends.html">Подборки друзей</a>
           <a href="./articles.html">Статьи</a>
@@ -25,16 +29,101 @@
 
       <main class="styleguide-layout" id="guide" tabindex="-1">
         <header>
-          <h1>Стайлгайд</h1>
-          <p>Фирстиль «Цветуль» на примере страницы о кислице.</p>
+          <h1 class="display-title">Стайлгайд</h1>
+          <p>Фирстиль медиа «Влипли» на примерах из статей и подборок друзей.</p>
         </header>
+
+        <section class="styleguide-markers" id="markers" aria-labelledby="markers-title">
+          <h2 class="review-section-title" id="markers-title">Маркеры</h2>
+          <p>На печатном листе можно отметить важные слова, дописать что-то от руки и отвести место для пластилинового друга.</p>
+
+          <div class="styleguide-markers__sheet">
+            <div class="styleguide-markers__text">
+              <h3>Положи лягушку <strong class="marker-underline">перед&nbsp;собой</strong></h3>
+              <p>Сначала <mark class="marker-highlight">запиши один вопрос, который хочется задать</mark>. Лягушка подождёт, пока подберёшь слова.</p>
+            </div>
+            <figure class="styleguide-markers__friend">
+              <figcaption class="marker-note">
+                <img src="./graphics/markers/ink-note.svg" width="304" height="34" alt="">
+                <span class="marker-note__text">Место для друга</span>
+              </figcaption>
+              <div class="styleguide-markers__stage">
+                <span class="marker-corners" aria-hidden="true"></span>
+                <img class="styleguide-markers__frog" src="/assets/home/frog.webp" width="680" height="680" alt="Пластилиновая лягушка с оранжевым ртом" loading="lazy" decoding="async">
+              </div>
+            </figure>
+          </div>
+
+          <dl class="styleguide-markers__rules">
+            <div>
+              <dt>Подчёркивание</dt>
+              <dd>Один мазок под ключевой фразой заголовка или крупной реплики. Оставь место под нижними выносами букв.</dd>
+            </div>
+            <div>
+              <dt>Выделение</dt>
+              <dd>Прозрачный широкий след за словами в абзаце. На переносе каждая строка получает свой мазок.</dd>
+            </div>
+            <div>
+              <dt>Надпись</dt>
+              <dd>Короткая реплика прописными от руки. Между словами видна пауза, высота и наклон букв немного меняются.</dd>
+            </div>
+            <div>
+              <dt>Место для друга</dt>
+              <dd>Два открытых уголка на свободной бумаге. Фигурка может закрывать их часть, как если бы её положили поверх разметки.</dd>
+            </div>
+          </dl>
+          <p class="styleguide-markers__rhythm">На экране обычно хватает одного главного акцента. Подчёркивание или заливку выбирай по месту в тексте. Помета и уголки могут работать вместе, когда указывают на одного героя.</p>
+          <a class="text-button styleguide-example-link" href="./stories/frog.html#full-article">Открыть статью с лягушкой</a>
+        </section>
+
+        <section class="styleguide-marker-system" id="marker-system" aria-labelledby="marker-system-title">
+          <h2 class="review-section-title" id="marker-system-title">Теги и рисунки</h2>
+          <p>Мазок с названием обозначает тему или формат материала. Рисунок на полях относится к ближайшей фигурке или подписи.</p>
+
+          <ul class="marker-palette" aria-label="Цвета маркера">
+            <li><span class="marker-tag">Подборка</span> <code>#FFE68A</code></li>
+            <li><span class="marker-tag" data-marker-tone="leaf">Сделай сам</span> <code>#DCEFAE</code></li>
+            <li><span class="marker-tag" data-marker-tone="sky">Разговор</span> <code>#CBE8FF</code></li>
+            <li><span class="marker-tag" data-marker-tone="rose">О дружбе</span> <code>#FFD0E0</code></li>
+          </ul>
+
+          <div class="marker-examples">
+            <article class="marker-example">
+              <p>Баннер на главной</p>
+              <a class="marker-example__link" href="./object-friend.html" aria-labelledby="marker-example-object" aria-describedby="marker-example-category">
+                <span class="marker-tag" id="marker-example-category">Подборки друзей</span>
+                <h3 id="marker-example-object">Как вещь становится другом</h3>
+                <p>Три истории о вещах, которым мы придумываем характер и находим место рядом с собой.</p>
+                <span class="text-button">Читать больше</span>
+              </a>
+            </article>
+            <article class="marker-example">
+              <p>Карточка статьи</p>
+              <a class="marker-example__link" href="./stories/sculpture.html" aria-labelledby="marker-example-sculpture" aria-describedby="marker-example-format">
+                <h3 id="marker-example-sculpture">Слепи себе кого-нибудь</h3>
+                <span class="marker-tag" id="marker-example-format" data-marker-tone="leaf">Сделай сам</span>
+              </a>
+            </article>
+          </div>
+
+          <div class="marker-doodles">
+            <h3>Рисунки на полях</h3>
+            <p>Один маленький рисунок можно поставить рядом с героем или подписью на свободной бумаге.</p>
+            <ul class="marker-doodle-list" aria-label="Набор рисунков">
+              <li><img src="./graphics/markers/doodle-flower.svg" width="56" height="56" alt="">Цветок</li>
+              <li><img src="./graphics/markers/doodle-stone.svg" width="56" height="56" alt="">Камешек</li>
+              <li><img src="./graphics/markers/doodle-smile.svg" width="56" height="56" alt="">Улыбка</li>
+              <li><img src="./graphics/markers/doodle-heart.svg" width="56" height="56" alt="">Сердце</li>
+            </ul>
+          </div>
+        </section>
 
         <section class="styleguide-type" aria-labelledby="type-title">
           <h2 class="review-section-title" id="type-title">Типографика</h2>
           <dl class="styleguide-type__list">
             <div>
-              <dt>H1 <span>Bold 48/51 · прописные</span></dt>
-              <dd class="styleguide-type__h1">
+              <dt>Заголовок <span>Bold 48/48 на широком экране</span></dt>
+              <dd class="display-title styleguide-type__h1">
                 <p>Кислица треугольная</p>
                 <p>Светлое место у окна</p>
               </dd>
@@ -48,11 +137,15 @@
               <dd class="review-lead">Кислица раскрывает листья днём и складывает их ночью.</dd>
             </div>
             <div>
-              <dt>Body <span>Regular 18/27</span></dt>
-              <dd class="review-body">Кислица раскрывает листья днём и складывает их ночью.</dd>
+              <dt>Текст статьи <span>Regular 18–20 px · интерлиньяж 1,52</span></dt>
+              <dd class="editorial-story__body">Положи лягушку перед собой. Если запнёшься на полуслове, она подождёт.</dd>
+            </div>
+            <div id="body-large">
+              <dt>Крупный лид <span>Regular 20–36 px · интерлиньяж 1,33 · −6% · по левому краю</span></dt>
+              <dd class="body-large">Почему один камень мы оставляем на дороге, а другой несём домой? Три истории о вещах, которым мы даём имена, придумываем характер и находим место рядом с собой.</dd>
             </div>
             <div>
-              <dt>Button <span>Regular 16/24 · капитель</span></dt>
+              <dt>Текстовая кнопка <span>Прописные · подчёркивание</span></dt>
               <dd class="styleguide-type__buttons">
                 <a class="text-button" href="./friends.html">Подборки друзей</a>
                 <a class="text-button" href="./oxalis.html#full-article">Читать больше</a>
@@ -65,17 +158,53 @@
           </dl>
         </section>
 
-        <section class="styleguide-paper" aria-labelledby="paper-title">
+        <section class="styleguide-paper" id="paper" aria-labelledby="paper-title">
           <h2 class="review-section-title" id="paper-title">Бумага и пластилин</h2>
+          <ul class="styleguide-swatches">
+            <li><span class="styleguide-swatch styleguide-swatch--paper"></span>Бумага <code>#FFFFFF</code></li>
+            <li><span class="styleguide-swatch styleguide-swatch--ink"></span>Текст и фокус <code>#0B0A17</code></li>
+            <li><span class="styleguide-swatch styleguide-swatch--shadow"></span>Цвет тени <code>#232017</code></li>
+          </ul>
+          <ul class="styleguide-shadows" aria-label="Бумажные тени">
+            <li>Шапка</li><li>Карточка</li><li>Баннер</li><li>Сгиб</li><li>Край над футером</li>
+          </ul>
           <figure>
-            <img src="/assets/plant-review/oxalis-768.webp" width="768" height="768" alt="Пластилиновая кислица с пурпурными листьями">
-            <figcaption class="review-caption">Мягкая тень отделяет плоскость листа. Пластилиновая кислица лежит поверх белого фона.</figcaption>
+            <img src="/assets/plant-review/oxalis-768.webp" width="768" height="768" alt="Пластилиновая кислица с пурпурными листьями" loading="lazy">
+            <figcaption class="review-caption">У листа и пластилиновой фигурки свои тени.</figcaption>
           </figure>
+          <div class="styleguide-clay">
+            <div>
+              <span class="paper-clay__mark paper-clay__mark--coral" data-clay-visible aria-hidden="true"></span>
+              <span class="paper-clay__mark paper-clay__mark--lilac" data-clay-visible aria-hidden="true"></span>
+              <span>Отпечатки</span>
+            </div>
+            <div>
+              <span class="paper-clay__mark paper-clay__mark--scrap-coral" data-clay-visible aria-hidden="true"></span>
+              <span class="paper-clay__mark paper-clay__mark--scrap-lilac" data-clay-visible aria-hidden="true"></span>
+              <span>Кусочки пластилина</span>
+            </div>
+          </div>
+          <p>Отпечатки крупнее кусочков. Они лежат в свободных полях между рисунками, текстом и маршрутами прохожих.</p>
+          <a class="text-button styleguide-example-link" href="./stories/seashell.html">Открыть карточку ракушки</a>
+        </section>
+
+        <section class="styleguide-controls" id="controls" aria-labelledby="controls-title">
+          <h2 class="review-section-title" id="controls-title">Кнопки и навигация</h2>
+          <p>Подчёркивание в меню показывает текущий раздел. У текстовой кнопки оно постоянно. Нажми Tab, чтобы увидеть рамку фокуса вокруг ссылки.</p>
+          <div class="site-header styleguide-controls__header">
+            <a class="site-name" href="./">Влипли</a>
+            <nav class="site-navigation" aria-label="Пример меню в разделе «Статьи»">
+              <a href="./friends.html">Подборки друзей</a>
+              <a href="./articles.html" aria-current="location">Статьи</a>
+              <a href="./about.html">О проекте</a>
+            </nav>
+          </div>
+          <a class="text-button styleguide-example-link" href="./stories/apartment.html#full-article">Читать больше</a>
         </section>
 
         <section class="styleguide-grid" aria-labelledby="grid-title">
           <h2 class="review-section-title" id="grid-title">12 колонок</h2>
-          <p>Шапка, текст, иллюстрация и подвал привязаны к общим линиям. На широком экране поля по 24 пикселя, межколонник нулевой.</p>
+          <p>Шапка, текст, иллюстрация и подвал привязаны к общим линиям. Поля по 24 px на широком экране и по 16 px на телефоне. Межколонник нулевой.</p>
           <div class="styleguide-grid__columns" aria-hidden="true">
             <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
             <span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span>

@@ -4,11 +4,10 @@ import { makePaperPassers } from './paper-passers.js';
 import { findOpenPaper, measureRouteBlockers, paperRect, paperRouteBlockers } from './paper-space.js';
 
 const transfers = [
-  ['coral', 131 / 224], ['sage', 101 / 224], ['lilac', 117 / 224],
-  ['cobalt', 82 / 224], ['butter', 121 / 224], ['rose', 107 / 224], ['mint', 154 / 224],
+  ['coral', 131 / 224], ['lilac', 117 / 224],
 ];
 const scraps = [
-  ['scrap-coral', 190 / 244], ['scrap-lilac', 232 / 244], ['scrap-sage', 62 / 244],
+  ['scrap-coral', 190 / 244], ['scrap-lilac', 232 / 244],
 ];
 const protectedSelectors = {
   home: '.home-feature__track, .home-feature__button, .home-friends, .home-editorial, .home-quote, .home-quote__open, .home-quote__close, .home-ink',
@@ -95,6 +94,10 @@ function mountLayer(surface, kind, motion, afterLayout) {
   if (!surface || !protectedSelectors[kind]) return;
 
   const protectedElements = [...surface.querySelectorAll(protectedSelectors[kind])];
+  if (kind === 'portrait') {
+    const heading = surface.parentElement.querySelector('.review-heading');
+    if (heading) protectedElements.push(heading);
+  }
   const stickySpread = (kind === 'review' || kind === 'portrait') && matchMedia('(width >= 60rem) and (height > 33rem)');
   const masthead = kind === 'review' ? document.querySelector('.site-header') : null;
   const layer = document.createElement('div');
@@ -160,7 +163,7 @@ function mountLayer(surface, kind, motion, afterLayout) {
     const clearance = narrow ? 8 : kind === 'portrait' || kind === 'sheet' ? 13 : 18;
     const spacing = narrow ? 92 : 165;
     const start = Math.min(height * .09, 400);
-    const bands = Math.min(narrow ? 6 : 9, Math.ceil((height - start) / (narrow ? 670 : 490)));
+    const bands = Math.min(narrow ? 4 : 7, Math.ceil((height - start) / (narrow ? 800 : 640)));
     const bandHeight = (height - start) / bands;
     const random = randomFor(seed);
     const sizesByGrade = markSizes(document.documentElement.clientWidth);
@@ -186,7 +189,6 @@ function mountLayer(surface, kind, motion, afterLayout) {
       mark.style.top = `${position.y}px`;
       mark.style.width = `${position.size}px`;
       mark.style.aspectRatio = `1 / ${ratio}`;
-      mark.style.opacity = art.startsWith('scrap-') ? .94 : .46 + random() * .25;
       mark.style.rotate = `${angle}deg`;
       fragment.append(mark);
       placed.push(position);
@@ -206,7 +208,7 @@ function mountLayer(surface, kind, motion, afterLayout) {
 
     const shuffledBands = shuffle(Array.from({ length: bands }, (_, index) => index), random);
     const largeBands = new Set();
-    const largeBudget = Math.min(narrow ? 2 : 4, Math.ceil(height / 1350));
+    const largeBudget = Math.min(narrow ? 1 : 3, Math.ceil(height / 1600));
     for (const band of shuffledBands) {
       if (largeBands.size === largeBudget) break;
       if (addTransfer(band, 'large')) largeBands.add(band);
@@ -221,7 +223,7 @@ function mountLayer(surface, kind, motion, afterLayout) {
 
     for (let band = 0; band < bands; band++) {
       if (largeBands.has(band)) continue;
-      if (!addTransfer(band, 'medium')) addTransfer(band, 'small');
+      addTransfer(band, 'medium');
     }
 
     visibility?.disconnect();

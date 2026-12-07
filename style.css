@@ -1,10 +1,14 @@
 @import "./site-header.css";
 @import "./ui-controls.css";
+@import "./typography.css";
 
 :root {
   --paper-shadow-card: 0 3px 5px 0 rgb(var(--paper-shadow-color) / 6%);
+  --paper-shadow-banner: 0 4px 8px 0 rgb(var(--paper-shadow-color) / 7%);
+  --footer-background: #000;
   --paper-shadow-footer: inset 0 4px 8px -4px rgb(var(--paper-shadow-color) / 32%);
-  --font: "Plant Narrow", "Arial Narrow", "Liberation Sans Narrow", "Nimbus Sans Narrow", sans-serif;
+  --paper-fold-offset: -2px 0;
+  --paper-shadow-fold: var(--paper-fold-offset) 2px 0 rgb(var(--paper-shadow-color) / 5%);
   --text: 1rem;
   --title: 2.5rem;
   --section-title: 2rem;
@@ -28,6 +32,10 @@
   font-size: 100%;
   background: var(--paper);
   color: var(--ink);
+}
+
+@media (width < 60rem) {
+  :root { --paper-fold-offset: 0 -2px; }
 }
 
 * { box-sizing: border-box; }
@@ -99,7 +107,7 @@ button:focus-visible, a:focus-visible {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: #000;
+  background: var(--footer-background);
   box-shadow: var(--paper-shadow-footer);
 }
 

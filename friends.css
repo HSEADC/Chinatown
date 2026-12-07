@@ -1,3 +1,5 @@
+@import "./marker-note.css";
+
 .friends-shell { container-type: inline-size; }
 
 .friends-shell .friends-layout {
@@ -28,15 +30,38 @@
 
 .friends-gallery > li { min-inline-size: 0; }
 
-.friends-gallery img {
+.friends-gallery__link > img {
   display: block;
   inline-size: 100%;
   block-size: auto;
   aspect-ratio: 1;
 }
 
-.friends-gallery__link { display: block; text-decoration: none; }
+.friends-gallery__link { display: block; position: relative; text-decoration: none; }
 .friends-gallery__link:focus-visible { outline-offset: 3px; }
+
+.friends-gallery__note {
+  display: flex;
+  justify-content: flex-end;
+  padding: .25rem clamp(.75rem, 3cqi, 2rem);
+}
+
+.friends-gallery__note img {
+  inline-size: clamp(8.5rem, 13cqi, 10.5rem);
+  max-inline-size: 100%;
+  block-size: auto;
+  transform: rotate(var(--friends-note-angle, 3deg));
+}
+
+.friends-gallery__note--start {
+  --friends-note-angle: -4deg;
+  justify-content: flex-start;
+}
+
+.friends-gallery__note--on-paper {
+  position: absolute;
+  inset: 5% 0 auto;
+}
 
 .friends-caption {
   display: grid;
@@ -45,9 +70,17 @@
   margin-block-start: .5rem;
   text-align: center;
   line-height: 1.5;
-  text-transform: uppercase;
+  font-weight: 700;
   text-decoration: underline;
   text-underline-offset: .1em;
+}
+
+.friends-caption__marked { display: flex; align-items: center; justify-content: center; gap: .45rem; }
+.friends-caption__marked img { display: block; flex: none; }
+
+@media (forced-colors: active) {
+  .friends-caption__marked img { display: none; }
+  .friends-gallery__note--on-paper { position: static; }
 }
 
 .friends-gallery__collection .friends-caption {

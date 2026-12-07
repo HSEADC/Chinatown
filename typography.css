@@ -1,0 +1,36 @@
+:root {
+  --font: "Plant Narrow", "Arial Narrow", "Review Condensed", "Liberation Sans Narrow", "Nimbus Sans Narrow", sans-serif;
+  --display-title-size: clamp(1.875rem, 2.5vw, 3rem);
+  --display-title-line: 1;
+}
+
+:where(h1, h2, h3, h4, h5, h6, .display-title) {
+  font-family: var(--font);
+  font-weight: 700;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+
+.display-title {
+  font-size: var(--display-title-size);
+  line-height: var(--display-title-line);
+}
+
+.body-large {
+  font-family: var(--font);
+  font-size: clamp(1.25rem, 2.5vw, 2.25rem);
+  font-weight: 400;
+  font-style: normal;
+  line-height: calc(4 / 3);
+  letter-spacing: -.06em;
+  text-align: start;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+@media (width <= 46rem) {
+  :root {
+    --display-title-size: clamp(1.625rem, 4.75vw, 2.25rem);
+    --display-title-line: 1.05;
+  }
+}

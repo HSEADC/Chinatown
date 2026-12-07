@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Статический сайт медиа «Цветули»",
+  "description": "Статический сайт медиа «Влипли»",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

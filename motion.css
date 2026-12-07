@@ -1,4 +1,5 @@
 @import "./ui-controls.css";
+@import "./typography.css";
 
 :root { --muted: var(--ink-muted); --line: var(--ink-rule); --soft: var(--ink-wash); }
 * { box-sizing: border-box; }
@@ -17,7 +18,7 @@ main { max-width: 1440px; margin: auto; padding: 0 48px; }
 .gallery-context a { gap: .25em; margin-inline-start: calc(-1 * var(--control-padding)); }
 .gallery-context p { margin: 0; color: var(--muted); }
 .eyebrow { grid-column: 1 / -1; margin: 0 0 12px; font-size: 12px; letter-spacing: .075em; text-transform: uppercase; color: var(--muted); }
-h1 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-size: clamp(48px, 5.5vw, 82px); line-height: 1.05; letter-spacing: -.055em; margin: 0; }
+h1 { margin: 0; }
 h1 > span { color: var(--muted); }
 .lede { margin: 0 0 3px auto; max-width: 340px; color: var(--muted); font-size: 17px; }
 .gallery { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); grid-template-areas: 'specimen picker' 'specimen info'; grid-template-rows: auto 1fr; gap: 0 clamp(38px, 6vw, 100px); margin-top: 34px; }
@@ -56,7 +57,7 @@ input[type="range"] { display: block; width: 100%; height: 32px; margin: 4px 0 0
 [aria-current] .selection { visibility: visible; }
 .plant-description { margin-top: 34px; }
 .latin { margin: 0 0 10px; color: var(--muted); font-size: 13px; font-style: italic; min-height: 20px; }
-h2 { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(28px, 2.6vw, 37px); letter-spacing: -.025em; font-weight: 400; line-height: 1.12; margin: 0 0 16px; }
+h2 { font-size: clamp(1.375rem, 1.667vw, 2rem); line-height: 1; margin: 0 0 16px; }
 #description { margin: 0; font-size: 15px; line-height: 1.6; min-height: 8em; }
 .motion-note { color: var(--muted); font-size: 13px; margin: 20px 0 0; }
 .sources { font-size: 11px; line-height: 1.6; margin: 18px 0 0; color: var(--muted); }
@@ -81,7 +82,6 @@ footer span { margin: 0 7px; }
   main { padding: 0 20px; }
   .intro { padding-top: 8px; display: block; }
   .eyebrow { font-size: 10px; margin-bottom: 13px; }
-  h1 { font-size: clamp(43px, 11vw, 65px); }
   .lede { margin: 18px 0 0; max-width: none; font-size: 14px; }
   .gallery { display: flex; flex-direction: column; gap: 24px; margin-top: 23px; }
   .specimen-info { display: contents; }

@@ -1,6 +1,7 @@
 import './page-transition.css';
 
 const storageKey = 'cvetuli:page-transition';
+const focusKey = 'cvetuli:history-focus';
 const view = document.documentElement;
 const clips = [
   '.articles-layout .story-card', '.articles-archive > h2', '.friends-gallery > li',
@@ -120,8 +121,11 @@ function measurePieces(phase) {
 
 function prefetchPage(destination) {
   // Prefetch only the chosen HTML, using the browser's navigation-prefetch cache.
-  if (!HTMLScriptElement.supports?.('speculationrules') || navigator.connection?.saveData) return;
   const url = new URL(destination);
+  // Chromium accepts a secure loopback context; WebKit requires HTTPS.
+  const securePrefetch = url.protocol === 'https:' || (isSecureContext && navigator.userAgentData);
+  if (!securePrefetch || !HTMLScriptElement.supports?.('speculationrules')
+    || navigator.connection?.saveData) return;
   url.hash = '';
   const hint = document.createElement('script');
   hint.type = 'speculationrules';
@@ -130,14 +134,43 @@ function prefetchPage(destination) {
   return hint;
 }
 
+function saveHistoryFocus(element) {
+  const index = Array.prototype.indexOf.call(document.links, element);
+  const focus = element?.id ? { id: element.id }
+    : index >= 0 ? { index, href: element.getAttribute('href') } : null;
+  try { history.replaceState({ ...history.state, [focusKey]: focus }, ''); }
+  catch { /* The browser may already have deactivated this history entry. */ }
+}
+
+function historyFocus() {
+  const focus = history.state?.[focusKey];
+  if (!focus) return;
+  if (focus.id) return document.getElementById(focus.id);
+  const link = document.links.item(focus.index);
+  if (link?.getAttribute('href') === focus.href) return link;
+}
+
 export function mountPageTransition(motion) {
   const routes = document.querySelector('meta[name="page-transition-routes"]');
   if (!routes) return;
   const targets = new Set(routes.content.split(' ').map((path) => routeKey(new URL(path, location.href))));
   const homeRoute = routeKey(new URL(document.querySelector('.site-name').href));
   const nav = window.navigation;
+  const isHistoryLoad = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
   let phase;
   let departingFocus;
+
+  document.addEventListener('focusin', (event) => {
+    if (event.target.matches('a[href], [id][tabindex]')) saveHistoryFocus(event.target);
+  });
+
+  function restoreHistoryFocus(focus) {
+    if (document.activeElement === document.body && focus?.isConnected) {
+      focus.focus({ preventScroll: true });
+    }
+  }
+
+  if (isHistoryLoad) restoreHistoryFocus(historyFocus());
 
   function clear({ keepMarker = false, focus = false } = {}) {
     const current = phase;
@@ -172,7 +205,7 @@ export function mountPageTransition(motion) {
     ) ?? [];
     for (const animation of paused) animation.pause();
     const layout = measurePieces(direction);
-    phase = { ...options, direction, events, layout, paused, focus: document.activeElement };
+    phase = { direction, events, layout, paused, focus: document.activeElement, ...options };
     const current = phase;
     const animationName = direction === 'out' ? 'page-paper-away' : 'page-paper-back';
     let started = false;
@@ -213,12 +246,9 @@ export function mountPageTransition(motion) {
     requestAnimationFrame(() => {
       if (view.dataset.pageTransition !== 'ready') return;
       if (motion.matches || document.hidden) { clear(); return; }
-      // The target may be in a disclosure opened by the destination's own script.
-      if (location.hash) {
-        const target = document.querySelector(':target');
-        target?.scrollIntoView();
-      }
-      run('in', {}, () => clear({ focus: Boolean(location.hash) }));
+      const target = location.hash ? document.querySelector(':target') : null;
+      target?.scrollIntoView();
+      run('in', target ? { focus: target } : {}, () => clear({ focus: Boolean(target) }));
     });
   }
 
@@ -286,15 +316,13 @@ export function mountPageTransition(motion) {
   });
   addEventListener('pagehide', (event) => {
     const keepMarker = view.dataset.pageTransition === 'wait';
-    departingFocus = event.persisted && keepMarker ? phase?.focus : undefined;
+    const focus = phase?.focus ?? document.activeElement;
+    departingFocus = event.persisted ? focus : undefined;
     clear({ keepMarker });
   });
   addEventListener('pageshow', (event) => {
-    // Keep the browser's restored view in place. Restore focus lost to the outgoing inert layer.
     if (event.persisted && view.dataset.pageTransition === 'wait') clear();
-    if (event.persisted && document.activeElement === document.body && departingFocus?.isConnected) {
-      departingFocus.focus({ preventScroll: true });
-    }
+    if (event.persisted || isHistoryLoad) restoreHistoryFocus(event.persisted ? departingFocus : historyFocus());
     departingFocus = undefined;
   });
 }

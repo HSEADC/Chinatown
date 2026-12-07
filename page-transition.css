@@ -1,11 +1,11 @@
 :root[data-page-transition] { overflow-x: clip; }
 
 :root:is([data-page-transition="out"], [data-page-transition="in"]) {
-  --page-exit-time: 230ms;
-  --page-exit-easing: cubic-bezier(.5, 0, .8, .45);
-  --page-enter-time: 270ms;
-  --page-enter-easing: cubic-bezier(.2, .72, .25, 1);
-  --page-header-delay: 40ms;
+  --page-exit-time: 290ms;
+  --page-exit-easing: cubic-bezier(.42, .08, .68, 1);
+  --page-enter-time: 345ms;
+  --page-enter-easing: cubic-bezier(.26, .12, .32, 1);
+  --page-header-delay: 30ms;
 }
 
 :root[data-page-transition="out"]:has(.home-layout) {
@@ -14,27 +14,24 @@
 }
 
 :root[data-page-transition="out"][data-page-destination="home"]:has(.review-stage) {
-  --page-exit-time: 460ms;
-  --page-exit-easing: cubic-bezier(.36, .12, .65, .82);
+  --page-exit-time: 420ms;
 }
 
 :root[data-page-transition="in"]:has(.home-layout) {
-  --page-enter-time: 540ms;
-  --page-enter-easing: cubic-bezier(.26, .46, .38, 1);
+  --page-enter-time: 460ms;
 }
 
 :root[data-page-transition="in"]:has(.page-transition-paper--review) {
-  --page-enter-time: 620ms;
-  --page-enter-easing: cubic-bezier(.28, .32, .36, 1);
-  --review-sheet-enter-time: 490ms;
-  --page-header-delay: 0ms;
+  --page-enter-time: 495ms;
+  --review-sheet-enter-time: 370ms;
+  --review-sheet-enter-overlap: 170ms;
 }
 
 @media (width <= 46rem) {
   :root:is([data-page-transition="out"], [data-page-transition="in"]) {
-    --page-exit-time: 170ms;
-    --page-enter-time: 210ms;
-    --page-header-delay: 30ms;
+    --page-exit-time: 235ms;
+    --page-enter-time: 285ms;
+    --page-header-delay: 25ms;
   }
 
   :root[data-page-transition="out"]:has(.home-layout) {
@@ -43,16 +40,17 @@
   }
 
   :root[data-page-transition="out"][data-page-destination="home"]:has(.review-stage) {
-    --page-exit-time: 360ms;
+    --page-exit-time: 340ms;
   }
 
   :root[data-page-transition="in"]:has(.home-layout) {
-    --page-enter-time: 450ms;
+    --page-enter-time: 390ms;
   }
 
   :root[data-page-transition="in"]:has(.page-transition-paper--review) {
-    --page-enter-time: 510ms;
-    --review-sheet-enter-time: 400ms;
+    --page-enter-time: 405ms;
+    --review-sheet-enter-time: 310ms;
+    --review-sheet-enter-overlap: 135ms;
   }
 }
 
@@ -106,7 +104,7 @@
 }
 
 [data-page-transition="in"]:has(.page-transition-paper--review) .review-sheet[data-page-piece] {
-  animation-delay: var(--page-enter-time);
+  animation-delay: calc(var(--page-enter-time) - var(--review-sheet-enter-overlap));
   animation-duration: var(--review-sheet-enter-time);
 }
 
