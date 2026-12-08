@@ -8,7 +8,7 @@
   --page-header-delay: 30ms;
 }
 
-:root[data-page-transition="out"]:has(.home-layout) {
+:root[data-page-transition="out"]:has(.W_HomeLayout) {
   --home-cards-exit-time: 880ms;
   --page-exit-time: 390ms;
 }
@@ -17,7 +17,7 @@
   --page-exit-time: 420ms;
 }
 
-:root[data-page-transition="in"]:has(.home-layout) {
+:root[data-page-transition="in"]:has(.W_HomeLayout) {
   --page-enter-time: 460ms;
 }
 
@@ -34,7 +34,7 @@
     --page-header-delay: 25ms;
   }
 
-  :root[data-page-transition="out"]:has(.home-layout) {
+  :root[data-page-transition="out"]:has(.W_HomeLayout) {
     --home-cards-exit-time: 710ms;
     --page-exit-time: 350ms;
   }
@@ -43,7 +43,7 @@
     --page-exit-time: 340ms;
   }
 
-  :root[data-page-transition="in"]:has(.home-layout) {
+  :root[data-page-transition="in"]:has(.W_HomeLayout) {
     --page-enter-time: 390ms;
   }
 
@@ -62,8 +62,8 @@
 }
 
 [data-page-transition] [data-page-offscreen] { visibility: hidden; }
-[data-page-transition] .site-header { transition: none; }
-[data-page-transition] .site-footer[data-page-piece] { z-index: -1; }
+[data-page-transition] .S_SiteHeader { transition: none; }
+[data-page-transition] .S_SiteFooter[data-page-piece] { z-index: -1; }
 
 [data-page-transition] .review-stage[data-page-piece]::before {
   content: "";
@@ -84,12 +84,12 @@
   animation: page-paper-away var(--page-exit-time) var(--page-exit-easing) both;
 }
 
-[data-page-transition="out"]:has(.home-layout [data-page-piece="right"]) [data-page-piece]:not([data-page-piece="right"]) {
+[data-page-transition="out"]:has(.W_HomeLayout [data-page-piece="right"]) [data-page-piece]:not([data-page-piece="right"]) {
   /* The banner easing reaches 20% of its travel at about 21% of its duration. */
   animation-delay: calc(var(--home-cards-exit-time) * .21);
 }
 
-[data-page-transition="out"]:has(.home-layout) [data-page-piece="right"] {
+[data-page-transition="out"]:has(.W_HomeLayout) [data-page-piece="right"] {
   animation-duration: var(--home-cards-exit-time);
   animation-timing-function: cubic-bezier(.32, .15, .55, 1);
 }
@@ -98,7 +98,7 @@
   animation: page-paper-back var(--page-enter-time) var(--page-enter-easing) both;
 }
 
-[data-page-transition="in"] .site-header[data-page-piece] {
+[data-page-transition="in"] .S_SiteHeader[data-page-piece] {
   animation-delay: var(--page-header-delay);
   animation-duration: calc(var(--page-enter-time) - var(--page-header-delay));
 }

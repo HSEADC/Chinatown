@@ -1,5 +1,5 @@
 .marker-highlight,
-.marker-tag {
+.A_MarkerTag {
   --marker-wash: #FFE68A;
   color: var(--ink);
   background-color: transparent;
@@ -20,7 +20,7 @@
   background-size: 100% .94em;
 }
 
-.marker-tag {
+.A_MarkerTag {
   display: inline-block;
   max-inline-size: 100%;
   padding: .24em .65em .3em;
@@ -35,5 +35,5 @@
 }
 
 @media (forced-colors: active), print {
-  .marker-highlight, .marker-tag { background: none; font-weight: 700; }
+  .marker-highlight, .A_MarkerTag { background: none; font-weight: 700; }
 }

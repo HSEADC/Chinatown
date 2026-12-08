@@ -2,53 +2,63 @@ import { overlaps, paperCrossings, paperTextLines } from './paper-space.js';
 
 const characters = {
   beetle: { label: 'жука-пуговицу', cycle: 320, speed: 210, sway: 3, rhythm: [.09, .43, .52, .87] },
-  moth: { label: 'мотылька', cycle: 270, speed: 175, sway: 14 },
+  moth: { label: 'мотылька', cycle: 270, speed: 175, sway: 14, fixedLight: true },
   dumpling: { label: 'пельмешек', cycle: 680, speed: 125, sway: 2, rhythm: [0, .28, .36, .81] },
-  cork: { label: 'пробку-бочонок', cycle: 420, speed: 190, sway: 4, rhythm: [0, .2, .47, .77], rotation: 90 },
+  cork: { label: 'пробку-бочонок', cycle: 420, speed: 190, sway: 4, rhythm: [0, .2, .47, .77], fixedLight: true },
   boat: { label: 'кораблик', cycle: 950, speed: 135, sway: 8 },
 };
+const previews = {
+  'boat-group': { ...characters.boat, label: 'группу корабликов', fixedLight: true, count: 3 },
+};
+const previewAliases = new Map([['moth-v2', 'moth'], ['cork-v2', 'cork']]);
 
 const pressFrames = [[4, 75], [5, 340], [6, 90], [7, 85]];
 
-function play(actor, sprite, character, lane, preview, onFinish) {
+function play(actor, sprites, character, lane, direction, inView, onFinish) {
   let elapsed = 0;
   let pressed = null;
   let lastTime;
   let frame;
-  let lastPose = -1;
-  const direction = preview || Math.random() < .5 ? 1 : -1;
   const rise = lane.rise * (.6 + .4 * Math.random()) * (Math.random() < .5 ? -1 : 1);
-  const { cycle, speed, sway, rhythm, rotation = 0 } = character;
+  const { cycle, speed, sway, rhythm, fixedLight } = character;
   const { size, x2: length, swayRoom } = lane;
   const wobble = Math.min(sway, swayRoom * .75);
+  const cadence = size * .82;
+  const formation = (sprites.length - 1) * cadence;
+  const actorWidth = size + formation;
+  actor.style.inlineSize = `${actorWidth}px`;
 
-  function draw(pose) {
-    if (pose === lastPose) return;
-    lastPose = pose;
-    sprite.style.transform = `translate(${-(pose % 4) * 25}%, ${-Math.floor(pose / 4) * 50}%)`;
+  function draw(pose, synchronized = false) {
+    for (const [index, sprite] of sprites.entries()) {
+      const current = synchronized ? pose : (pose + index) % 4;
+      if (sprite.dataset.pose === String(current)) continue;
+      sprite.dataset.pose = current;
+      sprite.style.transform = `translate(${-(current % 4) * 25}%, ${-Math.floor(current / 4) * 50}%)`;
+    }
   }
 
   function tick(now) {
-    const dt = document.hidden || document.documentElement.dataset.pageTransition
+    const dt = document.hidden || !inView() || document.documentElement.dataset.pageTransition
       ? 0 : Math.max(0, Math.min(42, now - (lastTime ?? now)));
     lastTime = now;
-    if (pressed === null) elapsed += dt;
+    if (pressed === null && !actor.matches(':focus-visible')) elapsed += dt;
     const steps = elapsed / cycle;
     const pose = Math.floor(steps % 1 * 4);
     const distance = rhythm ? (Math.floor(steps) + rhythm[pose]) * cycle : elapsed;
     const travel = distance * speed / 1000;
-    const position = direction === 1 ? travel - size - 4 : length + 4 - travel;
+    const start = direction === 1 ? -actorWidth - 4 : length + 4;
+    const position = start + travel * direction;
     const wave = elapsed / (cycle * 2) * Math.PI;
-    const progress = Math.min(1, travel / (length + size + 8));
+    const progress = Math.min(1, travel / (length + actorWidth + 8));
     const drift = (progress - .5) * rise + Math.sin(wave) * wobble;
-    const tilt = Math.sin(wave - .7) * wobble / 4;
+    const tilt = fixedLight ? 0 : Math.sin(wave - .7) * wobble / 4;
     if (progress === 1) {
       onFinish();
       return;
     }
 
-    actor.style.transform = `translate(${position}px, ${drift}px) rotate(${rotation + tilt}deg) scaleX(${direction})`;
-    actor.tabIndex = position >= -size / 3 && position + size / 3 < length ? 0 : -1;
+    actor.style.transform = `translate(${position}px, ${drift}px) rotate(${tilt}deg) scaleX(${direction})`;
+    actor.tabIndex = position >= 0 && position + actorWidth <= length ? 0 : -1;
 
     if (pressed === null) {
       draw(pose);
@@ -59,7 +69,7 @@ function play(actor, sprite, character, lane, preview, onFinish) {
         return remaining < 0;
       });
       if (still) {
-        draw(still[0]);
+        draw(still[0], true);
         pressed += dt;
       } else {
         delete actor.dataset.pressed;
@@ -80,19 +90,23 @@ function play(actor, sprite, character, lane, preview, onFinish) {
 }
 
 export function makePaperPassers(layer, motion) {
-  const requested = new URLSearchParams(location.search).get('passer');
-  const preview = Object.hasOwn(characters, requested);
+  const params = new URLSearchParams(location.search);
+  const passer = params.get('passer');
+  const requested = previewAliases.get(passer) ?? passer;
+  const preview = Object.hasOwn(characters, requested) || Object.hasOwn(previews, requested);
+  const previewSide = params.get('side');
   const art = document.querySelector('#paper-passer-art');
   if (!art || !('IntersectionObserver' in window) || motion.matches
     || (requested && !preview) || (!preview && navigator.connection?.saveData)) return null;
 
   const paper = layer.parentElement;
-  const quote = paper.querySelector('.home-quote');
+  const quote = paper.querySelector('.O_Quote');
   const sprites = new Map([...art.content.querySelectorAll('img')].map((image) => [image.dataset.passer, image]));
   const routes = new Map();
   const visible = new Set();
   let layoutKey;
-  let remaining = [...sprites.keys()];
+  let remaining = Object.keys(characters);
+  const onScreen = new Set();
   let last;
   let live;
   let loading = false;
@@ -126,10 +140,10 @@ export function makePaperPassers(layer, motion) {
     const route = candidates[Math.floor(Math.random() * candidates.length)];
     if (!route || live || loading || done || !canStart()) return;
 
-    const available = [...sprites.keys()];
+    const available = Object.keys(characters).filter((name) => sprites.has(name));
     const rotation = remaining.length ? remaining : available.filter((name) => name !== last || available.length === 1);
     const name = preview ? requested : rotation[Math.floor(Math.random() * rotation.length)];
-    const source = sprites.get(name);
+    const source = sprites.get(name === 'boat-group' ? 'boat' : name);
     if (!source) return;
     // Template elements belong to an inert document. Adopt the image before decoding it.
     const sprite = document.importNode(source, true);
@@ -148,16 +162,27 @@ export function makePaperPassers(layer, motion) {
       return;
     }
 
+    const character = previews[name] ?? characters[name];
     const actor = document.createElement('button');
     actor.type = 'button';
     actor.tabIndex = -1;
     actor.className = 'paper-passer';
     actor.dataset.passer = name;
-    actor.setAttribute('aria-label', `Прижать ${characters[name].label}`);
-    actor.append(sprite);
-    route.append(actor);
     const lane = routes.get(route);
-    live = { route, actor, stop: play(actor, sprite, characters[name], lane, preview, () => {
+    const count = character.count ?? 1;
+    const frames = [sprite];
+    actor.setAttribute('aria-label', `Прижать ${character.label}`);
+    for (let index = 0; index < count; index++) {
+      if (index > 0) frames.push(sprite.cloneNode());
+      const crop = document.createElement('span');
+      crop.className = 'paper-passer__crop';
+      crop.style.left = `${index * lane.size * .82}px`;
+      crop.append(frames[index]);
+      actor.append(crop);
+    }
+    route.append(actor);
+    const direction = (preview ? previewSide !== 'right' : Math.random() < .5) ? 1 : -1;
+    live = { route, actor, stop: play(actor, frames, character, lane, direction, () => onScreen.has(route), () => {
       finish();
       schedule();
     }) };
@@ -174,9 +199,11 @@ export function makePaperPassers(layer, motion) {
   const observer = new IntersectionObserver((entries) => {
     for (const { target, isIntersecting, intersectionRatio } of entries) {
       if (!routes.has(target)) continue;
+      if (isIntersecting) onScreen.add(target);
+      else onScreen.delete(target);
       if (isIntersecting && intersectionRatio >= .65) visible.add(target);
       else visible.delete(target);
-      if (live?.route === target && !isIntersecting) finish();
+      if (live?.route === target && !isIntersecting && !preview && document.activeElement !== live.actor) finish();
     }
     schedule();
   }, { threshold: [0, .65] });
@@ -184,6 +211,7 @@ export function makePaperPassers(layer, motion) {
   function removeRoute(route) {
     observer.unobserve(route);
     visible.delete(route);
+    onScreen.delete(route);
     routes.delete(route);
     route.remove();
   }

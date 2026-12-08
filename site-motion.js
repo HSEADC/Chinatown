@@ -1,12 +1,14 @@
 import './site-motion.css';
+import { mountCardMarkers } from './card-marker.js';
 import { mountPaperClay } from './paper-clay.js';
 import { mountSiteClock } from './site-clock.js';
 import { mountPageTransition } from './page-transition.js';
 
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
-const masthead = document.querySelector('.site-header');
+const masthead = document.querySelector('.S_SiteHeader');
 const paper = document.querySelector('[data-paper-clay]');
-if (paper) mountPaperClay(paper, motionPreference);
+const preparePaperClay = paper && mountPaperClay(paper, motionPreference);
+mountCardMarkers(motionPreference);
 
 document.addEventListener('dragstart', (event) => {
   if (event.target.matches?.('img, a:has(img)')) event.preventDefault();
@@ -94,7 +96,7 @@ if (masthead) {
 
 if ('IntersectionObserver' in window && !motionPreference.matches) {
   const cards = document.querySelectorAll(
-    '[data-paper-settle], .home-feed > .home-editorial, .home-friends__rail > .home-card, .articles-lead > .story-card, .articles-archive > .story-card, .friends-gallery > li, .friends-strip > li',
+    '[data-paper-settle], .S_MaterialFeed > .O_EditorialCard, .S_PossibleFriends .O_MaterialCard, .friends-strip > li',
   );
   const observer = new IntersectionObserver((entries) => {
     let count = 0;
@@ -119,4 +121,4 @@ if ('IntersectionObserver' in window && !motionPreference.matches) {
   });
 }
 
-mountPageTransition(motionPreference);
+mountPageTransition(motionPreference, preparePaperClay);

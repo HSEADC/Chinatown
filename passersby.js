@@ -40,7 +40,7 @@ function revealPasser() {
     return [...measureRouteBlockers(blockers, frame), ...marks];
   }
 
-  const masthead = document.querySelector('.site-header')?.getBoundingClientRect();
+  const masthead = document.querySelector('.S_SiteHeader')?.getBoundingClientRect();
   const lanes = paperCrossings(origin, obstacles(origin), paperTextLines(surface, origin), {
     wanted: Math.round(Math.max(84, Math.min(origin.width * .08, 112))), minimum: 32, random: Math.random,
     from: Math.max(0, masthead?.bottom ?? 0) + 4 - origin.top, to: innerHeight - 12 - origin.top,

@@ -11,19 +11,21 @@
     <link rel="stylesheet" href="/plant-review.css">
     <link rel="stylesheet" href="/markers.css">
     <link rel="stylesheet" href="/marker-underline.css">
-    <link rel="stylesheet" href="/marker-styleguide.css">
+    <link rel="stylesheet" href="/home.css">
+    <link rel="stylesheet" href="/styleguide.css">
     <link rel="stylesheet" href="/paper-clay.css">
     <script type="module" src="/site-motion.js"></script>
+    <script type="module" src="/styleguide.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#guide">К стайлгайду</a>
-    <div class="page-shell review-shell" id="top" tabindex="-1">
-      <header class="site-header">
-        <a class="site-name" href="./">Влипли</a>
-        <nav class="site-navigation" aria-label="Разделы медиа">
-          <a href="./friends.html">Подборки друзей</a>
-          <a href="./articles.html">Статьи</a>
-          <a href="./about.html">О проекте</a>
+    <div class="W_PageShell review-shell" id="top" tabindex="-1">
+      <header class="S_SiteHeader">
+        <a class="A_SiteName" href="./">Влипли</a>
+        <nav class="C_PrimaryNavigation" aria-label="Разделы медиа">
+          <a class="A_NavigationLink" href="./friends.html">Подборки друзей</a>
+          <a class="A_NavigationLink" href="./articles.html">Статьи</a>
+          <a class="A_NavigationLink" href="./about.html">О проекте</a>
         </nav>
       </header>
 
@@ -73,7 +75,7 @@
             </div>
           </dl>
           <p class="styleguide-markers__rhythm">На экране обычно хватает одного главного акцента. Подчёркивание или заливку выбирай по месту в тексте. Помета и уголки могут работать вместе, когда указывают на одного героя.</p>
-          <a class="text-button styleguide-example-link" href="./stories/frog.html#full-article">Открыть статью с лягушкой</a>
+          <a class="A_TextButton text-button styleguide-example-link" href="./stories/frog.html#full-article">Открыть статью с лягушкой</a>
         </section>
 
         <section class="styleguide-marker-system" id="marker-system" aria-labelledby="marker-system-title">
@@ -81,27 +83,27 @@
           <p>Мазок с названием обозначает тему или формат материала. Рисунок на полях относится к ближайшей фигурке или подписи.</p>
 
           <ul class="marker-palette" aria-label="Цвета маркера">
-            <li><span class="marker-tag">Подборка</span> <code>#FFE68A</code></li>
-            <li><span class="marker-tag" data-marker-tone="leaf">Сделай сам</span> <code>#DCEFAE</code></li>
-            <li><span class="marker-tag" data-marker-tone="sky">Разговор</span> <code>#CBE8FF</code></li>
-            <li><span class="marker-tag" data-marker-tone="rose">О дружбе</span> <code>#FFD0E0</code></li>
+            <li><span class="A_MarkerTag">Подборка</span> <code>#FFE68A</code></li>
+            <li><span class="A_MarkerTag" data-marker-tone="leaf">Сделай сам</span> <code>#DCEFAE</code></li>
+            <li><span class="A_MarkerTag" data-marker-tone="sky">Разговор</span> <code>#CBE8FF</code></li>
+            <li><span class="A_MarkerTag" data-marker-tone="rose">О дружбе</span> <code>#FFD0E0</code></li>
           </ul>
 
           <div class="marker-examples">
             <article class="marker-example">
               <p>Баннер на главной</p>
               <a class="marker-example__link" href="./object-friend.html" aria-labelledby="marker-example-object" aria-describedby="marker-example-category">
-                <span class="marker-tag" id="marker-example-category">Подборки друзей</span>
+                <span class="A_MarkerTag" id="marker-example-category">Подборки друзей</span>
                 <h3 id="marker-example-object">Как вещь становится другом</h3>
                 <p>Три истории о вещах, которым мы придумываем характер и находим место рядом с собой.</p>
-                <span class="text-button">Читать больше</span>
+                <span class="A_TextButton text-button">Читать больше</span>
               </a>
             </article>
             <article class="marker-example">
               <p>Карточка статьи</p>
               <a class="marker-example__link" href="./stories/sculpture.html" aria-labelledby="marker-example-sculpture" aria-describedby="marker-example-format">
                 <h3 id="marker-example-sculpture">Слепи себе кого-нибудь</h3>
-                <span class="marker-tag" id="marker-example-format" data-marker-tone="leaf">Сделай сам</span>
+                <span class="A_MarkerTag" id="marker-example-format" data-marker-tone="leaf">Сделай сам</span>
               </a>
             </article>
           </div>
@@ -122,18 +124,18 @@
           <h2 class="review-section-title" id="type-title">Типографика</h2>
           <dl class="styleguide-type__list">
             <div>
-              <dt>Заголовок <span>Bold 48/48 на широком экране</span></dt>
+              <dt>Заголовок <span>Bold · 30–48 px выше 736 px, интерлиньяж 1 · 48 px при ширине 1920 px</span><span>До 736 px · 26–35 px, интерлиньяж 1,05</span></dt>
               <dd class="display-title styleguide-type__h1">
                 <p>Кислица треугольная</p>
                 <p>Светлое место у окна</p>
               </dd>
             </div>
             <div>
-              <dt>H2 <span>Bold 32/32 · −5%</span></dt>
+              <dt>H2 <span>Bold 26–32 px · интерлиньяж 1 · −5%</span></dt>
               <dd class="review-section-title">Узнать поближе</dd>
             </div>
             <div>
-              <dt>Примечание <span>Bold 40/44 · −3,5%</span></dt>
+              <dt>Примечание <span>Bold 24–40 px · интерлиньяж 1,1 · −3,5%</span></dt>
               <dd class="review-lead">Кислица раскрывает листья днём и складывает их ночью.</dd>
             </div>
             <div>
@@ -141,14 +143,14 @@
               <dd class="editorial-story__body">Положи лягушку перед собой. Если запнёшься на полуслове, она подождёт.</dd>
             </div>
             <div id="body-large">
-              <dt>Крупный лид <span>Regular 20–36 px · интерлиньяж 1,33 · −6% · по левому краю</span></dt>
-              <dd class="body-large">Почему один камень мы оставляем на дороге, а другой несём домой? Три истории о вещах, которым мы даём имена, придумываем характер и находим место рядом с собой.</dd>
+              <dt>Крупный лид <span>Regular 20–36 px · интерлиньяж 1,33 · −6% · по левому краю</span><span>Вступления баннеров, статей и портретов друзей</span></dt>
+              <dd class="body-large">У маленькой тучи есть форма, цвет и свой характер осадков. Из этого можно собрать фигурку или короткую сцену в блокноте.</dd>
             </div>
             <div>
               <dt>Текстовая кнопка <span>Прописные · подчёркивание</span></dt>
               <dd class="styleguide-type__buttons">
-                <a class="text-button" href="./friends.html">Подборки друзей</a>
-                <a class="text-button" href="./oxalis.html#full-article">Читать больше</a>
+                <a class="A_TextButton text-button" href="./friends.html">Подборки друзей</a>
+                <a class="A_TextButton text-button" href="./oxalis.html#full-article">Читать больше</a>
               </dd>
             </div>
             <div>
@@ -164,6 +166,7 @@
             <li><span class="styleguide-swatch styleguide-swatch--paper"></span>Бумага <code>#FFFFFF</code></li>
             <li><span class="styleguide-swatch styleguide-swatch--ink"></span>Текст и фокус <code>#0B0A17</code></li>
             <li><span class="styleguide-swatch styleguide-swatch--shadow"></span>Цвет тени <code>#232017</code></li>
+            <li><span class="styleguide-swatch styleguide-swatch--footer"></span>Подложка футера <code>#000000</code></li>
           </ul>
           <ul class="styleguide-shadows" aria-label="Бумажные тени">
             <li>Шапка</li><li>Карточка</li><li>Баннер</li><li>Сгиб</li><li>Край над футером</li>
@@ -185,21 +188,49 @@
             </div>
           </div>
           <p>Отпечатки крупнее кусочков. Они лежат в свободных полях между рисунками, текстом и маршрутами прохожих.</p>
-          <a class="text-button styleguide-example-link" href="./stories/seashell.html">Открыть карточку ракушки</a>
+          <a class="A_TextButton text-button styleguide-example-link" href="./stories/seashell.html">Открыть карточку ракушки</a>
         </section>
 
         <section class="styleguide-controls" id="controls" aria-labelledby="controls-title">
           <h2 class="review-section-title" id="controls-title">Кнопки и навигация</h2>
           <p>Подчёркивание в меню показывает текущий раздел. У текстовой кнопки оно постоянно. Нажми Tab, чтобы увидеть рамку фокуса вокруг ссылки.</p>
-          <div class="site-header styleguide-controls__header">
-            <a class="site-name" href="./">Влипли</a>
-            <nav class="site-navigation" aria-label="Пример меню в разделе «Статьи»">
-              <a href="./friends.html">Подборки друзей</a>
-              <a href="./articles.html" aria-current="location">Статьи</a>
-              <a href="./about.html">О проекте</a>
-            </nav>
+          <div class="styleguide-header-sample">
+            <div class="S_SiteHeader styleguide-controls__header">
+              <a class="A_SiteName" href="./">Влипли</a>
+              <a class="A_SearchLink" href="./search.html">Поиск</a>
+              <nav class="C_PrimaryNavigation" aria-label="Пример меню в разделе «Статьи»">
+                <a class="A_NavigationLink" href="./friends.html">Подборки друзей</a>
+                <a class="A_NavigationLink" href="./articles.html" aria-current="location">Статьи</a>
+                <a class="A_NavigationLink" href="./about.html">О проекте</a>
+              </nav>
+              <div class="styleguide-grid-overlay" id="header-guides" aria-hidden="true" hidden>
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
           </div>
-          <a class="text-button styleguide-example-link" href="./stories/apartment.html#full-article">Читать больше</a>
+          <button type="button" class="A_TextButton text-button styleguide-grid-toggle styleguide-example-link" aria-controls="header-guides" aria-pressed="false" hidden>Показать направляющие</button>
+          <a class="A_TextButton text-button styleguide-example-link" href="./stories/apartment.html#full-article">Читать больше</a>
+        </section>
+
+        <section class="styleguide-components" id="components" aria-labelledby="components-title">
+          <h2 class="review-section-title" id="components-title">Баннер материала</h2>
+          <p>В <a href="./#feature-track">избранном на главной</a> <code>S_Featured</code> объединяет трек <code>W_FeatureTrack</code> и кнопки <code>C_FeatureControls</code>. В треке стоят баннеры <code>O_FeatureBanner</code> с метаданными <code>M_MaterialMeta</code> и тегом <code>A_MarkerTag</code>.</p>
+          <article class="W_PaperSurface O_FeatureBanner styleguide-banner">
+            <a data-card-marker class="O_FeatureBanner__link" href="./object-friend.html" aria-labelledby="guide-feature-title" aria-describedby="guide-feature-category">
+              <header class="O_FeatureBanner__heading">
+                <h3 class="display-title" id="guide-feature-title">Как вещь становится другом</h3>
+                <p class="M_MaterialMeta"><span class="A_MarkerTag" id="guide-feature-category">Подборки друзей</span><span>5 минут</span></p>
+              </header>
+              <p class="body-large O_FeatureBanner__intro">Почему один камень мы оставляем на дороге, а другой несём домой? Три истории о вещах, которым мы даём имена, придумываем характер и находим место рядом с собой.</p>
+              <img data-marker-cover class="A_MaterialCover O_FeatureBanner__cover"
+                src="/assets/friends/sock.webp"
+                srcset="/assets/home/sock-480.webp 480w, /assets/friends/sock.webp 800w, /assets/home/sock-1254.webp 1254w"
+                sizes="(width < 39rem) 15rem, (max-width: 46rem) min(30rem, calc(100vw - 64px)), (width < 60rem) calc(50vw - 32px), calc(min(624px, 50vw - 24px) - clamp(16px, 1.25vw, 24px))"
+                width="1254" height="1254" alt="Синий пластилиновый носок рядом с жёлтой пуговицей" loading="lazy" decoding="async" draggable="false">
+              <span class="A_TextButton text-button home-card-link O_FeatureBanner__label">Читать больше</span>
+            </a>
+          </article>
         </section>
 
         <section class="styleguide-grid" aria-labelledby="grid-title">

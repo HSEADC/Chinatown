@@ -12,7 +12,7 @@
 }
 
 /* Cards and their controls sit above the clay on each paper surface. */
-[data-paper-clay] :where(.home-feature, .home-friends__rail, .story-card, .friends-gallery__link, .friend-card) {
+[data-paper-clay] :where(.S_Featured, .home-friends__rail, .story-card, .friends-gallery__link, .friend-card) {
   position: relative;
   z-index: 2;
 }
@@ -34,6 +34,7 @@
 }
 
 .paper-clay__mark[data-clay-visible] { background-image: var(--paper-clay-art); }
+img.paper-clay__mark:not([src]) { visibility: hidden; }
 .paper-clay__mark--coral { --paper-clay-art: url("/assets/paper-clay/coral.webp"); }
 .paper-clay__mark--lilac { --paper-clay-art: url("/assets/paper-clay/lilac.webp"); }
 .paper-clay__mark--scrap-coral { --paper-clay-art: url("/assets/paper-clay/scrap-coral.webp"); }
@@ -60,6 +61,15 @@
 }
 
 .paper-passer:focus-visible { outline-offset: -2px; }
+
+.paper-passer__crop {
+  position: absolute;
+  inset-block-start: 0;
+  inline-size: var(--passer-size);
+  block-size: 100%;
+  overflow: clip;
+  pointer-events: none;
+}
 
 .paper-passer img {
   display: block;

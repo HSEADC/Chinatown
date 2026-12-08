@@ -7,7 +7,7 @@ export function mountThicketWall(wall) {
   const win = doc.defaultView;
   const motion = win.matchMedia('(prefers-reduced-motion: reduce)');
   const connection = win.navigator.connection;
-  const header = doc.querySelector('.site-header');
+  const header = doc.querySelector('.S_SiteHeader');
   const sources = [
     { src: video.dataset.webm, type: 'video/webm; codecs="vp9"' },
     { src: video.dataset.mp4, type: 'video/mp4' },

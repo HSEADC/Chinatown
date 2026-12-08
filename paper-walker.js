@@ -4,7 +4,7 @@ const strideRatio = 38 / 160;
 
 export function makePaperWalker(layer, motion) {
   const art = document.querySelector('#paper-walker-art');
-  const quote = layer.parentElement.querySelector('.home-quote');
+  const quote = layer.parentElement.querySelector('.O_Quote');
   const requested = new URLSearchParams(location.search).get('passer');
   const preview = requested === 'caterpillar';
   if (!art || !quote || !('IntersectionObserver' in window) || motion.matches

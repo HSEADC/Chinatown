@@ -1,5 +1,5 @@
 const routeBlockers = [
-  '.home-feature', '.home-friends', '.story-card', '.friends-gallery > li', '.friends-strip > li',
+  '.S_Featured', '.S_ConversationSituations', '.S_PossibleFriends', '.catalog-form', '.O_MaterialCard', '.friends-strip > li',
   '.home-ink', '.review-marker', '.stage',
   'img', 'svg', 'video', 'canvas', 'iframe',
   'a', 'button', 'summary', 'input', 'select', 'textarea', 'label',

@@ -4,6 +4,7 @@ import { pages } from '../vite.config.js';
 import { renderStories } from './render-stories.mjs';
 import { renderSiteFooter } from './site-footer.mjs';
 import { renderSitePassers } from './site-passers.mjs';
+import { renderCatalog } from './render-catalog.mjs';
 
 const checkBuild = process.argv.includes('--dist');
 const root = new URL(checkBuild ? '../dist/' : '../', import.meta.url);
@@ -16,7 +17,7 @@ if (!checkBuild) await renderStories();
 
 for (const page of pages) {
   const source = await readFile(new URL(page, root), 'utf8');
-  const html = checkBuild ? source : renderSitePassers(renderSiteFooter(source, page), page);
+  const html = checkBuild ? source : renderSitePassers(renderSiteFooter(renderCatalog(source, page), page), page);
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => id);
   assert.equal(new Set(ids).size, ids.length, `Duplicate HTML ids in ${page}`);
   pageIds.set(page, new Set(ids));

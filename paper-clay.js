@@ -1,4 +1,8 @@
 import './paper-clay.css';
+import coral from '/assets/paper-clay/coral.webp?url';
+import lilac from '/assets/paper-clay/lilac.webp?url';
+import scrapCoral from '/assets/paper-clay/scrap-coral.webp?url';
+import scrapLilac from '/assets/paper-clay/scrap-lilac.webp?url';
 import { makePaperWalker } from './paper-walker.js';
 import { makePaperPassers } from './paper-passers.js';
 import { findOpenPaper, measureRouteBlockers, paperRect, paperRouteBlockers } from './paper-space.js';
@@ -9,10 +13,12 @@ const transfers = [
 const scraps = [
   ['scrap-coral', 190 / 244], ['scrap-lilac', 232 / 244],
 ];
+const sources = { coral, lilac, 'scrap-coral': scrapCoral, 'scrap-lilac': scrapLilac };
+const entranceWait = 180;
 const protectedSelectors = {
-  home: '.home-feature__track, .home-feature__button, .home-friends, .home-editorial, .home-quote, .home-quote__open, .home-quote__close, .home-ink',
-  articles: '.story-card, .articles-archive > h2',
-  friends: '.friends-gallery > li',
+  home: '.W_FeatureTrack, .A_ArrowButton, .S_ConversationSituations, .S_PossibleFriends, .O_EditorialCard, .O_Quote, .O_Quote__open, .O_Quote__close, .home-ink',
+  articles: '.catalog-heading, .catalog-form, .O_MaterialCard',
+  friends: '.catalog-heading, .catalog-form, .O_MaterialCard',
   about: '.home-story__heading, .home-story__cover, .home-story__text',
   editorial: '.editorial-story__heading, .editorial-story__cover, .editorial-story__body > *, .editorial-story .review-back, .editorial-story > .review-friends',
   review: '.review-heading',
@@ -81,13 +87,28 @@ function choosePosition(open, { from, to, size: originalSize, minSize, ratio, an
 
 export function mountPaperClay(surface, motion) {
   const kind = surface.dataset.paperClay;
+  const layers = [];
   if (kind === 'review') {
-    const updateCrossings = mountLayer(surface, 'review', motion);
-    mountLayer(surface.querySelector('.review-stage'), 'portrait', motion, updateCrossings);
-    mountLayer(surface.querySelector('.review-sheet'), 'sheet', motion, updateCrossings);
-    return;
+    const crossings = mountLayer(surface, 'review', motion);
+    layers.push(
+      mountLayer(surface.querySelector('.review-stage'), 'portrait', motion, crossings?.scheduleLayout),
+      mountLayer(surface.querySelector('.review-sheet'), 'sheet', motion, crossings?.scheduleLayout),
+      crossings,
+    );
+  } else {
+    layers.push(mountLayer(surface, kind, motion));
   }
-  mountLayer(surface, kind, motion);
+
+  return async () => {
+    let canReveal = true;
+    const pending = layers.flatMap((layer) => layer?.prepare(() => canReveal) ?? []);
+    if (!pending.length) return;
+    let timer;
+    const deadline = new Promise((resolve) => { timer = setTimeout(resolve, entranceWait); });
+    await Promise.race([Promise.all(pending), deadline]);
+    canReveal = false;
+    clearTimeout(timer);
+  };
 }
 
 function mountLayer(surface, kind, motion, afterLayout) {
@@ -99,7 +120,7 @@ function mountLayer(surface, kind, motion, afterLayout) {
     if (heading) protectedElements.push(heading);
   }
   const stickySpread = (kind === 'review' || kind === 'portrait') && matchMedia('(width >= 60rem) and (height > 33rem)');
-  const masthead = kind === 'review' ? document.querySelector('.site-header') : null;
+  const masthead = kind === 'review' ? document.querySelector('.S_SiteHeader') : null;
   const layer = document.createElement('div');
   const marks = document.createElement('div');
   layer.className = `paper-clay paper-clay--${kind}`;
@@ -115,20 +136,32 @@ function mountLayer(surface, kind, motion, afterLayout) {
     return;
   }
   const routeBlockers = walker || passers ? paperRouteBlockers(surface) : [];
+  let marksBySlot = new Map();
+  function loadMark(mark) {
+    mark.src = sources[mark.dataset.clayArt];
+  }
+
   const visibility = 'IntersectionObserver' in window ? new IntersectionObserver((entries, observer) => {
     for (const { target, isIntersecting } of entries) {
       if (!isIntersecting) continue;
-      target.dataset.clayVisible = '';
+      loadMark(target);
       observer.unobserve(target);
     }
   }, { rootMargin: '220px 0px' }) : null;
   let frame = 0;
+  let waitingForTransition = false;
 
-  function layout() {
+  function layout(canReveal) {
     frame = 0;
     const transition = document.documentElement.dataset.pageTransition;
-    if (transition && transition !== 'pending') {
-      document.addEventListener('page-transition-end', scheduleLayout, { once: true });
+    if (transition && !canReveal) {
+      if (!waitingForTransition) {
+        waitingForTransition = true;
+        document.addEventListener('page-transition-end', () => {
+          waitingForTransition = false;
+          scheduleLayout();
+        }, { once: true });
+      }
       return;
     }
 
@@ -169,7 +202,7 @@ function mountLayer(surface, kind, motion, afterLayout) {
     const sizesByGrade = markSizes(document.documentElement.clientWidth);
     const transferOrder = shuffle(transfers, random);
     const scrapOrder = shuffle(scraps, random);
-    const fragment = document.createDocumentFragment();
+    const nextMarks = new Map();
     const placed = [];
 
     function addMark(band, [art, ratio], grade) {
@@ -182,15 +215,22 @@ function mountLayer(surface, kind, motion, afterLayout) {
       }, placed, random);
       if (!position) return false;
 
-      const mark = document.createElement('span');
-      mark.className = `paper-clay__mark paper-clay__mark--${art}`;
-      mark.dataset.claySize = grade;
+      const slot = `${band}:${grade}:${art}`;
+      const mark = marksBySlot.get(slot) ?? new Image();
+      if (!mark.parentNode) {
+        mark.className = 'paper-clay__mark';
+        mark.alt = '';
+        mark.decoding = 'async';
+        mark.fetchPriority = 'low';
+        mark.dataset.clayArt = art;
+        marks.append(mark);
+      }
       mark.style.left = `${position.x}px`;
       mark.style.top = `${position.y}px`;
       mark.style.width = `${position.size}px`;
       mark.style.aspectRatio = `1 / ${ratio}`;
       mark.style.rotate = `${angle}deg`;
-      fragment.append(mark);
+      nextMarks.set(slot, mark);
       placed.push(position);
       return true;
     }
@@ -226,20 +266,38 @@ function mountLayer(surface, kind, motion, afterLayout) {
       addTransfer(band, 'medium');
     }
 
-    visibility?.disconnect();
-    marks.replaceChildren(fragment);
-    for (const mark of marks.children) {
-      if (visibility) visibility.observe(mark);
-      else mark.dataset.clayVisible = '';
+    for (const [slot, mark] of marksBySlot) {
+      if (nextMarks.has(slot)) continue;
+      visibility?.unobserve(mark);
+      mark.remove();
     }
-    afterLayout?.();
+    marksBySlot = nextMarks;
+    const pending = [];
+    for (const mark of marks.children) {
+      if (mark.hasAttribute('src')) continue;
+      if (canReveal) {
+        const rect = mark.getBoundingClientRect();
+        if (rect.bottom > 0 && rect.top < innerHeight) {
+          visibility?.unobserve(mark);
+          mark.style.visibility = 'hidden';
+          loadMark(mark);
+          pending.push(mark.decode().then(() => {
+            if (canReveal()) mark.style.removeProperty('visibility');
+          }, () => {}));
+          continue;
+        }
+      }
+      if (visibility) visibility.observe(mark);
+      else loadMark(mark);
+    }
+    if (!canReveal) afterLayout?.();
+    return pending;
   }
 
   function scheduleLayout() {
-    if (!frame) frame = requestAnimationFrame(layout);
+    if (!frame) frame = requestAnimationFrame(() => layout());
   }
 
-  scheduleLayout();
   if (kind === 'review') addEventListener('scroll', () => {
     if (stickySpread.matches) scheduleLayout();
   }, { passive: true });
@@ -250,5 +308,11 @@ function mountLayer(surface, kind, motion, afterLayout) {
     sizes.observe(layer);
     for (const element of new Set([...protectedElements, ...routeBlockers])) sizes.observe(element);
   }
-  return scheduleLayout;
+  return {
+    scheduleLayout,
+    prepare(canReveal) {
+      if (frame) cancelAnimationFrame(frame);
+      return layout(canReveal);
+    },
+  };
 }

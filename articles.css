@@ -45,7 +45,7 @@
   scroll-margin-top: var(--articles-header-clearance);
 }
 
-.story-card__link > .marker-tag { margin-block-start: .45rem; }
+.story-card__link > .A_MarkerTag { margin-block-start: .45rem; }
 
 .story-card__heading {
   display: grid;
@@ -137,7 +137,7 @@
       ". sponge sponge . . . . sculpture sculpture . . .";
   }
 
-  .articles-lead .story-card:not(.story-card--feature) .story-card__link:not(:has(> .marker-tag)) .story-card__heading span {
+  .articles-lead .story-card:not(.story-card--feature) .story-card__link:not(:has(> .A_MarkerTag)) .story-card__heading span {
     min-height: 2lh;
   }
 

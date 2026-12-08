@@ -43,9 +43,11 @@ function renderRelated(related, base, isArticle) {
   const heading = isArticle ? 'Ещё статьи' : 'Больше друзей';
   const cards = related.map((slug) => {
     const next = bySlug.get(slug);
-    const [image, width, height] = next.cover;
+    const cover = next.cover
+      ? `<img src="/assets/${next.cover[0]}" width="${next.cover[1]}" height="${next.cover[2]}" alt="" loading="lazy" decoding="async">`
+      : '';
     return `            <li><a class="friend-card" href="${base}${pathFor(next)}">
-              <img src="/assets/${image}" width="${width}" height="${height}" alt="" loading="lazy" decoding="async">
+              ${cover}
               <span>${escapeHtml(next.title)}</span>
             </a></li>`;
   }).join('\n');
@@ -58,7 +60,7 @@ ${cards}
 }
 
 function renderCompanion(story, base) {
-  const { title, lead, opening, caption, sections, cover, related, facts, excerpt = [lead] } = story;
+  const { title, lead, opening, caption, sections, cover, related, facts, together, excerpt = [lead] } = story;
   const [image, width, height, alt] = cover;
   const overview = facts.map((fact, index) => `            <li>
               <img src="/assets/plant-review/${factIcons[index]}" width="64" height="64" alt="">
@@ -75,7 +77,7 @@ function renderCompanion(story, base) {
             <h1 class="display-title" id="story-title" tabindex="-1">${escapeHtml(title)}</h1>
             <p class="review-caption">${escapeHtml(caption)}</p>
           </hgroup>
-          <a class="text-button review-next" href="#friends-title">
+          <a class="A_TextButton text-button review-next" href="#friends-title">
             Больше друзей
             <img src="/assets/plant-review/east.svg" width="16" height="16" alt="">
           </a>
@@ -92,12 +94,12 @@ ${overview}
 
           <section class="review-intro" aria-labelledby="intro-title">
             <h2 class="review-section-title" id="intro-title">Узнать поближе</h2>
+            <p class="body-large companion-review__lead" id="review-lead">${formatText(opening)}</p>
             <div class="review-excerpt">
 ${preview}
             </div>
             <div class="review-care__body" id="full-article" tabindex="-1">
-${renderSections(sections, false)}
-              <p class="review-lead" id="review-lead">${escapeHtml(opening)}</p>
+${renderSections(together ? [...sections, ['Попробуй вместе', together]] : sections, false)}
             </div>
           </section>
 
@@ -108,7 +110,11 @@ ${renderRelated(related, base, false)}
 
 function renderArticle(story, base) {
   const { title, lead, opening, caption, sections, cover, related, pullQuote } = story;
-  const [image, width, height, alt] = cover;
+  const illustration = cover ? `
+          <figure class="editorial-story__cover">
+            <img src="/assets/${cover[0]}" width="${cover[1]}" height="${cover[2]}" alt="${escapeHtml(cover[3])}" fetchpriority="high">
+          </figure>
+` : '';
   const quote = pullQuote ? `\n            <blockquote class="review-lead">${formatText(pullQuote)}</blockquote>` : '';
   return `      <main class="editorial-story" data-paper-clay="editorial" id="story">
         <article class="editorial-story__article" aria-labelledby="story-title">
@@ -122,10 +128,7 @@ function renderArticle(story, base) {
             </hgroup>
             <p class="body-large editorial-story__lead">${formatText(lead)}</p>
           </header>
-
-          <figure class="editorial-story__cover">
-            <img src="/assets/${image}" width="${width}" height="${height}" alt="${escapeHtml(alt)}" fetchpriority="high">
-          </figure>
+${illustration}
 
           <div class="review-care__body editorial-story__body" id="full-article" tabindex="-1">
             <p>${formatText(opening)}</p>${quote}
@@ -162,13 +165,13 @@ function renderStory(story) {
   </head>
   <body>
     <a class="skip-link" href="#story-title">К материалу</a>
-    <div class="page-shell review-shell" id="top" tabindex="-1">
-      <header class="site-header">
-        <a class="site-name" href="${base}">Влипли</a>
-        <nav class="site-navigation" aria-label="Разделы медиа">
-          <a href="${base}friends.html"${isArticle ? '' : ' aria-current="location"'}>Подборки друзей</a>
-          <a href="${base}articles.html"${isArticle ? ' aria-current="location"' : ''}>Статьи</a>
-          <a href="${base}about.html">О проекте</a>
+    <div class="W_PageShell review-shell" id="top" tabindex="-1">
+      <header class="S_SiteHeader">
+        <a class="A_SiteName" href="${base}">Влипли</a>
+        <nav class="C_PrimaryNavigation" aria-label="Разделы медиа">
+          <a class="A_NavigationLink" href="${base}friends.html"${isArticle ? '' : ' aria-current="location"'}>Подборки друзей</a>
+          <a class="A_NavigationLink" href="${base}articles.html"${isArticle ? ' aria-current="location"' : ''}>Статьи</a>
+          <a class="A_NavigationLink" href="${base}about.html">О проекте</a>
         </nav>
       </header>
 

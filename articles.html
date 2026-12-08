@@ -4,135 +4,31 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#ffffff">
-    <meta name="description" content="Статьи медиа «Влипли» о растениях, знакомых вещах и странных способах завести друга.">
+    <meta name="description" content="Статьи медиа «Влипли» о знакомстве, встречах и дружбе.">
     <title>Статьи — Влипли</title>
     <link rel="icon" href="/assets/sun.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/style.css">
-    <link rel="stylesheet" href="/articles.css">
-    <link rel="stylesheet" href="/markers.css">
+    <link rel="stylesheet" href="/catalog.css">
     <link rel="stylesheet" href="/passersby.css">
     <script type="module" src="/passersby.js"></script>
     <script type="module" src="/site-motion.js"></script>
+    <script type="module" src="/catalog.js"></script>
   </head>
-  <body class="articles-page">
+  <body>
     <a class="skip-link" href="#articles">К статьям</a>
 
-    <div class="page-shell" id="top" tabindex="-1">
-      <header class="site-header">
-        <a class="site-name" href="./">Влипли</a>
-        <nav class="site-navigation" aria-label="Разделы медиа">
-          <a href="./friends.html">Подборки друзей</a>
-          <a href="./articles.html" aria-current="page">Статьи</a>
-          <a href="./about.html">О проекте</a>
+    <div class="W_PageShell" id="top" tabindex="-1">
+      <header class="S_SiteHeader">
+        <a class="A_SiteName" href="./">Влипли</a>
+        <nav class="C_PrimaryNavigation" aria-label="Разделы медиа">
+          <a class="A_NavigationLink" href="./friends.html">Подборки друзей</a>
+          <a class="A_NavigationLink" href="./articles.html" aria-current="page">Статьи</a>
+          <a class="A_NavigationLink" href="./about.html">О проекте</a>
         </nav>
       </header>
 
-      <main class="articles-layout" id="articles" tabindex="-1" data-paper-clay="articles">
-        <h1 class="articles-page__title">Статьи</h1>
-
-        <!-- The opening follows Figma 487:826, using the original covers from
-             deliverables/plasticine-graphics-v01 and live text. -->
-        <section class="articles-lead" aria-label="Избранное">
-          <article class="story-card story-card--letter" id="letter-story">
-            <a class="story-card__link" href="./stories/letter.html">
-              <h2 class="story-card__heading">
-                <img class="story-card__cover" src="/assets/articles/letter.webp" width="720" height="720" alt="">
-                <span>Письмо воображаемому другу</span>
-              </h2>
-            </a>
-          </article>
-
-          <article class="story-card story-card--apartment">
-            <a class="story-card__link" href="./stories/apartment.html">
-              <h2 class="story-card__heading">
-                <img class="story-card__cover" src="/assets/articles/apartment.webp" width="720" height="720" alt="">
-                <span>Не покупай друга. Сначала проверь квартиру</span>
-              </h2>
-            </a>
-          </article>
-
-          <article class="story-card story-card--feature story-card--brick" id="brick-story">
-            <a class="story-card__link" href="./stories/brick.html">
-              <h2 class="story-card__heading">
-                <img class="story-card__cover" src="/assets/articles/brick.webp" width="1254" height="1254" alt="" fetchpriority="high">
-                <span>Чем заняться вдвоём, если один из вас — кирпич</span>
-              </h2>
-            </a>
-          </article>
-
-          <article class="story-card story-card--teddy" id="teddy-story">
-            <a class="story-card__link" href="./stories/teddy.html">
-              <h2 class="story-card__heading">
-                <img class="story-card__cover" src="/assets/articles/teddy.webp" width="720" height="720" alt="">
-                <span>Плюшевый друг переезжает во взрослую жизнь</span>
-              </h2>
-            </a>
-          </article>
-
-          <article class="story-card story-card--sponge">
-            <a class="story-card__link" href="./stories/sponge.html">
-              <h2 class="story-card__heading">
-                <img class="story-card__cover" src="/assets/articles/sponge.webp" width="720" height="720" alt="" loading="lazy">
-                <span>Два глаза — и у тебя сосед</span>
-              </h2>
-            </a>
-          </article>
-
-          <article class="story-card story-card--sculpture">
-            <a class="story-card__link" href="./stories/sculpture.html">
-              <h2 class="story-card__heading">
-                <img class="story-card__cover" src="/assets/articles/sculpture.webp" width="720" height="720" alt="" loading="lazy">
-                <span>Слепи себе кого-нибудь</span>
-              </h2>
-              <span class="marker-tag" data-marker-tone="leaf">Сделай сам</span>
-            </a>
-          </article>
-        </section>
-
-        <section class="articles-archive" aria-labelledby="archive-title">
-          <h2 id="archive-title">Ещё статьи</h2>
-
-          <article class="story-card story-card--archive story-card--text">
-            <h3><a href="./stories/weekend.html">Отдам друга на выходные</a></h3>
-            <p>Игра, в которой один предмет путешествует между знакомыми, а каждый добавляет запись о его приключениях.</p>
-          </article>
-
-          <article class="story-card story-card--archive story-card--shadow" id="shadow-story">
-            <a class="story-card__link" href="./stories/shadow.html">
-              <h3 class="story-card__heading">
-                <img class="story-card__cover" src="/assets/articles/shadow.webp" width="960" height="640" alt="" loading="lazy">
-                <span>Собеседник из тени</span>
-              </h3>
-            </a>
-          </article>
-
-          <article class="story-card story-card--archive story-card--text">
-            <h3><a href="./stories/coat-pockets.html">Что осталось в карманах старого пальто</a></h3>
-            <p>Разбери находки в старом пальто и запиши одну подробность, которую они напомнили.</p>
-          </article>
-
-          <article class="story-card story-card--archive story-card--text">
-            <h3><a href="./stories/photo-album.html">Фотоальбом для вещи, которая всегда дома</a></h3>
-            <p>Один знакомый предмет в разных комнатах и в разное время дня.</p>
-          </article>
-
-          <article class="story-card story-card--archive story-card--text" id="frog-story">
-            <h3><a href="./stories/frog.html">Лягушка для важных разговоров</a></h3>
-            <p>Попробуй первую фразу важного разговора вместе с бумажной лягушкой, игрушкой или камешком.</p>
-            <p><span class="marker-tag" data-marker-tone="sky">Разговор</span></p>
-          </article>
-
-          <article class="story-card story-card--archive story-card--text" id="frog-question">
-            <h3><a href="./stories/frog-question.html">Лягушка, которой можно задать вопрос</a></h3>
-            <p>Запиши один вопрос на бумажной лягушке и передай её другу.</p>
-          </article>
-
-          <article class="story-card story-card--archive story-card--text" id="tea-story">
-            <h3><a href="./stories/invisible-tea.html">Пригласи невидимого друга на чай</a></h3>
-            <p>Два блюдца и одна реплика для воображаемого гостя.</p>
-          </article>
-        </section>
-
+      <main class="catalog-layout" id="articles" tabindex="-1" data-paper-clay="articles">
+        <!-- material-catalog -->
       </main>
 
       <!-- site-footer -->

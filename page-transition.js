@@ -4,7 +4,7 @@ const storageKey = 'cvetuli:page-transition';
 const focusKey = 'cvetuli:history-focus';
 const view = document.documentElement;
 const clips = [
-  '.articles-layout .story-card', '.articles-archive > h2', '.friends-gallery > li',
+  '.catalog-heading', '.catalog-form:not([hidden])', '.O_MaterialCard:not([hidden])',
 ].join(', ');
 
 function routeKey(url) {
@@ -33,7 +33,7 @@ function measurePieces(phase) {
     }
 
     // Let departing banners reveal their full width through the stationary carousel viewport.
-    const wholeBanner = phase === 'out' && element.classList.contains('feature-card');
+    const wholeBanner = phase === 'out' && element.classList.contains('O_FeatureBanner');
     const clipRight = wholeBanner ? -shadow : rect.right - width;
     const clipLeft = wholeBanner ? -shadow : -rect.left;
     groups[direction].push({
@@ -45,9 +45,9 @@ function measurePieces(phase) {
 
   const stage = document.querySelector('.review-stage');
   const main = document.querySelector('main');
-  const home = main.matches('.home-layout');
+  const home = main.matches('.W_HomeLayout');
   const reviewEntrance = phase === 'in' && stage;
-  const lists = main.matches('.articles-layout, .friends-layout');
+  const lists = main.matches('.catalog-layout');
   const paper = document.createElement('div');
   paper.className = 'page-transition-paper';
   paper.setAttribute('aria-hidden', 'true');
@@ -57,8 +57,8 @@ function measurePieces(phase) {
     collect(paper, 'down');
   }
 
-  collect(document.querySelector('.site-header'), 'header');
-  collect(document.querySelector('.site-footer'), 'down');
+  collect(document.querySelector('.S_SiteHeader'), 'header');
+  collect(document.querySelector('.S_SiteFooter'), 'down');
   collect(document.querySelector('.skip-link:focus'), 'up');
 
   if (stage) {
@@ -70,8 +70,8 @@ function measurePieces(phase) {
       return { top: rect.top, bottom: rect.bottom, left: 0, right };
     });
   } else if (home) {
-    for (const card of main.querySelectorAll('.home-feature__track > .feature-card')) collect(card, 'right');
-    for (const section of main.querySelectorAll('.home-feature__controls, :scope > section:not(.home-feature), :scope > .paper-clay')) {
+    for (const card of main.querySelectorAll('.W_FeatureTrack > .O_FeatureBanner')) collect(card, 'right');
+    for (const section of main.querySelectorAll('.C_FeatureControls, :scope > section:not(.S_Featured), :scope > .W_QuoteSpread, :scope > .paper-clay')) {
       collect(section, 'down');
     }
   } else if (lists) {
@@ -150,11 +150,11 @@ function historyFocus() {
   if (link?.getAttribute('href') === focus.href) return link;
 }
 
-export function mountPageTransition(motion) {
+export function mountPageTransition(motion, preparePaperClay) {
   const routes = document.querySelector('meta[name="page-transition-routes"]');
   if (!routes) return;
   const targets = new Set(routes.content.split(' ').map((path) => routeKey(new URL(path, location.href))));
-  const homeRoute = routeKey(new URL(document.querySelector('.site-name').href));
+  const homeRoute = routeKey(new URL(document.querySelector('.A_SiteName').href));
   const nav = window.navigation;
   const isHistoryLoad = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
   let phase;
@@ -200,7 +200,7 @@ export function mountPageTransition(motion) {
   function run(direction, options, done) {
     const events = new AbortController();
     const { signal } = events;
-    const paused = document.querySelector('.home-feature__track')?.getAnimations().filter(
+    const paused = document.querySelector('.W_FeatureTrack')?.getAnimations().filter(
       (animation) => animation.playState === 'running',
     ) ?? [];
     for (const animation of paused) animation.pause();
@@ -243,13 +243,18 @@ export function mountPageTransition(motion) {
 
   if (view.dataset.pageTransition === 'pending') {
     view.dataset.pageTransition = 'ready';
-    requestAnimationFrame(() => {
+    requestAnimationFrame(async () => {
       if (view.dataset.pageTransition !== 'ready') return;
       if (motion.matches || document.hidden) { clear(); return; }
       const target = location.hash ? document.querySelector(':target') : null;
       target?.scrollIntoView();
+      await preparePaperClay?.();
+      if (view.dataset.pageTransition !== 'ready') return;
+      if (motion.matches || document.hidden) { clear(); return; }
       run('in', target ? { focus: target } : {}, () => clear({ focus: Boolean(target) }));
     });
+  } else {
+    preparePaperClay?.();
   }
 
   document.addEventListener('click', (event) => {
