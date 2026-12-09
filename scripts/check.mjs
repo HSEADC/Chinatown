@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
+import { materials } from '../content/catalog.mjs';
 import { pages } from '../vite.config.js';
 import { renderStories } from './render-stories.mjs';
 import { renderSiteFooter } from './site-footer.mjs';
@@ -23,6 +24,22 @@ for (const page of pages) {
   pageIds.set(page, new Set(ids));
   pageContents.set(page, html);
   assert(!/figma\.com\/api\/mcp\/asset|\/Users\/|\.\.\/\.\.\//.test(html), `External project dependency in ${page}`);
+}
+
+// Section icons and images in the recommendation rail do not illustrate the article.
+for (const { kind, slug, href, cover } of materials) {
+  if (kind !== 'article') continue;
+  assert(cover && !materials.some((other) => other.slug !== slug && other.cover?.[0] === cover[0]), `Missing or shared cover in ${slug}`);
+  const article = pageContents.get(href).match(/<article\b[^>]*>([\s\S]*?)<\/article>/)?.[1] ?? '';
+  const figures = [...article.matchAll(/<figure class="editorial-story__(cover|illustration)">\s*(<img\b[^>]*>)/g)];
+  assert.equal(figures.filter(([, role]) => role === 'cover').length, 1, `Cover in ${href}`);
+  const inside = figures.filter(([, role]) => role === 'illustration');
+  assert(inside.length >= 2 && inside.length <= 3, `Expected 2–3 illustrations inside ${href}`);
+  const sources = figures.map(([, , img]) => {
+    assert(/\balt="[^"]+"/.test(img), `Missing illustration description in ${href}`);
+    return img.match(/\bsrc="([^"]+)"/)[1];
+  });
+  assert.equal(new Set(sources).size, figures.length, `Repeated illustration in ${href}`);
 }
 
 for (const [page, html] of pageContents) {

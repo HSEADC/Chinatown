@@ -1,4 +1,5 @@
 import { stories } from './friend-stories.mjs';
+import { conversationStories } from './conversation-stories.mjs';
 
 export const articleSituations = [
   ['start', 'Боюсь начать разговор'],
@@ -19,7 +20,8 @@ const classification = {
   'new-company': ['new-group', 'start'],
   'invite-someone': ['invite'],
   'keep-in-touch': ['stay-in-touch', 'invite'],
-  frog: ['start', 'stay-in-touch'],
+  frog: ['object', 'conversation'],
+  'coat-pockets': ['stay-in-touch'],
   'frog-question': ['start', 'new-group'],
   weekend: ['invite', 'stay-in-touch'],
   'object-friend': ['object', 'conversation'],
@@ -31,9 +33,10 @@ const classification = {
   sock: ['object', 'make-together'],
 };
 
+const conversationSlugs = new Set(conversationStories.map(({ slug }) => slug));
 const articles = stories
   .filter(({ kind }) => kind === 'article')
-  .sort((a, b) => Number(Boolean(a.cover)) - Number(Boolean(b.cover)));
+  .sort((a, b) => Number(conversationSlugs.has(b.slug)) - Number(conversationSlugs.has(a.slug)));
 
 export const materials = [
   ...articles,

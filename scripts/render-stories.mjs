@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { stories } from '../content/friend-stories.mjs';
+import { escapeHtml, imageSources } from './render-catalog.mjs';
 
 const root = new URL('../', import.meta.url);
 const bySlug = new Map(stories.map((story) => [story.slug, story]));
@@ -7,12 +8,6 @@ const factIcons = ['friend-look.svg', 'friend-detail.svg', 'friend-do.svg'];
 
 const pathFor = ({ file, slug }) => file ?? `stories/${slug}.html`;
 export const storyPages = stories.map(pathFor);
-
-function escapeHtml(text) {
-  return text.replace(/[&<>"']/g, (character) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  })[character]);
-}
 
 function formatText(text) {
   return escapeHtml(text)
@@ -27,13 +22,21 @@ function renderParagraph(text, marker) {
   return `<p class="review-annotated"><span class="review-marker" aria-hidden="true">${marker}</span><span>${formatted}</span></p>`;
 }
 
+function renderIllustration({ image, caption }) {
+  const [file, width, height, alt] = image;
+  return `<figure class="editorial-story__illustration">
+              <img src="/assets/${file}"${imageSources(image, '(max-width: 39rem) calc(100vw - 32px), 36rem')} width="${width}" height="${height}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async">
+              <figcaption>${formatText(caption)}</figcaption>
+            </figure>`;
+}
+
 function renderSections(sections, isArticle) {
   const indent = isArticle ? '            ' : '              ';
-  return sections.map(([heading, ...paragraphs], index) => {
+  return sections.map(([heading, ...blocks], index) => {
     const id = `section-${index + 1}`;
     return `${indent}<section aria-labelledby="${id}">
 ${indent}  <h2${isArticle ? ' class="review-section-title"' : ''} id="${id}">${escapeHtml(heading)}</h2>
-${paragraphs.map((text) => `${indent}  ${renderParagraph(text, isArticle ? '' : '¶')}`).join('\n')}
+${blocks.map((block) => `${indent}  ${typeof block === 'string' ? renderParagraph(block, isArticle ? '' : '¶') : renderIllustration(block)}`).join('\n')}
 ${indent}</section>`;
   }).join('\n');
 }
@@ -44,7 +47,7 @@ function renderRelated(related, base, isArticle) {
   const cards = related.map((slug) => {
     const next = bySlug.get(slug);
     const cover = next.cover
-      ? `<img src="/assets/${next.cover[0]}" width="${next.cover[1]}" height="${next.cover[2]}" alt="" loading="lazy" decoding="async">`
+      ? `<img src="/assets/${next.cover[0]}"${imageSources(next.cover, '(max-width: 46rem) 50vw, 22vw')} width="${next.cover[1]}" height="${next.cover[2]}" alt="" loading="lazy" decoding="async">`
       : '';
     return `            <li><a class="friend-card" href="${base}${pathFor(next)}">
               ${cover}
@@ -112,7 +115,7 @@ function renderArticle(story, base) {
   const { title, lead, opening, caption, sections, cover, related, pullQuote } = story;
   const illustration = cover ? `
           <figure class="editorial-story__cover">
-            <img src="/assets/${cover[0]}" width="${cover[1]}" height="${cover[2]}" alt="${escapeHtml(cover[3])}" fetchpriority="high">
+            <img src="/assets/${cover[0]}"${imageSources(cover, '(max-width: 27rem) calc(100vw - 32px), 25rem')} width="${cover[1]}" height="${cover[2]}" alt="${escapeHtml(cover[3])}" fetchpriority="high">
           </figure>
 ` : '';
   const quote = pullQuote ? `\n            <blockquote class="review-lead">${formatText(pullQuote)}</blockquote>` : '';

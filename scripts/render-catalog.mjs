@@ -12,21 +12,25 @@ const materialAnchors = {
   seashell: 'seashell',
 };
 
-function escapeHtml(text) {
+export function escapeHtml(text) {
   return text.replace(/[&<>"']/g, (character) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   })[character]);
 }
 
-function renderCover([image, width, height]) {
+export function imageSources([image, width, , , small], sizes) {
+  if (small) return ` srcset="/assets/${small[0]} ${small[1]}w, /assets/${image} ${width}w" sizes="${sizes}"`;
   const sources = {
     'plant-review/oxalis-768.webp': 'plant-review/oxalis-512.webp 512w, /assets/plant-review/oxalis-768.webp 768w',
     'friends/sock.webp': 'home/sock-480.webp 480w, /assets/friends/sock.webp 800w',
     'friends/matchbox.webp': 'friends/matchbox-640.webp 640w, /assets/friends/matchbox.webp 1254w',
   };
-  const srcset = sources[image]
-    ? ` srcset="/assets/${sources[image]}" sizes="(max-width: 39rem) 44vw, (max-width: 62rem) 28vw, 22vw"`
-    : '';
+  return sources[image] ? ` srcset="/assets/${sources[image]}" sizes="${sizes}"` : '';
+}
+
+function renderCover(cover) {
+  const [image, width, height] = cover;
+  const srcset = imageSources(cover, '(max-width: 39rem) 44vw, (max-width: 62rem) 28vw, 22vw');
   return `<img data-marker-cover class="A_MaterialCover O_MaterialCard__cover" src="/assets/${image}"${srcset} width="${width}" height="${height}" alt="" loading="lazy" decoding="async">`;
 }
 
