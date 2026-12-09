@@ -1,9 +1,155 @@
-:is(.A_TextButton, .text-button) {
+:root {
+  --button-shadow: 0 2px 4px rgb(0 0 0 / 15%);
+}
+
+:is(.A_TextButton, .text-button, .A_IconButton, .A_ArrowButton, .A_HeaderSearchClear) {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  min-block-size: 2.75rem;
-  padding: var(--control-padding);
-  text-decoration: underline;
-  text-underline-offset: .1em;
+  justify-content: center;
+  gap: .375rem;
+  min-block-size: 2.5rem;
+  max-inline-size: 100%;
+  padding: .5rem var(--control-padding);
+  border: 0;
+  border-radius: 0;
+  background-color: #000;
+  color: var(--paper);
+  box-shadow: var(--button-shadow);
+  font: 700 1rem/1.5 var(--font);
+  text-align: center;
+  text-decoration: none;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.C_TextActions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+
+:is(.A_IconButton, .A_ArrowButton, .A_HeaderSearchClear) {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  padding: 0;
+  font: 400 1.375rem/1 system-ui, sans-serif;
+}
+
+:where(.text-button, .A_IconButton) img { filter: brightness(0) invert(1); }
+
+@media (hover: hover) {
+  :is(.A_TextButton, .text-button, .A_IconButton, .A_ArrowButton, .A_HeaderSearchClear):hover:not(:disabled),
+  a:hover > .text-button { background-color: #262626; }
+}
+
+:is(.A_TextButton, .text-button, .A_IconButton, .A_ArrowButton, .A_HeaderSearchClear):is(:active, [aria-expanded="true"], [aria-pressed="true"], [aria-current]:not([aria-current="false"])) {
+  background-color: #393939;
+}
+
+:is(.A_TextButton, .text-button, .A_IconButton, .A_ArrowButton, .A_HeaderSearchClear):disabled {
+  background-color: var(--ink-rule);
+  color: var(--ink-muted);
+  box-shadow: none;
+  cursor: default;
+}
+
+:is(.A_TextButton, .text-button, .A_IconButton, .A_ArrowButton, .A_HeaderSearchClear):focus-visible,
+a:focus-visible > .text-button {
+  outline: 2px solid var(--button-focus, var(--ink));
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  :is(a, button).text-button::after {
+    content: "";
+    position: absolute;
+    inset: -2px 0;
+  }
+}
+
+.A_SearchInput {
+  appearance: none;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 2.75rem;
+  padding: .5rem .75rem;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+.A_SearchInput::placeholder { color: inherit; opacity: 1; }
+.A_SearchInput::-webkit-search-cancel-button { appearance: none; }
+
+.A_FilterOption {
+  display: inline-flex;
+  gap: .5rem;
+  align-items: center;
+  min-block-size: 2.75rem;
+  cursor: pointer;
+}
+
+.A_FilterOption > input {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin: 0;
+  border: 1px solid currentColor;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: inherit;
+}
+
+.A_FilterOption > input:checked { background: var(--ink); }
+
+.A_FilterOption > input:checked::before {
+  content: "";
+  inline-size: .55rem;
+  block-size: .3rem;
+  border: solid var(--paper);
+  border-width: 0 0 2px 2px;
+  rotate: -45deg;
+  translate: 0 -.0625rem;
+}
+
+@media (forced-colors: none) {
+  :where(a[href], button, input, [tabindex="-1"]):focus { outline: none; }
+
+  :is(a[href], button):focus-visible:not(:where(
+    [data-card-markers] [data-card-marker], [data-card-markers] [data-card-marker-link],
+    .A_TextButton, .text-button, .A_IconButton, .A_ArrowButton, .A_HeaderSearchClear
+  )) {
+    background-color: var(--keyboard-control-fill, rgb(var(--ink-rgb) / 10%));
+  }
+
+  .A_SearchInput:focus-visible { box-shadow: inset 0 -1px currentColor; }
+  .A_FilterOption:has(> input:focus-visible) > span { text-decoration: underline; }
+}
+
+@media (forced-colors: active) {
+  :is(.A_TextButton, .text-button, .A_IconButton, .A_ArrowButton, .A_HeaderSearchClear) {
+    outline: 1px solid currentColor;
+    outline-offset: -1px;
+  }
+
+  :is(.A_TextButton, .text-button, .A_IconButton, .A_ArrowButton, .A_HeaderSearchClear):focus-visible,
+  a:focus-visible > .text-button {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .text-button:is([aria-expanded="true"], [aria-pressed="true"], [aria-current]:not([aria-current="false"])) {
+    text-decoration: underline;
+  }
+
+  .A_FilterOption > input { appearance: auto; }
+  .A_FilterOption > input:checked::before { content: none; }
+}
+
+@media (forced-colors: active) and (prefers-color-scheme: light) {
+  :where(.text-button, .A_IconButton) img { filter: none; }
 }

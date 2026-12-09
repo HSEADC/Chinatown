@@ -1,9 +1,10 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { materials } from '../content/catalog.mjs';
 import { stories } from '../content/friend-stories.mjs';
-import { escapeHtml, imageSources } from './render-catalog.mjs';
+import { escapeHtml, imageSources, renderMaterialRail } from './render-catalog.mjs';
 
 const root = new URL('../', import.meta.url);
-const bySlug = new Map(stories.map((story) => [story.slug, story]));
+const bySlug = new Map(materials.map((material) => [material.slug, material]));
 const factIcons = ['friend-look.svg', 'friend-detail.svg', 'friend-do.svg'];
 
 const pathFor = ({ file, slug }) => file ?? `stories/${slug}.html`;
@@ -41,21 +42,22 @@ ${indent}</section>`;
   }).join('\n');
 }
 
-function renderRelated(related, base, isArticle) {
-  const id = isArticle ? 'articles-title' : 'friends-title';
-  const heading = isArticle ? 'Ещё статьи' : 'Больше друзей';
+function renderRelatedFriends(related, base) {
   const cards = related.map((slug) => {
     const next = bySlug.get(slug);
     const cover = next.cover
-      ? `<img src="/assets/${next.cover[0]}"${isArticle ? imageSources(next.cover, '(max-width: 46rem) 50vw, 22vw') : ''} width="${next.cover[1]}" height="${next.cover[2]}" alt="" loading="lazy" decoding="async">`
+      ? `<img src="/assets/${next.cover[0]}" width="${next.cover[1]}" height="${next.cover[2]}" alt="" loading="lazy" decoding="async">`
       : '';
-    return `            <li><a class="friend-card" href="${base}${pathFor(next)}">
+    return `            <li><a class="friend-card" data-card-marker href="${base}${next.href}">
               ${cover}
-              <span>${escapeHtml(next.title)}</span>
+              <span data-marker-title>${escapeHtml(next.title)}</span>
             </a></li>`;
   }).join('\n');
-  return `        <section class="review-friends" aria-labelledby="${id}">
-          <h2 class="review-section-title" id="${id}" tabindex="-1">${heading}</h2>
+  return `        <section class="review-friends" aria-labelledby="friends-title">
+          <header class="M_RelatedFriendsHeading">
+            <h2 class="review-section-title" id="friends-title" tabindex="-1">Больше друзей</h2>
+            <!-- pick-entry -->
+          </header>
           <ul class="friends-strip" role="list">
 ${cards}
           </ul>
@@ -73,7 +75,7 @@ function renderCompanion(story, base) {
 
   return `      <main class="plant-review companion-review" data-paper-clay="review" id="story" aria-labelledby="story-title">
         <header class="review-heading">
-          <a class="review-back" href="${base}friends.html" aria-label="К подборкам друзей">
+          <a class="A_IconButton review-back" href="${base}friends.html" aria-label="К подборкам друзей">
             <img src="/assets/plant-review/back.svg" width="64" height="64" alt="">
           </a>
           <hgroup>
@@ -106,7 +108,7 @@ ${renderSections(together ? [...sections, ['Попробуй вместе', toge
             </div>
           </section>
 
-${renderRelated(related, base, false)}
+${renderRelatedFriends(related, base)}
         </div>
       </main>`;
 }
@@ -119,10 +121,13 @@ function renderArticle(story, base) {
           </figure>
 ` : '';
   const quote = pullQuote ? `\n            <blockquote class="review-lead">${formatText(pullQuote)}</blockquote>` : '';
+  const cards = renderMaterialRail(related.map((slug) => bySlug.get(slug)), {
+    base, title: 'Ещё статьи', id: 'articles-title', catalog: 'articles.html', more: 'Все статьи', extraAction: '<!-- pick-entry -->',
+  });
   return `      <main class="editorial-story" data-paper-clay="editorial" id="story">
         <article class="editorial-story__article" aria-labelledby="story-title">
           <header class="editorial-story__heading">
-            <a class="review-back" href="${base}articles.html" aria-label="К списку статей">
+            <a class="A_IconButton review-back" href="${base}articles.html" aria-label="К списку статей">
               <img src="/assets/plant-review/back.svg" width="64" height="64" alt="">
             </a>
             <hgroup>
@@ -139,7 +144,9 @@ ${renderSections(sections, true)}
           </div>
         </article>
 
-${renderRelated(related, base, true)}
+        <section class="S_MaterialRail" aria-labelledby="articles-title">
+${cards}
+        </section>
       </main>`;
 }
 

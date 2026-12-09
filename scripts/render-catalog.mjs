@@ -1,6 +1,24 @@
-import { articleSituations, friendTags, homeSituations, materials } from '../content/catalog.mjs';
+import { articleSituations, friendTags, materials } from '../content/catalog.mjs';
+import { conversationStories } from '../content/conversation-stories.mjs';
+import { selectHomeEdition } from '../home-edition.js';
 
 const tagLabels = new Map([...articleSituations, ...friendTags]);
+const bySlug = new Map(materials.map((material) => [material.slug, material]));
+const homeFriends = [
+  ['stone'], ['alarm-clock', 'Будильник, который ждёт тебя'], ['oxalis'], ['seashell'],
+  ['matchbox', 'Друг из спичечного коробка'], ['pocket-cloud', 'Карманная туча'], ['sock', 'Носок без пары'], ['frog'],
+];
+const featuredFriends = ['object-friend', 'seashell', 'stone'];
+const eveningArticles = new Set([
+  'shadow', 'invisible-tea', 'sponge', 'letter', 'brick', 'sculpture', 'frog-question', 'photo-album',
+]);
+const conversationArticles = new Set([...conversationStories.map(({ slug }) => slug), 'frog-question']);
+const homeArticles = materials.filter(({ kind }) => kind === 'article').map(({ slug }) => ({
+  slug,
+  conversation: conversationArticles.has(slug),
+  evening: eveningArticles.has(slug),
+}));
+const bannerSizes = '(width < 39rem) 15rem, (max-width: 46rem) min(30rem, calc(100vw - 64px)), (width < 60rem) calc(33.333vw - 26.667px), calc(33.333vw - 16px - clamp(16px, 1.25vw, 24px))';
 const materialAnchors = {
   letter: 'letter-story',
   brick: 'brick-story',
@@ -18,42 +36,55 @@ export function escapeHtml(text) {
   })[character]);
 }
 
-export function imageSources([image, width, , , small], sizes) {
+export function imageSources([image, width, , , small], sizes, featured = false) {
   if (small) return ` srcset="/assets/${small[0]} ${small[1]}w, /assets/${image} ${width}w" sizes="${sizes}"`;
   const sources = {
     'plant-review/oxalis-768.webp': 'plant-review/oxalis-512.webp 512w, /assets/plant-review/oxalis-768.webp 768w',
     'friends/sock.webp': 'home/sock-480.webp 480w, /assets/friends/sock.webp 800w',
     'friends/matchbox.webp': 'friends/matchbox-640.webp 640w, /assets/friends/matchbox.webp 1254w',
   };
-  return sources[image] ? ` srcset="/assets/${sources[image]}" sizes="${sizes}"` : '';
+  const largeSock = featured && image === 'friends/sock.webp' ? ', /assets/home/sock-1254.webp 1254w' : '';
+  return sources[image] ? ` srcset="/assets/${sources[image]}${largeSock}" sizes="${sizes}"` : '';
 }
 
-function renderCover(cover) {
-  const [image, width, height] = cover;
-  const srcset = imageSources(cover, '(max-width: 39rem) 44vw, (max-width: 62rem) 28vw, 22vw');
-  return `<img data-marker-cover class="A_MaterialCover O_MaterialCard__cover" src="/assets/${image}"${srcset} width="${width}" height="${height}" alt="" loading="lazy" decoding="async">`;
+function renderCover(cover, { className, sizes, marker = false, describe = false, featured = false, priority = false }) {
+  const [image, width, height, description] = cover;
+  const srcset = imageSources(cover, sizes, featured);
+  const load = priority ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"';
+  return `<img${marker ? ' data-marker-cover' : ''} class="A_MaterialCover ${className}" src="/assets/${image}"${srcset} width="${width}" height="${height}" alt="${describe ? escapeHtml(description ?? '') : ''}" ${load}>`;
 }
 
-function renderCardText({ title, href, lead }, heading, hideSummary = false) {
-  const summary = escapeHtml(lead.replace(/\*\*|==|__/g, ''));
+function plainLead(lead) {
+  return escapeHtml(lead.replace(/\*\*|==|__/g, ''));
+}
+
+function renderCardText({ title, href, lead }, heading, { titleId, meta } = {}) {
+  const name = escapeHtml(title);
+  const label = titleId ? name : `<a data-card-marker-link href="./${href}">${name}</a>`;
   return `<div class="M_CardText">
-            <${heading} class="M_CardText__title"><a data-card-marker-link href="./${href}">${escapeHtml(title)}</a></${heading}>
-            <p class="M_CardText__summary${hideSummary ? ' catalog-visually-hidden' : ''}">${summary}</p>
+            ${meta ? `<p class="M_MaterialMeta">${escapeHtml(meta)}</p>` : ''}
+            <${heading} class="M_CardText__title"${titleId ? ` id="${titleId}" data-marker-title` : ''}>${label}</${heading}>
+            <p class="M_CardText__summary">${plainLead(lead)}</p>
           </div>`;
 }
 
-function card(material, { cover = true, search = false, compact = false } = {}) {
-  const { tags, kind, slug } = material;
-  const labels = tags.map((tag) => tagLabels.get(tag));
+function card(material, { search = false, sample = false, picker = false } = {}) {
+  const { tags, kind, slug, cover } = material;
+  const labels = picker ? [] : tags.map((tag) => tagLabels.get(tag));
+  const heading = picker ? 'h4' : sample ? 'h3' : 'h2';
   const section = kind === 'article' ? 'Статьи' : 'Подборки друзей';
-  const illustration = cover && material.cover ? renderCover(material.cover) : '';
-  const heading = compact ? 'h3' : 'h2';
-  const anchor = !compact && !search && materialAnchors[slug];
-  return `<li class="O_MaterialCard" data-card-marker data-material data-tags="${tags.join(' ')}"${anchor ? ` id="${anchor}"` : ''}>
-          ${illustration}
-          ${search ? `<p class="O_MaterialCard__tags">${section}</p>` : ''}
-          ${renderCardText(material, heading, compact)}
-          ${labels.length && !compact ? `<p class="O_MaterialCard__tags">${labels.join(' · ')}</p>` : ''}
+  const anchor = !search && !sample && !picker && materialAnchors[slug];
+  const picture = cover ? renderCover(cover, {
+    className: 'O_MaterialCard__cover',
+    sizes: picker ? '(max-width: 60rem) 11rem, 12rem' : search ? '7.5rem' : '(max-width: 39rem) 44vw, (max-width: 62rem) 28vw, 22vw',
+  }) : '';
+  return `<li class="W_PaperSurface W_PaperSurface--card O_MaterialCard" data-material data-kind="${kind}" data-card-marker data-tags="${tags.join(' ')}"${anchor ? ` id="${anchor}"` : ''}>
+          ${picture}
+          <div class="O_MaterialCard__copy">
+            ${search ? `<p class="O_MaterialCard__section">${section}</p>` : ''}
+            ${renderCardText(material, heading)}
+            ${labels.length ? `<p class="O_MaterialCard__tags">${labels.join(' · ')}</p>` : ''}
+          </div>
         </li>`;
 }
 
@@ -61,30 +92,16 @@ function group(legend, options) {
   return `<fieldset class="catalog-form__group">
           <legend>${legend}</legend>
           <div class="catalog-form__options">
-            ${options.map(([value, label]) => `<label class="catalog-form__tag"><input type="checkbox" name="tag" value="${value}"><span>${label}</span></label>`).join('\n            ')}
+            ${options.map(([value, label]) => `<label class="A_FilterOption"><input type="checkbox" name="tag" value="${value}"><span>${label}</span></label>`).join('\n            ')}
           </div>
         </fieldset>`;
 }
 
-function catalog(page) {
-  const search = page === 'search.html';
-  const articles = page === 'articles.html';
-  const items = search ? materials : materials.filter(({ kind }) => (kind === 'article') === articles);
-  const filters = search ? '' : articles
-    ? group('Ситуация', articleSituations)
-    : group('Кто рядом', friendTags.slice(0, 2)) + group('Что можно сделать', friendTags.slice(2));
-  const title = search ? 'Поиск по «Влипли»' : articles ? 'Статьи' : 'Подборки друзей';
-  const intro = search ? 'Ищи по заголовкам, анонсам и тегам.' : articles
-    ? 'Что сказать, как встретиться и какие занятия можно предложить друг другу.'
-    : 'Вещи, растения и выдуманные герои. У каждого есть характер и затея на двоих.';
-  return `<header class="catalog-heading">
-        <h1 class="display-title">${title}</h1>
-        <p>${intro}</p>
-      </header>
-      <form class="catalog-form" role="search" aria-label="${search ? 'По всему медиа' : 'В этом разделе'}" data-catalog-form hidden>
+function searchForm({ search, articles, filters }) {
+  return `<form class="W_PaperSurface W_PaperSurface--card catalog-form" role="search" aria-label="${search ? 'По всему медиа' : 'В этом разделе'}" data-catalog-form hidden>
         <div class="catalog-form__query">
           <label for="catalog-query">${search ? 'Что найти' : 'Поиск в разделе'}</label>
-          <input id="catalog-query" type="search" name="q" maxlength="160" placeholder="${articles ? 'Например, разговор' : 'Например, туча'}" aria-controls="catalog-results">
+          <input class="A_SearchInput" id="catalog-query" type="search" name="q" maxlength="160" placeholder="${articles ? 'Например, разговор' : 'Например, туча'}" aria-controls="catalog-results">
           <button type="submit" class="A_TextButton text-button">Найти</button>
         </div>
         ${filters}
@@ -93,50 +110,194 @@ function catalog(page) {
           <p role="status" data-catalog-status></p>
           <button type="button" class="A_TextButton text-button" data-catalog-clear hidden>Очистить</button>
         </div>
-      </form>
-      <ul class="C_MaterialCards${search ? ' C_MaterialCards--search' : ''}" id="catalog-results" role="list">
-        ${items.map((item) => card(item, { cover: !search, search })).join('\n        ')}
+      </form>`;
+}
+
+export function renderMaterialCards(items, { search = false, sample = false, picker = false } = {}) {
+  const variant = picker ? ' C_MaterialCards--picker' : search ? ' C_MaterialCards--search' : '';
+  return `<ul class="C_MaterialCards${variant}"${picker ? '' : ' id="catalog-results"'} role="list">
+        ${items.map((item) => card(item, { search, sample, picker })).join('\n        ')}
       </ul>`;
 }
 
-function home() {
-  const options = homeSituations.map(([tag, label, slug]) => {
-    const material = materials.find((item) => item.slug === slug);
-    return `<li class="O_MaterialCard" data-card-marker>
-          <a class="A_SituationLink" href="./articles.html?tag=${tag}">${label}</a>
-          ${renderCardText(material, 'h3')}
-        </li>`;
-  }).join('\n        ');
-  return `<section class="S_ConversationSituations" aria-labelledby="home-situations-title">
-      <div class="M_SectionHeading">
-        <h2 class="display-title" id="home-situations-title">Когда хочется общения</h2>
-        <a class="A_TextButton text-button" href="./articles.html">Все статьи</a>
-      </div>
-      <ul class="C_ConversationSituations" role="list">
-        ${options}
-      </ul>
-    </section>`;
+function catalog(page) {
+  const search = page === 'search.html';
+  const articles = page === 'articles.html';
+  const items = search
+    ? materials.toSorted((a, b) => Number(Boolean(b.cover)) - Number(Boolean(a.cover)))
+    : materials.filter(({ kind }) => (kind === 'article') === articles);
+  const filters = search || articles
+    ? group('Ситуация', articleSituations)
+    : group('Кто рядом', friendTags.slice(0, 2)) + group('Что можно сделать', friendTags.slice(2));
+  const title = search ? 'Поиск по «Влипли»' : articles ? 'Статьи' : 'Подборки друзей';
+  const intro = search ? 'Ищи по заголовкам, анонсам и тегам.' : articles
+    ? 'Что сказать, как встретиться и какие занятия можно предложить друг другу.'
+    : 'Вещи, растения и выдуманные герои. У каждого есть характер и затея на двоих.';
+  return `<header class="catalog-heading">
+        <h1 class="display-title">${title}</h1>
+        <p class="body-large">${intro}</p>
+        <!-- pick-entry -->
+      </header>
+      ${searchForm({ search, articles, filters })}
+      ${renderMaterialCards(items, { search })}`;
 }
 
-function homeFriends() {
-  const slugs = ['alarm-clock', 'pocket-cloud', 'matchbox', 'oxalis'];
-  return `<section class="S_PossibleFriends" aria-labelledby="home-friends-title">
-      <div class="M_SectionHeading">
-        <h2 class="display-title" id="home-friends-title">Твои возможные друзья</h2>
-        <a class="A_TextButton text-button" href="./friends.html">Все друзья</a>
-      </div>
-      <ul class="C_MaterialCards" role="list">
-        ${slugs.map((slug) => card(materials.find((item) => item.slug === slug), { compact: true })).join('\n        ')}
-      </ul>
-    </section>`;
+function searchKit() {
+  const items = ['frog-question', 'new-company', 'seashell'].map((slug) => bySlug.get(slug));
+  return `${searchForm({ articles: true, filters: group('Ситуация', articleSituations) })}
+        ${renderMaterialCards(items, { search: true, sample: true })}`;
+}
+
+function homeCard(slug, { wide = false, template } = {}) {
+  const material = bySlug.get(slug);
+  const { cover, href, caption } = material;
+  const titleId = `home-${template ? 'template-' : ''}${slug}-title`;
+  const meta = caption !== 'Идея на вечер' ? caption : undefined;
+  const picture = cover ? renderCover(cover, {
+    className: 'O_MaterialCard__home-cover', describe: true, sizes: 'min(90vw, 22rem)',
+  }) : '';
+  const data = template ? ` data-home-card="${slug}"${template.conversation ? ' data-home-conversation' : ''}${template.evening ? ' data-home-evening' : ''}` : '';
+  return `<li class="O_MaterialCard O_MaterialCard--home${wide ? ' O_MaterialCard--wide' : ''}"${data}>
+            <a class="W_PaperSurface W_PaperSurface--card O_MaterialCard__link" data-card-marker href="./${href}" aria-labelledby="${titleId}">
+              ${renderCardText(material, 'h3', { titleId, meta })}
+              ${picture}
+            </a>
+          </li>`;
+}
+
+function homeMaterialList(slugs, section) {
+  const items = slugs.map((slug, index) => homeCard(slug, {
+    wide: section === 'evening' || (section === 'more' && index === 0),
+  }));
+  return `<ul class="C_HomeMaterials" data-home-list="${section}" role="list">
+          ${items.join('\n          ')}
+        </ul>`;
+}
+
+function homeBanner(slug, position) {
+  const { kind, title, caption, lead, cover, href } = bySlug.get(slug);
+  const id = `feature-${position ? '' : 'template-'}${slug}`;
+  const section = kind === 'article' ? 'Статьи' : 'Подборки друзей';
+  const tone = conversationArticles.has(slug) ? 'sky' : 'leaf';
+  const hidden = position && position !== 'current';
+  const data = position ? `data-position="${position}"` : `data-home-banner="${slug}"`;
+  const picture = cover ? renderCover(cover, {
+    className: 'O_FeatureBanner__cover', sizes: bannerSizes, marker: true,
+    describe: true, featured: true, priority: position === 'current',
+  }) : '';
+  return `<article data-card-marker class="W_PaperSurface O_FeatureBanner${cover ? '' : ' O_FeatureBanner--text'}" ${data}${hidden ? ' aria-hidden="true"' : ''}>
+              <a data-card-marker-link class="O_FeatureBanner__link" href="./${href}" aria-labelledby="${id}-title" aria-describedby="${id}-category"${hidden ? ' inert' : ''}>
+                <header class="O_FeatureBanner__heading">
+                  <h2 class="display-title" id="${id}-title" data-marker-title>${escapeHtml(title)}</h2>
+                  <p class="M_MaterialMeta"><span class="A_MarkerTag" id="${id}-category"${kind === 'article' ? ` data-marker-tone="${tone}"` : ''}>${section}</span>${caption && caption !== section ? `<span>${escapeHtml(caption)}</span>` : ''}</p>
+                </header>
+                <p class="body-large O_FeatureBanner__intro">${plainLead(lead)}</p>
+                ${picture}
+                <span class="A_TextButton text-button home-card-link O_FeatureBanner__label">Читать больше</span>
+              </a>
+            </article>`;
+}
+
+function renderHomeMaterials(html) {
+  const { banners, quick, evening, more } = selectHomeEdition(homeArticles, featuredFriends, 0);
+  const bannerTemplates = [...homeArticles.map(({ slug }) => slug), ...featuredFriends].map((slug) => homeBanner(slug));
+  const cardTemplates = homeArticles.map((article) => homeCard(article.slug, { template: article }));
+  return html
+    .replace('<!-- home-banners -->', () => banners.map((slug, index) => homeBanner(slug, ['current', 'next', 'previous'][index])).join('\n            '))
+    .replace('<!-- home-situations -->', () => homeMaterialList(quick, 'quick'))
+    .replace('<!-- home-friends-rail -->', () => homeFriendRail())
+    .replace('<!-- home-evening -->', () => homeMaterialList(evening, 'evening'))
+    .replace('<!-- home-more -->', () => homeMaterialList(more, 'more'))
+    .replace('<!-- home-material-templates -->', () => `<template id="home-material-templates">
+      ${bannerTemplates.join('\n      ')}
+      <ul>${cardTemplates.join('\n      ')}</ul>
+    </template>`);
+}
+
+export function renderMaterialRail(items, { base = './', title, id, catalog, more, extraAction = '' }) {
+  const cards = items.map(({ title, href, cover, lead, anchor }) => {
+    const content = cover ? renderCover(cover, {
+      className: 'O_MaterialRailCard__cover',
+      sizes: '(max-width: 46rem) min(calc(82vw - 3.5rem), 20rem), 28vw',
+      marker: true,
+    }) : `<p class="O_MaterialRailCard__summary">${plainLead(lead)}</p>`;
+    return `          <li>
+            <a class="W_PaperSurface W_PaperSurface--card O_MaterialRailCard" data-card-marker href="${base}${href}"${anchor ? ` id="${anchor}"` : ''}>
+              <h3 class="display-title" data-marker-title>${escapeHtml(title)}</h3>
+              ${content}
+            </a>
+          </li>`;
+  }).join('\n');
+
+  return `        <header class="M_MaterialRailHeading">
+          <h2 class="display-title" id="${id}" tabindex="-1">${title}</h2>
+          <div class="C_TextActions">
+            ${extraAction}
+            <a class="A_TextButton text-button" href="${base}${catalog}">${more}</a>
+          </div>
+        </header>
+        <ul class="W_MaterialRailTrack" role="list">
+${cards}
+        </ul>`;
+}
+
+function homeFriendRail() {
+  const items = homeFriends.map(([slug, title]) => {
+    const material = bySlug.get(slug);
+    return { ...material, title: title ?? material.title, anchor: slug === 'frog' ? 'frog-quote' : undefined };
+  });
+  return renderMaterialRail(items, { title: 'Твои возможные друзья', id: 'home-friends-title', catalog: 'friends.html', more: 'Все друзья' });
+}
+
+function headerSearchOptions(name, type, options) {
+  return options.map(([value, label]) => `<label class="A_HeaderSearchOption" data-control-marker>
+            <input type="${type}" name="${name}" value="${value}"${value === 'all' ? ' checked' : ''}>
+            <span data-marker-title>${escapeHtml(label)}</span>
+          </label>`).join('\n          ');
+}
+
+function headerSearch(prefix) {
+  return `<template id="header-search-template">
+    <div class="S_HeaderSearch" id="header-search" hidden>
+      <form class="O_HeaderSearchForm W_PaperSurface" role="search" aria-label="Поиск по «Влипли»" action="${prefix}search.html" method="get">
+        <div class="M_HeaderSearchQuery">
+          <label class="header-search-visually-hidden" for="header-search-query">Искать по «Влипли»</label>
+          <div class="M_HeaderSearchField">
+            <input class="A_SearchInput" id="header-search-query" type="search" name="q" maxlength="160" placeholder="Например, разговор" aria-controls="header-search-results">
+            <button type="button" class="A_HeaderSearchClear" data-header-search-clear aria-label="Очистить" hidden>×</button>
+          </div>
+          <button type="button" class="A_TextButton text-button" data-header-search-close>Закрыть</button>
+        </div>
+        <fieldset class="C_HeaderSearchScopes">
+          <legend class="header-search-visually-hidden">Что искать</legend>
+          ${headerSearchOptions('scope', 'radio', [['all', 'Всё'], ['article', 'Статьи'], ['friend', 'Друзья']])}
+        </fieldset>
+        <fieldset class="C_HeaderSearchTags">
+          <legend class="header-search-visually-hidden">Теги</legend>
+          <div class="C_HeaderSearchTagGroup" data-header-tag-scope="article">
+            ${headerSearchOptions('tag', 'checkbox', articleSituations)}
+          </div>
+          <div class="C_HeaderSearchTagGroup" data-header-tag-scope="friend">
+            ${headerSearchOptions('tag', 'checkbox', friendTags)}
+          </div>
+        </fieldset>
+      </form>
+      <section id="header-search-results" class="S_HeaderSearchResults" aria-label="Результаты поиска" hidden>
+        <p class="A_HeaderSearchStatus" role="status"></p>
+        <div class="W_HeaderSearchCards"></div>
+        <a class="A_TextButton text-button A_HeaderSearchFallback" href="${prefix}search.html" hidden>Открыть страницу поиска</a>
+      </section>
+    </div>
+  </template>`;
 }
 
 export function renderCatalog(html, page) {
   const prefix = page.includes('/') ? '../' : './';
   const current = page === 'search.html' ? ' aria-current="page"' : '';
-  return html
-    .replace('<nav class="C_PrimaryNavigation"', `<a class="A_SearchLink" href="${prefix}search.html"${current}>Поиск</a>\n        <nav class="C_PrimaryNavigation"`)
-    .replace('<!-- home-situations -->', () => home())
-    .replace('<!-- home-companions -->', () => homeFriends())
+  const content = page === 'index.html' ? renderHomeMaterials(html) : html;
+  return content
+    .replace('<nav class="C_PrimaryNavigation"', `<a class="A_SearchLink A_TextButton text-button" href="${prefix}search.html"${current}>Поиск</a>\n        <nav class="C_PrimaryNavigation"`)
+    .replace(/<nav class="C_PrimaryNavigation"[\s\S]*?<\/nav>\s*<\/header>/, (header) => `${header}\n      ${headerSearch(prefix)}`)
+    .replace('<!-- ui-search-example -->', () => searchKit())
     .replace('<!-- material-catalog -->', () => catalog(page));
 }

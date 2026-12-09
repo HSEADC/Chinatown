@@ -12,7 +12,7 @@
 }
 
 /* Cards and their controls sit above the clay on each paper surface. */
-[data-paper-clay] :where(.S_Featured, .home-friends__rail, .story-card, .friends-gallery__link, .friend-card) {
+[data-paper-clay] :where(.S_Featured, .W_MaterialRailTrack, .story-card, .friends-gallery__link, .friend-card) {
   position: relative;
   z-index: 2;
 }
@@ -60,8 +60,6 @@ img.paper-clay__mark:not([src]) { visibility: hidden; }
   pointer-events: auto;
 }
 
-.paper-passer:focus-visible { outline-offset: -2px; }
-
 .paper-passer__crop {
   position: absolute;
   inset-block-start: 0;
@@ -82,8 +80,16 @@ img.paper-clay__mark:not([src]) { visibility: hidden; }
 .paper-walker {
   --paper-walker-gait-time: 510ms;
   position: absolute;
+  inset-inline: 0;
   block-size: calc(var(--paper-walker-size) / 2);
   overflow: clip;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.paper-walker--footer {
+  --paper-walker-size: clamp(11rem, 30vw, 27.875rem);
+  inset-block-start: clamp(1.25rem, 6%, 2.5rem);
 }
 
 .paper-walker__stride {
@@ -135,7 +141,8 @@ img.paper-clay__mark:not([src]) { visibility: hidden; }
   .paper-walker[data-walking] img {
     animation: paper-walker-poses var(--paper-walker-gait-time) steps(6, end) infinite;
   }
-  .paper-walker:not([data-in-view="true"]) :is(.paper-walker__stride, .paper-walker__sprite, img) {
+  :is(.paper-walker:not([data-in-view="true"]), [data-page-transition] .paper-walker)
+    :is(.paper-walker__stride, .paper-walker__sprite, img) {
     animation-play-state: paused;
   }
 }
@@ -145,5 +152,5 @@ img.paper-clay__mark:not([src]) { visibility: hidden; }
 }
 
 @media (forced-colors: active) {
-  .paper-clay { display: none; }
+  :is(.paper-clay, .paper-walker) { display: none; }
 }

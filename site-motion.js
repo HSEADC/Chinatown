@@ -1,14 +1,23 @@
 import './site-motion.css';
 import { mountCardMarkers } from './card-marker.js';
+import { mountCatalog } from './catalog.js';
 import { mountPaperClay } from './paper-clay.js';
 import { mountSiteClock } from './site-clock.js';
+import { mountHeaderSearch } from './site-search.js';
 import { mountPageTransition } from './page-transition.js';
 
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const masthead = document.querySelector('.S_SiteHeader');
 const paper = document.querySelector('[data-paper-clay]');
+mountCatalog();
 const preparePaperClay = paper && mountPaperClay(paper, motionPreference);
-mountCardMarkers(motionPreference);
+export const syncControlMarkers = mountCardMarkers(motionPreference);
+
+for (const rail of document.querySelectorAll('.W_MaterialRailTrack')) {
+  rail.addEventListener('focusin', ({ target }) => {
+    if (target.matches(':focus-visible')) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
+}
 
 document.addEventListener('dragstart', (event) => {
   if (event.target.matches?.('img, a:has(img)')) event.preventDefault();
@@ -34,6 +43,7 @@ document.addEventListener('click', (event) => {
 
 if (masthead) {
   mountSiteClock(masthead);
+  mountHeaderSearch(masthead, syncControlMarkers);
 
   let lastScroll = Math.max(0, scrollY);
   let turnAt = lastScroll;
@@ -67,7 +77,7 @@ if (masthead) {
 
     lastScroll = top;
     const threshold = innerHeight * 0.3;
-    if (top < threshold || masthead.contains(document.activeElement) || turnAt - top >= 12) {
+    if (top < threshold || masthead.hasAttribute('data-search-open') || masthead.contains(document.activeElement) || turnAt - top >= 12) {
       showMasthead();
     } else if (direction > 0 && (turnAt < threshold || top - turnAt >= 12)) {
       masthead.dataset.withdrawn = '';
@@ -95,9 +105,7 @@ if (masthead) {
 }
 
 if ('IntersectionObserver' in window && !motionPreference.matches) {
-  const cards = document.querySelectorAll(
-    '[data-paper-settle], .S_MaterialFeed > .O_EditorialCard, .S_PossibleFriends .O_MaterialCard, .friends-strip > li',
-  );
+  const cards = document.querySelectorAll('[data-paper-settle], .friends-strip > li');
   const observer = new IntersectionObserver((entries) => {
     let count = 0;
     for (const entry of entries) {

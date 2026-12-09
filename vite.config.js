@@ -5,8 +5,9 @@ import { renderStories, storyPages } from './scripts/render-stories.mjs';
 import { renderSiteFooter } from './scripts/site-footer.mjs';
 import { renderSitePassers } from './scripts/site-passers.mjs';
 import { renderCatalog } from './scripts/render-catalog.mjs';
+import { renderPicker } from './scripts/render-picker.mjs';
 
-export const pages = ['index.html', 'about.html', 'articles.html', 'friends.html', 'search.html', 'motion.html', 'oxalis.html', 'styleguide.html', ...storyPages];
+export const pages = ['index.html', 'about.html', 'articles.html', 'friends.html', 'search.html', 'pick.html', 'motion.html', 'oxalis.html', 'styleguide.html', ...storyPages];
 const local = { host: '127.0.0.1', port: 4321 };
 const transitionPages = pages.filter((page) => page !== 'motion.html' && page !== 'styleguide.html');
 
@@ -18,7 +19,7 @@ function siteHtml() {
       order: 'pre',
       async handler(html, { filename }) {
         const page = pages.find((path) => filename === fileURLToPath(new URL(path, import.meta.url)));
-        const content = page ? renderSitePassers(renderSiteFooter(renderCatalog(html, page), page), page) : html;
+        const content = page ? renderSitePassers(renderSiteFooter(renderPicker(renderCatalog(html, page), page), page), page) : html;
         const pageHtml = content.replace(/<img(?=\s|>)(?![^>]*\sdraggable\s*=)/gi, '<img draggable="false"');
         if (!transitionPages.includes(page)) return pageHtml;
         const bootstrap = await readFile(bootstrapPath, 'utf8');

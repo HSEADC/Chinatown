@@ -1,4 +1,5 @@
-import { overlaps, paperCrossings, paperTextLines } from './paper-space.js';
+import { pressDurations } from './clay-press.js';
+import { nearestFreeTop, overlaps, paperCrossings, paperRect, paperTextLines } from './paper-space.js';
 
 const characters = {
   beetle: { label: 'жука-пуговицу', cycle: 320, speed: 210, sway: 3, rhythm: [.09, .43, .52, .87] },
@@ -12,9 +13,7 @@ const previews = {
 };
 const previewAliases = new Map([['moth-v2', 'moth'], ['cork-v2', 'cork']]);
 
-const pressFrames = [[4, 75], [5, 340], [6, 90], [7, 85]];
-
-function play(actor, sprites, character, lane, direction, inView, onFinish) {
+function play(actor, sprites, character, lane, direction, inView, onFinish, canStep) {
   let elapsed = 0;
   let pressed = null;
   let lastTime;
@@ -26,6 +25,7 @@ function play(actor, sprites, character, lane, direction, inView, onFinish) {
   const cadence = size * .82;
   const formation = (sprites.length - 1) * cadence;
   const actorWidth = size + formation;
+  const start = direction === 1 ? -actorWidth - 4 : length + 4;
   actor.style.inlineSize = `${actorWidth}px`;
 
   function draw(pose, synchronized = false) {
@@ -37,39 +37,51 @@ function play(actor, sprites, character, lane, direction, inView, onFinish) {
     }
   }
 
+  function poseAt(time) {
+    const steps = time / cycle;
+    const pose = Math.floor(steps % 1 * 4);
+    const distance = rhythm ? (Math.floor(steps) + rhythm[pose]) * cycle : time;
+    const travel = distance * speed / 1000;
+    const position = start + travel * direction;
+    const wave = time / (cycle * 2) * Math.PI;
+    const progress = Math.min(1, travel / (length + actorWidth + 8));
+    const drift = (progress - .5) * rise + Math.sin(wave) * wobble;
+    const tilt = fixedLight ? 0 : Math.sin(wave - .7) * wobble / 4;
+    return { position, drift, tilt, pose };
+  }
+
+  let current = poseAt(elapsed);
   function tick(now) {
     const dt = document.hidden || !inView() || document.documentElement.dataset.pageTransition
       ? 0 : Math.max(0, Math.min(42, now - (lastTime ?? now)));
     lastTime = now;
-    if (pressed === null && !actor.matches(':focus-visible')) elapsed += dt;
-    const steps = elapsed / cycle;
-    const pose = Math.floor(steps % 1 * 4);
-    const distance = rhythm ? (Math.floor(steps) + rhythm[pose]) * cycle : elapsed;
-    const travel = distance * speed / 1000;
-    const start = direction === 1 ? -actorWidth - 4 : length + 4;
-    const position = start + travel * direction;
-    const wave = elapsed / (cycle * 2) * Math.PI;
-    const progress = Math.min(1, travel / (length + actorWidth + 8));
-    const drift = (progress - .5) * rise + Math.sin(wave) * wobble;
-    const tilt = fixedLight ? 0 : Math.sin(wave - .7) * wobble / 4;
-    if (progress === 1) {
+    if (dt && pressed === null && !actor.matches(':focus-visible')) {
+      const next = poseAt(elapsed + dt);
+      if (!canStep || canStep(current, next, actorWidth)) {
+        elapsed += dt;
+        current = next;
+      }
+    }
+
+    const { position, drift, tilt, pose } = current;
+    if (direction === 1 ? position >= lane.x2 + 4 : position + actorWidth <= -4) {
       onFinish();
       return;
     }
 
     actor.style.transform = `translate(${position}px, ${drift}px) rotate(${tilt}deg) scaleX(${direction})`;
-    actor.tabIndex = position >= 0 && position + actorWidth <= length ? 0 : -1;
+    actor.tabIndex = position >= 0 && position + actorWidth <= lane.x2 ? 0 : -1;
 
     if (pressed === null) {
       draw(pose);
     } else {
       let remaining = pressed;
-      const still = pressFrames.find(([, duration]) => {
+      const still = pressDurations.findIndex((duration) => {
         remaining -= duration;
         return remaining < 0;
       });
-      if (still) {
-        draw(still[0], true);
+      if (still !== -1) {
+        draw(4 + still, true);
         pressed += dt;
       } else {
         delete actor.dataset.pressed;
@@ -100,11 +112,14 @@ export function makePaperPassers(layer, motion) {
     || (requested && !preview) || (!preview && navigator.connection?.saveData)) return null;
 
   const paper = layer.parentElement;
-  const quote = paper.querySelector('.O_Quote');
+  const review = paper.dataset.paperClay === 'review';
+  const frog = paper.querySelector('#frog-quote');
   const sprites = new Map([...art.content.querySelectorAll('img')].map((image) => [image.dataset.passer, image]));
   const routes = new Map();
   const visible = new Set();
   let layoutKey;
+  let anchor;
+  let blockers = [];
   let remaining = Object.keys(characters);
   const onScreen = new Set();
   let last;
@@ -115,7 +130,7 @@ export function makePaperPassers(layer, motion) {
   let done = false;
 
   function caterpillarInView() {
-    return layer.querySelector('.paper-walker[data-in-view="true"]');
+    return paper.querySelector('.paper-walker[data-in-view="true"]');
   }
 
   function canStart() {
@@ -131,6 +146,42 @@ export function makePaperPassers(layer, motion) {
     live = undefined;
     done = preview;
     nextAt = performance.now() + 18000 + Math.random() * 12000;
+  }
+
+  function canStep(current, next, width) {
+    const lane = routes.get(live.route);
+    const center = live.top + (lane.y2 - lane.y1) / 2;
+    // Test the swept area so a stop-motion step cannot jump across a narrow obstacle.
+    const step = {
+      x1: Math.min(current.position, next.position),
+      x2: Math.max(current.position, next.position) + width,
+      y1: center + Math.min(current.drift, next.drift) - lane.size / 2,
+      y2: center + Math.max(current.drift, next.drift) + lane.size / 2,
+    };
+    return !blockers.some((obstacle) => overlaps(step, obstacle));
+  }
+
+  function updateReviewRoute(dimensions, lane, window) {
+    lane.x2 = dimensions.width;
+    const pinned = window?.anchor;
+    // Keep the lane in the left sheet's coordinates for as long as that sheet is sticky.
+    if (pinned !== undefined && live.pinnedTop === undefined) live.pinnedTop = live.top - pinned;
+    let top = pinned === undefined ? live.top : pinned + live.pinnedTop;
+    const actor = paperRect(live.actor.getBoundingClientRect(), dimensions);
+    const offset = top - live.top;
+    actor.y1 += offset;
+    actor.y2 += offset;
+
+    if (blockers.some((obstacle) => overlaps(actor, obstacle))) {
+      const freeTop = nearestFreeTop(actor, blockers,
+        Math.max(0, window?.from ?? -dimensions.top),
+        Math.min(dimensions.height, window?.to ?? innerHeight - dimensions.top));
+      if (freeTop !== undefined) top += freeTop - actor.y1;
+    }
+
+    live.top = top;
+    live.pinnedTop = pinned === undefined ? undefined : top - pinned;
+    live.route.style.top = `${top}px`;
   }
 
   async function start() {
@@ -182,10 +233,11 @@ export function makePaperPassers(layer, motion) {
     }
     route.append(actor);
     const direction = (preview ? previewSide !== 'right' : Math.random() < .5) ? 1 : -1;
-    live = { route, actor, stop: play(actor, frames, character, lane, direction, () => onScreen.has(route), () => {
+    live = { route, actor, top: lane.y1, pinnedTop: anchor === undefined ? undefined : lane.y1 - anchor };
+    live.stop = play(actor, frames, character, lane, direction, () => onScreen.has(route), () => {
       finish();
       schedule();
-    }) };
+    }, review ? canStep : undefined);
     remaining = rotation.filter((entry) => entry !== name);
     last = name;
   }
@@ -203,7 +255,7 @@ export function makePaperPassers(layer, motion) {
       else onScreen.delete(target);
       if (isIntersecting && intersectionRatio >= .65) visible.add(target);
       else visible.delete(target);
-      if (live?.route === target && !isIntersecting && !preview && document.activeElement !== live.actor) finish();
+      if (live?.route === target && !isIntersecting && !preview && !review && document.activeElement !== live.actor) finish();
     }
     schedule();
   }, { threshold: [0, .65] });
@@ -226,12 +278,15 @@ export function makePaperPassers(layer, motion) {
   });
 
   return function place(dimensions, obstacles, random, visibleWindow) {
+    anchor = visibleWindow?.anchor;
+    blockers = obstacles;
     const wanted = Math.round(Math.min(170, Math.max(108, dimensions.width * .13)));
+    const minimum = dimensions.width < 600 || (preview && frog) ? 32 : 44;
     let lanes = paperCrossings(dimensions, obstacles, paperTextLines(paper, dimensions), {
-      wanted, minimum: dimensions.width < 600 ? 32 : 44, random, ...visibleWindow,
+      wanted, minimum, random, ...visibleWindow,
     });
-    if (preview && quote && lanes.length) {
-      const rect = quote.getBoundingClientRect();
+    if (preview && frog && lanes.length) {
+      const rect = frog.getBoundingClientRect();
       const middle = (rect.top + rect.bottom) / 2 - dimensions.top;
       lanes = [lanes.reduce((nearest, lane) => {
         const distance = ({ y1, y2 }) => Math.abs((y1 + y2) / 2 - middle);
@@ -240,7 +295,9 @@ export function makePaperPassers(layer, motion) {
     }
 
     let running = live && routes.get(live.route);
-    if (running && (running.x2 !== dimensions.width || obstacles.some((obstacle) => overlaps(obstacle, running)))) {
+    if (running && review) {
+      updateReviewRoute(dimensions, running, visibleWindow);
+    } else if (running && (running.x2 !== dimensions.width || obstacles.some((obstacle) => overlaps(obstacle, running)))) {
       finish();
       running = undefined;
     }

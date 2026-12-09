@@ -3,9 +3,6 @@ import './page-transition.css';
 const storageKey = 'cvetuli:page-transition';
 const focusKey = 'cvetuli:history-focus';
 const view = document.documentElement;
-const clips = [
-  '.catalog-heading', '.catalog-form:not([hidden])', '.O_MaterialCard:not([hidden])',
-].join(', ');
 
 function routeKey(url) {
   return url.origin + url.pathname.replace(/\/index\.html$/, '/');
@@ -58,6 +55,7 @@ function measurePieces(phase) {
   }
 
   collect(document.querySelector('.S_SiteHeader'), 'header');
+  collect(document.querySelector('.S_HeaderSearch:not([hidden])'), 'down');
   collect(document.querySelector('.S_SiteFooter'), 'down');
   collect(document.querySelector('.skip-link:focus'), 'up');
 
@@ -71,12 +69,12 @@ function measurePieces(phase) {
     });
   } else if (home) {
     for (const card of main.querySelectorAll('.W_FeatureTrack > .O_FeatureBanner')) collect(card, 'right');
-    for (const section of main.querySelectorAll('.C_FeatureControls, :scope > section:not(.S_Featured), :scope > .W_QuoteSpread, :scope > .paper-clay')) {
+    for (const section of main.querySelectorAll('.C_FeatureControls, :scope > section:not(.S_Featured), :scope > .paper-clay')) {
       collect(section, 'down');
     }
   } else if (lists) {
-    collect(main.querySelector(':scope > .paper-clay'), 'down');
-    for (const card of main.querySelectorAll(clips)) collect(card, 'right');
+    for (const section of main.querySelectorAll(':scope > :not(.C_MaterialCards, [hidden])')) collect(section, 'down');
+    for (const card of main.querySelectorAll('.C_MaterialCards > .O_MaterialCard:not([hidden])')) collect(card, 'right');
   } else {
     collect(main, 'down');
   }

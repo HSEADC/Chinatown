@@ -1,7 +1,10 @@
 import './card-marker.css';
 
 const svgNamespace = 'http://www.w3.org/2000/svg';
-const cardSelector = '[data-card-marker]';
+const controlSelector = [
+  '[data-control-marker]', '.S_SiteHeader > a:not(.text-button)', '.C_PrimaryNavigation > a',
+].join(', ');
+const cardSelector = `[data-card-marker], ${controlSelector}`;
 // The cover exports include different amounts of white around the clay and its shadow.
 // The coordinates are the subject's left, top, right and bottom within the image.
 const artworkBounds = {
@@ -34,11 +37,12 @@ function installBrushTexture() {
   definitions.setAttribute('focusable', 'false');
   definitions.innerHTML = `
     <defs>
-      <filter id="card-marker-texture" x="-20%" y="-70%" width="140%" height="240%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency=".085 .29" numOctaves="2" seed="12" result="fibers"/>
-        <feColorMatrix in="fibers" type="matrix"
-          values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.08 0 0 0 .11" result="inkDensity"/>
-        <feDisplacementMap in="SourceGraphic" in2="fibers" scale="1.7" xChannelSelector="R" yChannelSelector="G" result="inkEdge"/>
+      <filter id="card-marker-texture" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse"
+        x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".24" numOctaves="2" seed="12" result="grain"/>
+        <feColorMatrix in="grain" type="matrix"
+          values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .26 0 0 0 .73" result="inkDensity"/>
+        <feDisplacementMap in="SourceGraphic" in2="grain" scale="1.3" xChannelSelector="R" yChannelSelector="G" result="inkEdge"/>
         <feComposite in="inkEdge" in2="inkDensity" operator="in"/>
       </filter>
     </defs>`;
@@ -59,18 +63,21 @@ function coverBounds(cover) {
   const height = scale ? naturalHeight * scale : rect.height;
   const x = rect.left + (style.objectPosition === '100% 50%' ? rect.width - width : (rect.width - width) / 2);
   const y = rect.top + (rect.height - height) / 2;
-  const padX = Math.max(3, width * .022);
-  const padY = Math.max(3, height * .022);
+  const nib = Math.max(7, Math.min(13, Math.max(width, height) * .029));
+  const inset = nib / 2 + 7;
+  const pad = Math.max(8, nib * .9);
 
   return {
-    left: Math.max(rect.left + 2, x + width * left - padX),
-    top: Math.max(rect.top + 2, y + height * top - padY),
-    right: Math.min(rect.right - 2, x + width * right + padX),
-    bottom: Math.min(rect.bottom - 2, y + height * bottom + padY),
+    // The full nib stays in the illustration's grid cell, clear of the adjacent type.
+    left: Math.max(rect.left + inset, x + width * left - pad),
+    top: Math.max(rect.top + inset, y + height * top - pad),
+    right: Math.min(rect.right - inset, x + width * right + pad),
+    bottom: Math.min(rect.bottom - inset, y + height * bottom + pad),
+    nib,
   };
 }
 
-function positionMarker({ overlay, stroke, cover, link }) {
+function markerShape({ overlay, cover, title, outline }) {
   const origin = overlay.getBoundingClientRect();
   if (cover) {
     const bounds = coverBounds(cover);
@@ -80,33 +87,77 @@ function positionMarker({ overlay, stroke, cover, link }) {
 
     // One clockwise pass, with a little overlap where the nib lifts.
     const shape = [
-      `M ${point(.12, .16)}`,
-      `C ${point(.28, -.02)} ${point(.74, -.06)} ${point(.9, .075)}`,
-      `C ${point(1.05, .2)} ${point(1.035, .69)} ${point(.925, .88)}`,
-      `C ${point(.81, 1.06)} ${point(.26, 1.055)} ${point(.105, .925)}`,
-      `C ${point(-.035, .79)} ${point(-.04, .39)} ${point(.04, .255)}`,
-      `C ${point(.075, .19)} ${point(.125, .13)} ${point(.205, .1)}`,
+      `M ${point(.13, .15)}`,
+      `C ${point(.29, .018)} ${point(.72, 0)} ${point(.89, .09)}`,
+      `C ${point(1, .16)} ${point(1, .7)} ${point(.92, .86)}`,
+      `C ${point(.84, 1)} ${point(.26, 1)} ${point(.11, .91)}`,
+      `C ${point(0, .83)} ${point(0, .43)} ${point(.045, .28)}`,
+      `C ${point(.075, .21)} ${point(.13, .144)} ${point(.215, .105)}`,
     ];
-    stroke.setAttribute('d', shape.join(' '));
-    stroke.setAttribute('stroke-width', Math.max(7, Math.min(15, Math.max(width, height) * .032)));
+    return { paths: [shape.join(' ')], width: bounds.nib };
+  } else if (outline) {
+    const text = title.getBoundingClientRect();
+    const left = text.left - origin.left - 7;
+    const top = text.top - origin.top - 4;
+    const width = text.width + 14;
+    const height = text.height + 8;
+    const point = (x, y) => `${left + width * x} ${top + height * y}`;
+    const shape = [
+      `M ${point(.1, .2)}`,
+      `C ${point(.27, -.04)} ${point(.67, .01)} ${point(.92, .13)}`,
+      `C ${point(1.02, .2)} ${point(1.01, .66)} ${point(.95, .83)}`,
+      `C ${point(.76, 1.08)} ${point(.34, .93)} ${point(.12, .91)}`,
+      `C ${point(-.035, .83)} ${point(-.01, .42)} ${point(.072, .24)}`,
+      `Q ${point(.105, .17)} ${point(.145, .15)}`,
+    ];
+    return { paths: [shape.join(' ')], width: 2.5 };
   } else {
     const text = document.createRange();
-    text.selectNodeContents(link);
-    const line = Array.from(text.getClientRects()).at(-1) ?? link.getBoundingClientRect();
-    const left = line.left - origin.left - 1;
-    const right = Math.min(line.right - origin.left + 2, left + 96);
-    const y = line.bottom - origin.top + 3;
-    stroke.setAttribute('d', `M ${left} ${y} Q ${(left + right) / 2} ${y + 3} ${right} ${y - 1}`);
-    stroke.setAttribute('stroke-width', '5');
+    const nodes = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+    const fragments = [];
+    for (let node = nodes.nextNode(); node; node = nodes.nextNode()) {
+      if (!node.data.trim()) continue;
+      text.selectNode(node);
+      fragments.push(...text.getClientRects());
+    }
+    const fontSize = Number.parseFloat(getComputedStyle(title).fontSize);
+    const lines = [];
+    for (const rect of fragments) {
+      if (!rect.width || !rect.height) continue;
+      const line = lines.at(-1);
+      if (line && Math.abs(line.bottom - rect.bottom) < fontSize / 2) {
+        line.left = Math.min(line.left, rect.left);
+        line.right = Math.max(line.right, rect.right);
+        line.bottom = Math.max(line.bottom, rect.bottom);
+      } else {
+        lines.push({ left: rect.left, right: rect.right, bottom: rect.bottom });
+      }
+    }
+    const rise = Math.max(1.15, Math.min(3.2, fontSize * .065));
+    const shape = lines.map((line, index) => {
+      const left = line.left - origin.left - 2;
+      const right = line.right - origin.left + 2;
+      const y = line.bottom - origin.top + 1.5;
+      const direction = index % 2 ? -1 : 1;
+      const point = (x, offset) => `${left + (right - left) * x} ${y + offset * rise * direction}`;
+      return [
+        `M ${point(0, .6)}`,
+        `C ${point(.12, -1.35)} ${point(.3, -.65)} ${point(.47, .28)}`,
+        `S ${point(.72, 1.2)} ${point(.83, -.25)}`,
+        `Q ${point(.92, -1.1)} ${point(1, -.55)}`,
+      ].join(' ');
+    });
+    return { paths: shape, width: Math.max(2, Math.min(5, fontSize * .13)) };
   }
 }
 
 export function mountCardMarkers(motion) {
-  if (!document.querySelector(cardSelector) || !Element.prototype.animate) return;
+  if (!document.querySelector(`${cardSelector}, #header-search-template`) || !Element.prototype.animate) return;
   installBrushTexture();
   const marks = new Map();
   const root = document.documentElement;
   const contrast = matchMedia('(forced-colors: active)');
+  root.dataset.cardMarkers = '';
   let hovered;
   let focused;
   let pointer;
@@ -115,7 +166,7 @@ export function mountCardMarkers(motion) {
   function removeMark(card, mark) {
     if (marks.get(card) !== mark) return;
     mark.fade?.cancel();
-    mark.draw?.cancel();
+    for (const stroke of mark.strokes) stroke.draw?.cancel();
     mark.resize?.disconnect();
     mark.cover?.removeEventListener('load', mark.position);
     mark.overlay.remove();
@@ -123,34 +174,74 @@ export function mountCardMarkers(motion) {
   }
 
   function startMark(card) {
-    const current = marks.get(card);
+    const outline = card.matches('label[data-control-marker]:has(input:checked)');
+    let current = marks.get(card);
+    if (current && (current.outline !== outline || !current.overlay.isConnected)) {
+      removeMark(card, current);
+      current = undefined;
+    }
     if (current) {
       if (current.fade) {
         const opacity = getComputedStyle(current.overlay).opacity;
         current.fade.cancel();
         current.fade = undefined;
         current.overlay.animate({ opacity: [opacity, 1] }, { duration: 100 });
-        if (current.draw && current.draw.currentTime < current.draw.effect.getComputedTiming().endTime) {
-          current.draw.play();
+        for (const { draw } of current.strokes) {
+          if (draw && draw.currentTime < draw.effect.getComputedTiming().endTime) draw.play();
         }
       }
       return;
     }
 
     const overlay = document.createElementNS(svgNamespace, 'svg');
-    const stroke = document.createElementNS(svgNamespace, 'path');
     const cover = card.querySelector('[data-marker-cover]');
     const link = card.matches('a') ? card : card.querySelector('[data-card-marker-link]') ?? card.querySelector('a[href]');
+    const title = card.querySelector('[data-marker-title]') ?? link ?? card;
     overlay.classList.add('card-marker');
     overlay.setAttribute('aria-hidden', 'true');
     overlay.setAttribute('focusable', 'false');
-    stroke.setAttribute('pathLength', '1');
-    stroke.setAttribute('filter', 'url(#card-marker-texture)');
-    overlay.append(stroke);
     card.append(overlay);
 
-    const mark = { overlay, stroke, cover, link };
-    mark.position = () => positionMarker(mark);
+    const mark = { overlay, cover, title, outline, strokes: [] };
+    mark.position = () => {
+      const { paths, width } = markerShape(mark);
+      if (paths.length !== mark.strokes.length) {
+        const time = mark.strokes[0]?.draw?.currentTime ?? 0;
+        const duration = cover || outline ? 320
+          : paths.length > 1 ? Math.max(85, Math.min(140, 320 / paths.length)) : 210;
+        for (const stroke of mark.strokes) stroke.draw?.cancel();
+        overlay.replaceChildren();
+        mark.strokes = paths.map((path, index) => {
+          const element = document.createElementNS(svgNamespace, 'path');
+          element.setAttribute('pathLength', '1');
+          element.setAttribute('filter', 'url(#card-marker-texture)');
+          element.setAttribute('d', path);
+          element.setAttribute('stroke-width', width);
+          overlay.append(element);
+          const draw = motion.matches ? undefined : element.animate([
+            { strokeDashoffset: 1, opacity: 0 },
+            { strokeDashoffset: 1, opacity: 1, offset: .06 },
+            { strokeDashoffset: 0, opacity: 1 },
+          ], {
+            duration,
+            delay: index * (duration + 12),
+            easing: 'cubic-bezier(.27, .05, .69, .96)',
+            fill: 'both',
+          });
+          if (draw) {
+            draw.currentTime = time;
+            if (mark.fade) draw.pause();
+          }
+          return { element, draw };
+        });
+      } else {
+        for (const [index, path] of paths.entries()) {
+          const { element } = mark.strokes[index];
+          element.setAttribute('d', path);
+          element.setAttribute('stroke-width', width);
+        }
+      }
+    };
     if ('ResizeObserver' in window) {
       mark.resize = new ResizeObserver(mark.position);
       mark.resize.observe(card);
@@ -160,13 +251,6 @@ export function mountCardMarkers(motion) {
       cover.addEventListener('load', mark.position);
     }
     mark.position();
-    if (!motion.matches) {
-      mark.draw = stroke.animate({ strokeDashoffset: [1, 0] }, {
-        duration: cover ? 320 : 210,
-        easing: 'cubic-bezier(.27, .05, .69, .96)',
-        fill: 'both',
-      });
-    }
     marks.set(card, mark);
   }
 
@@ -178,7 +262,7 @@ export function mountCardMarkers(motion) {
       return;
     }
     // Freeze the nib; fade the exact part of the mark which has been laid down.
-    mark.draw?.pause();
+    for (const { draw } of mark.strokes) draw?.pause();
     const fade = mark.overlay.animate({ opacity: [getComputedStyle(mark.overlay).opacity, 0] }, {
       duration: 220,
       easing: 'ease-out',
@@ -193,30 +277,45 @@ export function mountCardMarkers(motion) {
   function activeCard(element) {
     if (root.dataset.pageTransition || contrast.matches) return;
     const card = element?.closest?.(cardSelector);
-    if (card && !card.closest('[inert]')) return card;
+    if (card && !card.matches(':disabled') && !card.closest('[inert]')) return card;
+  }
+
+  function staysMarked(card) {
+    return card.matches('[data-marker-active], [data-control-marker]:is([aria-expanded="true"], :has(input:checked))');
+  }
+
+  function syncControls(controls) {
+    for (const control of controls) {
+      if (contrast.matches || !control.getClientRects().length) {
+        const mark = marks.get(control);
+        if (mark) removeMark(control, mark);
+      } else if (control === hovered || control === focused || staysMarked(control)) {
+        startMark(control);
+      } else fadeMark(control);
+    }
   }
 
   function updateHover(element) {
     const next = activeCard(element);
-    if (next === hovered) return;
+    if (next === hovered) {
+      if (next && !marks.get(next)?.overlay.isConnected) startMark(next);
+      return;
+    }
     const previous = hovered;
     hovered = next;
-    if (previous && previous !== focused) fadeMark(previous);
+    if (previous && previous !== focused && !staysMarked(previous)) fadeMark(previous);
     if (next) startMark(next);
   }
 
   function updateFocus(link) {
-    const next = link?.matches('a:focus-visible:is([data-card-marker], [data-card-marker-link])')
+    const next = link?.matches(':focus-visible') && (
+      link.matches('a:is([data-card-marker], [data-card-marker-link])') || link.closest(controlSelector)
+    )
       ? activeCard(link) : undefined;
     const previous = focused;
-    previous?.querySelector('[data-marker-focus]')?.removeAttribute('data-marker-focus');
-    previous?.removeAttribute('data-marker-focus');
     focused = next;
-    if (previous && previous !== hovered && previous !== next) fadeMark(previous);
-    if (next) {
-      startMark(next);
-      link.dataset.markerFocus = '';
-    }
+    if (previous && previous !== hovered && previous !== next && !staysMarked(previous)) fadeMark(previous);
+    if (next) startMark(next);
   }
 
   function refreshHover() {
@@ -248,6 +347,7 @@ export function mountCardMarkers(motion) {
   addEventListener('blur', clearPointer);
   // A scrollable row can move another card under a stationary cursor.
   document.addEventListener('scroll', refreshHover, { capture: true, passive: true });
+  document.addEventListener('click', refreshHover);
   document.addEventListener('transitionend', (event) => {
     if (event.propertyName === '--feature-slide-position') refreshHover();
   });
@@ -259,7 +359,9 @@ export function mountCardMarkers(motion) {
       for (const [card, mark] of marks) removeMark(card, mark);
       hovered = undefined;
       updateFocus(document.activeElement);
+      syncControls(document.querySelectorAll(`${controlSelector}, [data-marker-active]`));
       refreshHover();
     });
   }
+  return syncControls;
 }

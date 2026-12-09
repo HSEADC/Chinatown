@@ -1,6 +1,7 @@
 @import "./site-header.css";
 @import "./ui-controls.css";
 @import "./typography.css";
+@import "./material-rail.css";
 
 :root {
   --paper-shadow-card: 0 3px 5px 0 rgb(var(--paper-shadow-color) / 6%);
@@ -60,14 +61,8 @@ button { font: inherit; }
 
 button, a { touch-action: manipulation; }
 
-button:focus-visible, a:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 5px;
-}
-
-[tabindex="-1"]:focus { outline: none; }
-
 .skip-link {
+  --keyboard-control-fill: var(--ink);
   position: fixed;
   z-index: 10;
   inset: 1rem auto auto 1rem;
@@ -90,6 +85,7 @@ button:focus-visible, a:focus-visible {
 }
 
 .W_PaperSurface { background: var(--paper); }
+.W_PaperSurface--card { box-shadow: var(--paper-shadow-card); }
 
 .A_MaterialCover {
   display: block;
@@ -100,6 +96,7 @@ button:focus-visible, a:focus-visible {
 }
 
 .S_SiteFooter {
+  --button-focus: var(--paper);
   position: relative;
   display: grid;
   grid-column: 1 / -1;
@@ -121,21 +118,22 @@ button:focus-visible, a:focus-visible {
   box-shadow: var(--paper-shadow-footer);
 }
 
-.S_SiteFooter .text-button { pointer-events: auto; }
-.S_SiteFooter .text-button:focus-visible { outline-color: currentColor; }
+.S_SiteFooter .text-button {
+  box-shadow: var(--button-shadow), inset 0 0 0 1px rgb(255 255 255 / 55%);
+  pointer-events: auto;
+}
 
 .C_FooterLinks {
   grid-column: 1 / 9;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  margin-inline-start: calc(-1 * var(--control-padding));
+  gap: .5rem;
 }
 
 .S_SiteFooter__top {
   grid-column: 9 / -1;
   justify-self: end;
-  margin-inline-end: calc(-1 * var(--control-padding));
 }
 
 .plant-layout {
@@ -252,6 +250,7 @@ button:focus-visible, a:focus-visible {
 .reading-controls[hidden] { display: none; }
 
 .reading-mode {
+  --keyboard-control-fill: rgb(var(--ink-rgb) / 82%);
   display: grid;
   place-items: center;
   width: 2.25rem;

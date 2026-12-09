@@ -1,6 +1,6 @@
 const routeBlockers = [
-  '.S_Featured', '.S_ConversationSituations', '.S_PossibleFriends', '.catalog-form', '.O_MaterialCard', '.friends-strip > li',
-  '.home-ink', '.review-marker', '.stage',
+  '.S_Featured', '.S_MaterialRail', '.catalog-form', '.O_MaterialCard', '.O_PickerEntry', '.friends-strip > li',
+  '.W_HomeLayout .M_SectionHeading', '.review-marker', '.stage',
   'img', 'svg', 'video', 'canvas', 'iframe',
   'a', 'button', 'summary', 'input', 'select', 'textarea', 'label',
 ].join(', ');
@@ -16,15 +16,37 @@ export function paperRect(rect, { left, top }, inline = 0, block = inline) {
   };
 }
 
-export function measureRouteBlockers(elements, origin) {
-  // Cards can move down on arrival and lift on hover. Leave room for both.
+export function measureRouteBlockers(elements, origin, block = 18) {
+  // Keep the whole illustration, including its white margins, clear of the sprite.
   return elements.flatMap((element) => [...element.getClientRects()])
     .filter((rect) => rect.width && rect.height)
-    .map((rect) => paperRect(rect, origin, 8, 18));
+    .map((rect) => paperRect(rect, origin, 8, block));
 }
 
 export function overlaps(a, b) {
   return a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
+}
+
+export function nearestFreeTop(box, obstacles, from, to) {
+  const height = box.y2 - box.y1;
+  const across = obstacles.filter(({ x1, x2 }) => box.x1 < x2 && x1 < box.x2)
+    .sort((a, b) => a.y1 - b.y1);
+  let start = from;
+  let nearest;
+
+  function consider(end) {
+    if (end - start < height) return;
+    const top = Math.max(start, Math.min(end - height, box.y1));
+    if (nearest === undefined || Math.abs(top - box.y1) < Math.abs(nearest - box.y1)) nearest = top;
+  }
+
+  for (const { y1, y2 } of across) {
+    consider(Math.min(y1, to));
+    start = Math.max(start, y2);
+    if (start >= to) return nearest;
+  }
+  consider(to);
+  return nearest;
 }
 
 export function paperTextLines(surface, origin) {

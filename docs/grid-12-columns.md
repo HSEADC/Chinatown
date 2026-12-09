@@ -6,7 +6,7 @@
 
 ## Реализация
 
-`.page-shell` задаёт `repeat(12, minmax(0, 1fr))` и наружные поля. `.site-header`, `.site-navigation`, `.plant-layout`, `.plant-information` и `.interesting-info` используют `grid-template-columns: subgrid`. Это общие линии родительской сетки. Мелкие технические сетки остаются у погодной строки, строки иконки с текстом и двух элементов управления чтением.
+`.page-shell` задаёт `repeat(12, minmax(0, 1fr))` и наружные поля. `.S_SiteHeader`, `.C_PrimaryNavigation`, `.plant-layout`, `.plant-information` и `.interesting-info` используют `grid-template-columns: subgrid`. Это общие линии родительской сетки. Мелкие технические сетки остаются у погодной строки, строки иконки с текстом и двух элементов управления чтением.
 
 На широком экране:
 

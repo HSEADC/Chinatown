@@ -2,18 +2,75 @@ function normalize(value) {
   return value.normalize('NFC').toLocaleLowerCase('ru').replaceAll('ё', 'е');
 }
 
-const form = document.querySelector('[data-catalog-form]');
+export function indexCatalog(results) {
+  return [...results.querySelectorAll('[data-material]')].map((item) => ({
+    item,
+    text: normalize(item.textContent).replace(/\s+/g, ' '),
+    tags: new Set(item.dataset.tags.split(' ')),
+    scope: item.dataset.kind === 'article' ? 'article' : 'friend',
+  }));
+}
 
-if (form) {
+export function filterCatalog(entries, text, tags, scope = 'all') {
+  const words = normalize(text).trim().match(/[\p{L}\p{N}]+/gu) ?? [];
+  let count = 0;
+  for (const entry of entries) {
+    const shown = (scope === 'all' || scope === entry.scope)
+      && words.every((word) => entry.text.includes(word))
+      && tags.every((tag) => entry.tags.has(tag));
+    entry.item.hidden = !shown;
+    if (shown) count++;
+  }
+  return count;
+}
+
+export function catalogStatus(count, hasFilters) {
+  if (count) return `Материалов: ${count}`;
+  return hasFilters
+    ? 'Ничего не нашлось. Попробуй другое слово или измени фильтры.'
+    : 'Ничего не нашлось. Попробуй другое слово.';
+}
+
+function articleCardLayout(entries) {
+  const fourColumns = matchMedia('(width >= 62rem)');
+  const hasColumns = matchMedia('(width >= 39rem)');
+  // Keep the draw stable while filters, history or viewport changes regroup the cards.
+  const cards = entries.map(({ item }) => ({ item, rank: Math.random() }));
+
+  function layout() {
+    const wide = new Set();
+    if (hasColumns.matches) {
+      const columns = fourColumns.matches ? 4 : 3;
+      const wideRowLength = columns - 1;
+      const visible = cards.filter(({ item }) => !item.hidden);
+
+      // A regular row followed by a wide row fills the grid in reading order.
+      for (let start = columns; start + wideRowLength <= visible.length; start += columns + wideRowLength) {
+        const row = visible.slice(start, start + wideRowLength);
+        const chosen = row.reduce((best, card) => card.rank < best.rank ? card : best);
+        wide.add(chosen.item);
+      }
+    }
+
+    for (const { item } of cards) item.classList.toggle('O_MaterialCard--catalog-wide', wide.has(item));
+  }
+
+  fourColumns.addEventListener('change', layout);
+  hasColumns.addEventListener('change', layout);
+  return layout;
+}
+
+export function mountCatalog() {
+  const form = document.querySelector('[data-catalog-form]');
+  if (!form) return;
+
   const query = form.elements.q;
   const filters = [...form.querySelectorAll('input[name="tag"]')];
   const status = form.querySelector('[data-catalog-status]');
   const clear = form.querySelector('[data-catalog-clear]');
-  const entries = [...document.querySelectorAll('[data-material]')].map((item) => ({
-    item,
-    text: normalize(item.textContent).replace(/\s+/g, ' '),
-    tags: new Set(item.dataset.tags.split(' ')),
-  }));
+  const results = document.getElementById(query.getAttribute('aria-controls'));
+  const entries = indexCatalog(results);
+  const layoutArticles = results.closest('#articles') ? articleCardLayout(entries) : undefined;
 
   function render() {
     const url = new URL(location.href);
@@ -22,22 +79,10 @@ if (form) {
     query.value = text;
     for (const filter of filters) filter.checked = active.includes(filter.value);
 
-    const words = normalize(text).trim().match(/[\p{L}\p{N}]+/gu) ?? [];
     const selected = filters.filter((filter) => filter.checked).map((filter) => filter.value);
-    let count = 0;
-    for (const entry of entries) {
-      const shown = words.every((word) => entry.text.includes(word))
-        && selected.every((tag) => entry.tags.has(tag));
-      entry.item.hidden = !shown;
-      if (shown) count++;
-    }
-
     clear.hidden = !text && !selected.length;
-    status.textContent = count
-      ? `Материалов: ${count}`
-      : selected.length
-        ? 'Ничего не нашлось. Попробуй другое слово или сними один из тегов.'
-        : 'Ничего не нашлось. Попробуй другое слово.';
+    status.textContent = catalogStatus(filterCatalog(entries, text, selected), selected.length > 0);
+    layoutArticles?.();
   }
 
   function apply() {

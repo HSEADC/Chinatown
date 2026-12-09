@@ -1,3 +1,4 @@
+import { pressDurations } from './clay-press.js';
 import { measureRouteBlockers, overlaps, paperCrossings, paperRect, paperRouteBlockers, paperTextLines } from './paper-space.js';
 
 const encounterChance = 0.25;
@@ -75,14 +76,14 @@ function revealPasser() {
     <div class="passer__body">
       <button class="passer__trigger" type="button" tabindex="-1" aria-label="Лёша" aria-expanded="false" aria-controls="passer-message">
         <span class="passer__pose" aria-hidden="true">
-          <img src="./assets/passersby/lesha.webp" width="640" height="160" alt="" decoding="async">
+          <img src="./assets/passersby/lesha-press.webp" width="640" height="320" alt="" decoding="async">
         </span>
-        <span class="passer__name" aria-hidden="true" hidden>Лёша</span>
+        <span class="text-button passer__name" aria-hidden="true" hidden>Лёша</span>
       </button>
       <div class="passer__message" id="passer-message" hidden>
         <p>Я Лёша. Меня принесли с прогулки, а потом связали шарф.</p>
-        <a href="./stories/stone.html">Познакомиться с Лёшей <span aria-hidden="true">↗</span></a>
-        <button class="passer__close" type="button" aria-label="Закрыть реплику">×</button>
+        <a class="A_TextButton text-button" href="./stories/stone.html">Познакомиться с Лёшей <span aria-hidden="true">↗</span></a>
+        <button class="A_IconButton passer__close" type="button" aria-label="Закрыть реплику">×</button>
       </div>
     </div>`;
   layer.append(anchor, scene);
@@ -94,6 +95,7 @@ function revealPasser() {
   const close = scene.querySelector('.passer__close');
   const art = scene.querySelector('.passer__pose');
   const image = art.querySelector('img');
+  let press;
   image.decode().then(() => {
     scene.dataset.artReady = 'true';
   }).catch(() => {
@@ -121,7 +123,23 @@ function revealPasser() {
     else trigger.focus({ preventScroll: true });
   }
 
-  trigger.addEventListener('click', () => setMessageOpen(message.hidden));
+  trigger.addEventListener('click', () => {
+    const opening = message.hidden;
+    setMessageOpen(opening);
+    if (!opening || scene.dataset.artReady !== 'true' || motion.matches || !image.animate) return;
+
+    press?.cancel();
+    const duration = pressDurations.reduce((total, frame) => total + frame, 0);
+    let start = 0;
+    const poses = pressDurations.map((hold, index) => {
+      const pose = { transform: `translate(${-index * 25}%, -50%)`, offset: start / duration, easing: 'steps(1, end)' };
+      start += hold;
+      return pose;
+    });
+    const animation = image.animate([...poses, { transform: 'none' }], duration);
+    press = animation;
+    animation.onfinish = () => { if (press === animation) press = undefined; };
+  });
   close.addEventListener('click', () => setMessageOpen(false));
   scene.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
@@ -137,6 +155,8 @@ function revealPasser() {
     const active = visible && !document.hidden;
     scene.dataset.inView = String(active);
     scene.inert = !active && !scene.contains(document.activeElement);
+    if (active) press?.play();
+    else press?.pause();
   }
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
@@ -160,6 +180,7 @@ function revealPasser() {
   motion.addEventListener('change', checkCrossing);
 
   function releasePasser() {
+    press?.cancel();
     observer.disconnect();
     sizes.disconnect();
     motion.removeEventListener('change', checkCrossing);

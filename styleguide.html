@@ -5,13 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#ffffff">
     <meta name="description" content="Шрифт, маркеры, бумага, пластилин и сетка медиа «Влипли».">
-    <title>Стайлгайд — Влипли</title>
+    <title>UI-кит — Влипли</title>
     <link rel="icon" href="/assets/sun.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="/plant-review.css">
     <link rel="stylesheet" href="/markers.css">
     <link rel="stylesheet" href="/marker-underline.css">
     <link rel="stylesheet" href="/home.css">
+    <link rel="stylesheet" href="/catalog.css">
     <link rel="stylesheet" href="/styleguide.css">
     <link rel="stylesheet" href="/paper-clay.css">
     <script type="module" src="/site-motion.js"></script>
@@ -31,9 +32,146 @@
 
       <main class="styleguide-layout" id="guide" tabindex="-1">
         <header>
-          <h1 class="display-title">Стайлгайд</h1>
-          <p>Фирстиль медиа «Влипли» на примерах из статей и подборок друзей.</p>
+          <h1 class="display-title">UI-кит «Влипли»</h1>
+          <nav class="styleguide-nav" aria-label="Разделы UI-кита">
+            <a class="A_TextButton text-button" href="#type">Типографика</a>
+            <a class="A_TextButton text-button" href="#paper">Бумага</a>
+            <a class="A_TextButton text-button" href="#grid">Сетка</a>
+            <a class="A_TextButton text-button" href="#controls">Управление</a>
+            <a class="A_TextButton text-button" href="#ui-search">Поиск и карточки</a>
+            <a class="A_TextButton text-button" href="#components">Баннер</a>
+            <a class="A_TextButton text-button" href="#markers">Маркеры</a>
+          </nav>
         </header>
+
+        <section class="styleguide-type" id="type" aria-labelledby="type-title">
+          <h2 class="review-section-title" id="type-title">Типографика</h2>
+          <dl class="styleguide-type__list">
+            <div>
+              <dt>Заголовок <span>Bold · 30–48 px выше 736 px, интерлиньяж 1 · 48 px при ширине 1920 px</span><span>До 736 px · 26–35 px, интерлиньяж 1,05</span></dt>
+              <dd class="display-title styleguide-type__h1">
+                <p>Кислица треугольная</p>
+                <p>Светлое место у окна</p>
+              </dd>
+            </div>
+            <div>
+              <dt>H2 <span>Bold 26–32 px · интерлиньяж 1 · −5%</span></dt>
+              <dd class="review-section-title">Узнать поближе</dd>
+            </div>
+            <div>
+              <dt>Примечание <span>Bold 24–40 px · интерлиньяж 1,1 · −3,5%</span></dt>
+              <dd class="review-lead">Кислица раскрывает листья днём и складывает их ночью.</dd>
+            </div>
+            <div>
+              <dt>Текст статьи <span>Regular 18–20 px · интерлиньяж 1,52</span></dt>
+              <dd class="editorial-story__body">Положи лягушку перед собой. Если запнёшься на полуслове, она подождёт.</dd>
+            </div>
+            <div id="body-large">
+              <dt>Крупный лид <span>Regular 20–36 px · интерлиньяж 1,33 · −6% · по левому краю</span><span>Вступления баннеров, статей и портретов друзей</span></dt>
+              <dd class="body-large">У маленькой тучи есть форма, цвет и свой характер осадков. Из этого можно собрать фигурку или короткую сцену в блокноте.</dd>
+            </div>
+            <div>
+              <dt>Текстовая кнопка <span>Arial Narrow Bold 16/24 · прописные</span></dt>
+              <dd class="styleguide-type__buttons">
+                <a class="A_TextButton text-button" href="./friends.html">Подборки друзей</a>
+                <a class="A_TextButton text-button" href="./oxalis.html#full-article">Читать больше</a>
+              </dd>
+            </div>
+            <div>
+              <dt>Caption <span>Italic 14/16 · +1%</span></dt>
+              <dd class="review-caption" lang="la">Oxalis triangularis</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="styleguide-paper" id="paper" aria-labelledby="paper-title">
+          <h2 class="review-section-title" id="paper-title">Бумага и пластилин</h2>
+          <ul class="styleguide-swatches">
+            <li><span class="styleguide-swatch styleguide-swatch--paper"></span>Бумага <code>#FFFFFF</code></li>
+            <li><span class="styleguide-swatch styleguide-swatch--ink"></span>Текст и фокус <code>#0B0A17</code></li>
+            <li><span class="styleguide-swatch styleguide-swatch--shadow"></span>Цвет тени <code>#232017</code></li>
+            <li><span class="styleguide-swatch styleguide-swatch--footer"></span>Подложка футера <code>#000000</code></li>
+          </ul>
+          <ul class="styleguide-shadows" aria-label="Бумажные тени">
+            <li>Шапка</li><li>Карточка</li><li>Баннер</li><li>Сгиб</li><li>Край над футером</li>
+          </ul>
+          <figure>
+            <img src="/assets/plant-review/oxalis-768.webp" width="768" height="768" alt="Пластилиновая кислица с пурпурными листьями" loading="lazy">
+            <figcaption class="review-caption">У листа и пластилиновой фигурки свои тени.</figcaption>
+          </figure>
+          <div class="styleguide-clay">
+            <div>
+              <span class="paper-clay__mark paper-clay__mark--coral" data-clay-visible aria-hidden="true"></span>
+              <span class="paper-clay__mark paper-clay__mark--lilac" data-clay-visible aria-hidden="true"></span>
+              <span>Отпечатки</span>
+            </div>
+            <div>
+              <span class="paper-clay__mark paper-clay__mark--scrap-coral" data-clay-visible aria-hidden="true"></span>
+              <span class="paper-clay__mark paper-clay__mark--scrap-lilac" data-clay-visible aria-hidden="true"></span>
+              <span>Кусочки пластилина</span>
+            </div>
+          </div>
+          <p>Отпечатки крупнее кусочков. Они лежат в свободных полях между рисунками, текстом и маршрутами прохожих.</p>
+          <a class="A_TextButton text-button styleguide-example-link" href="./stories/seashell.html">Открыть карточку ракушки</a>
+        </section>
+
+        <section class="styleguide-grid" id="grid" aria-labelledby="grid-title">
+          <h2 class="review-section-title" id="grid-title">12 колонок</h2>
+          <p>Шапка, текст, иллюстрация и подвал привязаны к общим линиям. Поля по 24 px на широком экране и по 16 px на телефоне. Межколонник нулевой.</p>
+          <div class="styleguide-grid__columns" aria-hidden="true">
+            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+            <span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span>
+          </div>
+        </section>
+
+        <section class="styleguide-controls" id="controls" aria-labelledby="controls-title">
+          <h2 class="review-section-title" id="controls-title">Кнопки и навигация</h2>
+          <p>Подчёркивание в меню показывает текущий раздел. Нажми Tab, чтобы увидеть рамку фокуса вокруг кнопки.</p>
+          <div class="styleguide-header-sample">
+            <div class="S_SiteHeader styleguide-controls__header">
+              <a class="A_SiteName" href="./">Влипли</a>
+              <a class="A_SearchLink A_TextButton text-button" href="./search.html">Поиск</a>
+              <nav class="C_PrimaryNavigation" aria-label="Пример меню в разделе «Статьи»">
+                <a class="A_NavigationLink" href="./friends.html">Подборки друзей</a>
+                <a class="A_NavigationLink" href="./articles.html" aria-current="location">Статьи</a>
+                <a class="A_NavigationLink" href="./about.html">О проекте</a>
+              </nav>
+              <div class="styleguide-grid-overlay" id="header-guides" aria-hidden="true" hidden>
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+          <div class="C_TextActions styleguide-example-link">
+            <button type="button" class="A_TextButton text-button styleguide-grid-toggle" aria-controls="header-guides" aria-pressed="false" hidden>Показать направляющие</button>
+            <a class="A_TextButton text-button" href="./stories/apartment.html#full-article">Читать больше</a>
+          </div>
+        </section>
+
+        <section class="styleguide-search" id="ui-search" aria-labelledby="ui-search-title">
+          <h2 class="review-section-title" id="ui-search-title">Поиск и карточки</h2>
+          <!-- ui-search-example -->
+        </section>
+
+        <section class="styleguide-components" id="components" aria-labelledby="components-title">
+          <h2 class="review-section-title" id="components-title">Баннер материала</h2>
+          <p>В <a href="./#feature-track">избранном на главной</a> <code>S_Featured</code> объединяет трек <code>W_FeatureTrack</code> и кнопки <code>C_FeatureControls</code>. В треке стоят баннеры <code>O_FeatureBanner</code> с метаданными <code>M_MaterialMeta</code> и тегом <code>A_MarkerTag</code>.</p>
+          <article data-card-marker class="W_PaperSurface O_FeatureBanner styleguide-banner">
+            <a data-card-marker-link class="O_FeatureBanner__link" href="./object-friend.html" aria-labelledby="guide-feature-title" aria-describedby="guide-feature-category">
+              <header class="O_FeatureBanner__heading">
+                <h3 class="display-title" id="guide-feature-title">Как вещь становится другом</h3>
+                <p class="M_MaterialMeta"><span class="A_MarkerTag" id="guide-feature-category">Подборки друзей</span><span>5 минут</span></p>
+              </header>
+              <p class="body-large O_FeatureBanner__intro">Почему один камень мы оставляем на дороге, а другой несём домой? Три истории о вещах, которым мы даём имена, придумываем характер и находим место рядом с собой.</p>
+              <img data-marker-cover class="A_MaterialCover O_FeatureBanner__cover"
+                src="/assets/friends/sock.webp"
+                srcset="/assets/home/sock-480.webp 480w, /assets/friends/sock.webp 800w, /assets/home/sock-1254.webp 1254w"
+                sizes="(width < 39rem) 15rem, (max-width: 46rem) min(30rem, calc(100vw - 64px)), (width < 60rem) calc(50vw - 32px), calc(min(624px, 50vw - 24px) - clamp(16px, 1.25vw, 24px))"
+                width="1254" height="1254" alt="Синий пластилиновый носок рядом с жёлтой пуговицей" loading="lazy" decoding="async" draggable="false">
+              <span class="A_TextButton text-button home-card-link O_FeatureBanner__label">Читать больше</span>
+            </a>
+          </article>
+        </section>
 
         <section class="styleguide-markers" id="markers" aria-labelledby="markers-title">
           <h2 class="review-section-title" id="markers-title">Маркеры</h2>
@@ -117,128 +255,6 @@
               <li><img src="./graphics/markers/doodle-smile.svg" width="56" height="56" alt="">Улыбка</li>
               <li><img src="./graphics/markers/doodle-heart.svg" width="56" height="56" alt="">Сердце</li>
             </ul>
-          </div>
-        </section>
-
-        <section class="styleguide-type" aria-labelledby="type-title">
-          <h2 class="review-section-title" id="type-title">Типографика</h2>
-          <dl class="styleguide-type__list">
-            <div>
-              <dt>Заголовок <span>Bold · 30–48 px выше 736 px, интерлиньяж 1 · 48 px при ширине 1920 px</span><span>До 736 px · 26–35 px, интерлиньяж 1,05</span></dt>
-              <dd class="display-title styleguide-type__h1">
-                <p>Кислица треугольная</p>
-                <p>Светлое место у окна</p>
-              </dd>
-            </div>
-            <div>
-              <dt>H2 <span>Bold 26–32 px · интерлиньяж 1 · −5%</span></dt>
-              <dd class="review-section-title">Узнать поближе</dd>
-            </div>
-            <div>
-              <dt>Примечание <span>Bold 24–40 px · интерлиньяж 1,1 · −3,5%</span></dt>
-              <dd class="review-lead">Кислица раскрывает листья днём и складывает их ночью.</dd>
-            </div>
-            <div>
-              <dt>Текст статьи <span>Regular 18–20 px · интерлиньяж 1,52</span></dt>
-              <dd class="editorial-story__body">Положи лягушку перед собой. Если запнёшься на полуслове, она подождёт.</dd>
-            </div>
-            <div id="body-large">
-              <dt>Крупный лид <span>Regular 20–36 px · интерлиньяж 1,33 · −6% · по левому краю</span><span>Вступления баннеров, статей и портретов друзей</span></dt>
-              <dd class="body-large">У маленькой тучи есть форма, цвет и свой характер осадков. Из этого можно собрать фигурку или короткую сцену в блокноте.</dd>
-            </div>
-            <div>
-              <dt>Текстовая кнопка <span>Прописные · подчёркивание</span></dt>
-              <dd class="styleguide-type__buttons">
-                <a class="A_TextButton text-button" href="./friends.html">Подборки друзей</a>
-                <a class="A_TextButton text-button" href="./oxalis.html#full-article">Читать больше</a>
-              </dd>
-            </div>
-            <div>
-              <dt>Caption <span>Italic 14/16 · +1%</span></dt>
-              <dd class="review-caption" lang="la">Oxalis triangularis</dd>
-            </div>
-          </dl>
-        </section>
-
-        <section class="styleguide-paper" id="paper" aria-labelledby="paper-title">
-          <h2 class="review-section-title" id="paper-title">Бумага и пластилин</h2>
-          <ul class="styleguide-swatches">
-            <li><span class="styleguide-swatch styleguide-swatch--paper"></span>Бумага <code>#FFFFFF</code></li>
-            <li><span class="styleguide-swatch styleguide-swatch--ink"></span>Текст и фокус <code>#0B0A17</code></li>
-            <li><span class="styleguide-swatch styleguide-swatch--shadow"></span>Цвет тени <code>#232017</code></li>
-            <li><span class="styleguide-swatch styleguide-swatch--footer"></span>Подложка футера <code>#000000</code></li>
-          </ul>
-          <ul class="styleguide-shadows" aria-label="Бумажные тени">
-            <li>Шапка</li><li>Карточка</li><li>Баннер</li><li>Сгиб</li><li>Край над футером</li>
-          </ul>
-          <figure>
-            <img src="/assets/plant-review/oxalis-768.webp" width="768" height="768" alt="Пластилиновая кислица с пурпурными листьями" loading="lazy">
-            <figcaption class="review-caption">У листа и пластилиновой фигурки свои тени.</figcaption>
-          </figure>
-          <div class="styleguide-clay">
-            <div>
-              <span class="paper-clay__mark paper-clay__mark--coral" data-clay-visible aria-hidden="true"></span>
-              <span class="paper-clay__mark paper-clay__mark--lilac" data-clay-visible aria-hidden="true"></span>
-              <span>Отпечатки</span>
-            </div>
-            <div>
-              <span class="paper-clay__mark paper-clay__mark--scrap-coral" data-clay-visible aria-hidden="true"></span>
-              <span class="paper-clay__mark paper-clay__mark--scrap-lilac" data-clay-visible aria-hidden="true"></span>
-              <span>Кусочки пластилина</span>
-            </div>
-          </div>
-          <p>Отпечатки крупнее кусочков. Они лежат в свободных полях между рисунками, текстом и маршрутами прохожих.</p>
-          <a class="A_TextButton text-button styleguide-example-link" href="./stories/seashell.html">Открыть карточку ракушки</a>
-        </section>
-
-        <section class="styleguide-controls" id="controls" aria-labelledby="controls-title">
-          <h2 class="review-section-title" id="controls-title">Кнопки и навигация</h2>
-          <p>Подчёркивание в меню показывает текущий раздел. У текстовой кнопки оно постоянно. Нажми Tab, чтобы увидеть рамку фокуса вокруг ссылки.</p>
-          <div class="styleguide-header-sample">
-            <div class="S_SiteHeader styleguide-controls__header">
-              <a class="A_SiteName" href="./">Влипли</a>
-              <a class="A_SearchLink" href="./search.html">Поиск</a>
-              <nav class="C_PrimaryNavigation" aria-label="Пример меню в разделе «Статьи»">
-                <a class="A_NavigationLink" href="./friends.html">Подборки друзей</a>
-                <a class="A_NavigationLink" href="./articles.html" aria-current="location">Статьи</a>
-                <a class="A_NavigationLink" href="./about.html">О проекте</a>
-              </nav>
-              <div class="styleguide-grid-overlay" id="header-guides" aria-hidden="true" hidden>
-                <span></span><span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span><span></span><span></span>
-              </div>
-            </div>
-          </div>
-          <button type="button" class="A_TextButton text-button styleguide-grid-toggle styleguide-example-link" aria-controls="header-guides" aria-pressed="false" hidden>Показать направляющие</button>
-          <a class="A_TextButton text-button styleguide-example-link" href="./stories/apartment.html#full-article">Читать больше</a>
-        </section>
-
-        <section class="styleguide-components" id="components" aria-labelledby="components-title">
-          <h2 class="review-section-title" id="components-title">Баннер материала</h2>
-          <p>В <a href="./#feature-track">избранном на главной</a> <code>S_Featured</code> объединяет трек <code>W_FeatureTrack</code> и кнопки <code>C_FeatureControls</code>. В треке стоят баннеры <code>O_FeatureBanner</code> с метаданными <code>M_MaterialMeta</code> и тегом <code>A_MarkerTag</code>.</p>
-          <article class="W_PaperSurface O_FeatureBanner styleguide-banner">
-            <a data-card-marker class="O_FeatureBanner__link" href="./object-friend.html" aria-labelledby="guide-feature-title" aria-describedby="guide-feature-category">
-              <header class="O_FeatureBanner__heading">
-                <h3 class="display-title" id="guide-feature-title">Как вещь становится другом</h3>
-                <p class="M_MaterialMeta"><span class="A_MarkerTag" id="guide-feature-category">Подборки друзей</span><span>5 минут</span></p>
-              </header>
-              <p class="body-large O_FeatureBanner__intro">Почему один камень мы оставляем на дороге, а другой несём домой? Три истории о вещах, которым мы даём имена, придумываем характер и находим место рядом с собой.</p>
-              <img data-marker-cover class="A_MaterialCover O_FeatureBanner__cover"
-                src="/assets/friends/sock.webp"
-                srcset="/assets/home/sock-480.webp 480w, /assets/friends/sock.webp 800w, /assets/home/sock-1254.webp 1254w"
-                sizes="(width < 39rem) 15rem, (max-width: 46rem) min(30rem, calc(100vw - 64px)), (width < 60rem) calc(50vw - 32px), calc(min(624px, 50vw - 24px) - clamp(16px, 1.25vw, 24px))"
-                width="1254" height="1254" alt="Синий пластилиновый носок рядом с жёлтой пуговицей" loading="lazy" decoding="async" draggable="false">
-              <span class="A_TextButton text-button home-card-link O_FeatureBanner__label">Читать больше</span>
-            </a>
-          </article>
-        </section>
-
-        <section class="styleguide-grid" aria-labelledby="grid-title">
-          <h2 class="review-section-title" id="grid-title">12 колонок</h2>
-          <p>Шапка, текст, иллюстрация и подвал привязаны к общим линиям. Поля по 24 px на широком экране и по 16 px на телефоне. Межколонник нулевой.</p>
-          <div class="styleguide-grid__columns" aria-hidden="true">
-            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
-            <span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span>
           </div>
         </section>
       </main>

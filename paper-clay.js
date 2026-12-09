@@ -16,11 +16,11 @@ const scraps = [
 const sources = { coral, lilac, 'scrap-coral': scrapCoral, 'scrap-lilac': scrapLilac };
 const entranceWait = 180;
 const protectedSelectors = {
-  home: '.W_FeatureTrack, .A_ArrowButton, .S_ConversationSituations, .S_PossibleFriends, .O_EditorialCard, .O_Quote, .O_Quote__open, .O_Quote__close, .home-ink',
+  home: '.S_Featured, .S_HomeQuick, .S_MaterialRail, .S_HomeEvening, .S_HomePicker, .S_HomeMore',
   articles: '.catalog-heading, .catalog-form, .O_MaterialCard',
   friends: '.catalog-heading, .catalog-form, .O_MaterialCard',
   about: '.home-story__heading, .home-story__cover, .home-story__text',
-  editorial: '.editorial-story__heading, .editorial-story__cover, .editorial-story__body > *, .editorial-story .review-back, .editorial-story > .review-friends',
+  editorial: '.editorial-story__heading, .editorial-story__cover, .editorial-story__body > *, .editorial-story .review-back, .S_MaterialRail',
   review: '.review-heading',
   portrait: '.review-portrait',
   sheet: '.review-facts li, .review-intro, .review-marker, .review-friends',
@@ -121,6 +121,7 @@ function mountLayer(surface, kind, motion, afterLayout) {
   }
   const stickySpread = (kind === 'review' || kind === 'portrait') && matchMedia('(width >= 60rem) and (height > 33rem)');
   const masthead = kind === 'review' ? document.querySelector('.S_SiteHeader') : null;
+  const stage = kind === 'review' ? surface.querySelector('.review-stage') : null;
   const layer = document.createElement('div');
   const marks = document.createElement('div');
   layer.className = `paper-clay paper-clay--${kind}`;
@@ -131,6 +132,7 @@ function mountLayer(surface, kind, motion, afterLayout) {
   const seed = Math.floor(Math.random() * 0x100000000);
   const walker = kind === 'home' ? makePaperWalker(layer, motion) : null;
   const passers = kind === 'portrait' || kind === 'sheet' ? null : makePaperPassers(layer, motion);
+  const homeContent = kind === 'home' ? surface.querySelector('.S_HomeEvening') : null;
   if (kind === 'review' && !passers) {
     layer.remove();
     return;
@@ -173,12 +175,16 @@ function mountLayer(surface, kind, motion, afterLayout) {
       .map((element) => element.getBoundingClientRect())
       .filter((rect) => rect.width && rect.height)
       .map((rect) => paperRect(rect, bounds));
-    const blockedRoutes = measureRouteBlockers(routeBlockers, bounds);
+    const blockedRoutes = measureRouteBlockers(routeBlockers, bounds, homeContent ? 3 : undefined);
     if (kind === 'review') {
       const marks = [...surface.querySelectorAll('.paper-clay__mark')]
         .map((mark) => paperRect(mark.getBoundingClientRect(), bounds, 4));
       const topEdge = Math.max(0, masthead?.getBoundingClientRect().bottom ?? 0) + 4;
-      const visibleWindow = stickySpread.matches ? { from: topEdge - bounds.top, to: innerHeight - 8 - bounds.top } : undefined;
+      const visibleWindow = stickySpread.matches && stage ? {
+        from: topEdge - bounds.top,
+        to: innerHeight - 8 - bounds.top,
+        anchor: stage.getBoundingClientRect().top - bounds.top,
+      } : undefined;
       passers(bounds, [...blockedRoutes, ...obstacles, ...marks], randomFor(seed), visibleWindow);
       return;
     }
@@ -186,11 +192,15 @@ function mountLayer(surface, kind, motion, afterLayout) {
       // Leave space under the fixed portrait for crossings from one edge of the spread to the other.
       obstacles.push({ x1: 0, x2: width, y1: obstacles[0].y2 + 12, y2: height });
     }
-    const path = walker?.(bounds, blockedRoutes);
+    const path = walker?.(bounds);
     if (path) blockedRoutes.push(path);
     const lanes = passers?.(bounds, blockedRoutes, randomFor(seed ^ 0x7d192ee1)) ?? [];
     if (path) obstacles.push(path);
-    const open = findOpenPaper(width, height, [...obstacles, ...lanes]);
+    let open = findOpenPaper(width, height, [...obstacles, ...lanes]);
+    if (homeContent) {
+      const { x1, x2 } = paperRect(homeContent.getBoundingClientRect(), bounds);
+      open = open.filter((area) => area.x2 <= x1 || area.x1 >= x2);
+    }
 
     const narrow = width < 700;
     const clearance = narrow ? 8 : kind === 'portrait' || kind === 'sheet' ? 13 : 18;
@@ -246,24 +256,30 @@ function mountLayer(surface, kind, motion, afterLayout) {
       return false;
     }
 
-    const shuffledBands = shuffle(Array.from({ length: bands }, (_, index) => index), random);
-    const largeBands = new Set();
-    const largeBudget = Math.min(narrow ? 1 : 3, Math.ceil(height / 1600));
-    for (const band of shuffledBands) {
-      if (largeBands.size === largeBudget) break;
-      if (addTransfer(band, 'large')) largeBands.add(band);
-    }
+    if (homeContent) {
+      // Only side margins can take a print. The cards and gaps between rows stay clear.
+      addTransfer(Math.floor(bands / 2), 'medium');
+      addTransfer(bands - 1, 'medium');
+    } else {
+      const shuffledBands = shuffle(Array.from({ length: bands }, (_, index) => index), random);
+      const largeBands = new Set();
+      const largeBudget = Math.min(narrow ? 1 : 3, Math.ceil(height / 1600));
+      for (const band of shuffledBands) {
+        if (largeBands.size === largeBudget) break;
+        if (addTransfer(band, 'large')) largeBands.add(band);
+      }
 
-    let scrapsPlaced = 0;
-    const scrapBudget = narrow || height < 2400 ? 1 : 2;
-    for (const band of shuffledBands) {
-      if (scrapsPlaced === scrapBudget) break;
-      if (addMark(band, scrapOrder[scrapsPlaced], 'small')) scrapsPlaced++;
-    }
+      let scrapsPlaced = 0;
+      const scrapBudget = narrow || height < 2400 ? 1 : 2;
+      for (const band of shuffledBands) {
+        if (scrapsPlaced === scrapBudget) break;
+        if (addMark(band, scrapOrder[scrapsPlaced], 'small')) scrapsPlaced++;
+      }
 
-    for (let band = 0; band < bands; band++) {
-      if (largeBands.has(band)) continue;
-      addTransfer(band, 'medium');
+      for (let band = 0; band < bands; band++) {
+        if (largeBands.has(band)) continue;
+        addTransfer(band, 'medium');
+      }
     }
 
     for (const [slot, mark] of marksBySlot) {

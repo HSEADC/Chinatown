@@ -21,8 +21,8 @@ const classification = {
   'invite-someone': ['invite'],
   'keep-in-touch': ['stay-in-touch', 'invite'],
   frog: ['object', 'conversation'],
-  'coat-pockets': ['stay-in-touch'],
   'frog-question': ['start', 'new-group'],
+  'coat-pockets': ['stay-in-touch'],
   weekend: ['invite', 'stay-in-touch'],
   'object-friend': ['object', 'conversation'],
   stone: ['object', 'conversation'],
@@ -52,9 +52,3 @@ export const materials = [
   tags: story.tags ?? classification[story.slug] ?? [],
   href: story.file ?? `stories/${story.slug}.html`,
 }));
-
-export const homeSituations = [
-  ['start', 'Заговорить первым', 'first-words'],
-  ['new-group', 'Освоиться в новой компании', 'new-company'],
-  ['invite', 'Позвать кого-то встретиться', 'invite-someone'],
-];

@@ -1,3 +1,6 @@
+import { mountDecorativeLoop } from './thicket-wall.js';
+import { updateHomeEdition } from './home-edition.js';
+
 const previousPlantAnchors = ['#plant-title', '#full-article', '#care-details', '#review-lead', '#friends-title'];
 
 if (previousPlantAnchors.includes(location.hash)) {
@@ -8,6 +11,7 @@ if (previousPlantAnchors.includes(location.hash)) {
 
 const feature = document.querySelector('.S_Featured');
 const track = feature.querySelector('.W_FeatureTrack');
+updateHomeEdition(track);
 const cards = [...track.querySelectorAll('.O_FeatureBanner')];
 const controls = feature.querySelector('.C_FeatureControls');
 const status = feature.querySelector('#feature-status');
@@ -184,4 +188,17 @@ track.addEventListener('pointerup', (event) => {
   swiped = Math.abs(dx) >= 55 && Math.abs(dx) > 1.5 * Math.abs(dy);
   if (swiped) stepBy(dx < 0 ? 1 : -1);
   else scheduleRotation();
+});
+
+const pickerArt = document.querySelector('.O_PickerEntry__art');
+const pickerVideo = pickerArt.querySelector('video');
+const compactPicker = matchMedia('(width < 40rem)').matches;
+
+mountDecorativeLoop(pickerArt, {
+  preloadAhead: innerHeight,
+  afterImage: feature.querySelector('img[fetchpriority="high"]'),
+  formats: [
+    { src: compactPicker ? pickerVideo.dataset.mobileWebm : pickerVideo.dataset.webm, type: 'video/webm; codecs="vp9"' },
+    { src: compactPicker ? pickerVideo.dataset.mobileMp4 : pickerVideo.dataset.mp4, type: 'video/mp4' },
+  ],
 });

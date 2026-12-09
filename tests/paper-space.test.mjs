@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { overlaps, paperCrossings } from '../paper-space.js';
+import { nearestFreeTop, overlaps, paperCrossings } from '../paper-space.js';
 
 const paper = { width: 400, height: 900 };
 const settings = { wanted: 108, minimum: 32, random: () => .5 };
@@ -27,4 +27,13 @@ test('a pinned image can rule out a crossing and the remaining lane fits in the 
   const lanes = paperCrossings(paper, [portrait], [], { ...settings, from: 540, to: 810 });
   assert.equal(lanes.length, 1);
   assert.ok(lanes[0].y1 >= portrait.y2 && lanes[0].y2 <= 810);
+});
+
+test('a shifted obstacle moves a live sprite to the nearest free row at its current x', () => {
+  const actor = { x1: 30, x2: 100, y1: 135, y2: 205 };
+  const portrait = { x1: 20, x2: 220, y1: 120, y2: 190 };
+  const rightSheet = { x1: 220, x2: 400, y1: 190, y2: 420 };
+  assert.equal(nearestFreeTop(actor, [rightSheet, portrait], 60, 420), 190);
+  assert.equal(nearestFreeTop(actor, [rightSheet, portrait], 60, 240), undefined);
+  assert.equal(nearestFreeTop(actor, [rightSheet], 60, 420), actor.y1);
 });

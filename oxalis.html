@@ -27,7 +27,7 @@
 
       <main class="plant-review" data-paper-clay="review" aria-labelledby="plant-title">
         <header class="review-heading">
-          <a class="review-back" href="./friends.html" aria-label="К подборкам друзей">
+          <a class="A_IconButton review-back" href="./friends.html" aria-label="К подборкам друзей">
             <img src="/assets/plant-review/back.svg" width="64" height="64" alt="">
           </a>
           <hgroup>
@@ -110,24 +110,27 @@
           </section>
 
           <section class="review-friends" aria-labelledby="friends-title">
-            <h2 class="review-section-title" id="friends-title" tabindex="-1">Больше друзей</h2>
+            <header class="M_RelatedFriendsHeading">
+              <h2 class="review-section-title" id="friends-title" tabindex="-1">Больше друзей</h2>
+              <!-- pick-entry -->
+            </header>
             <ul class="friends-strip" role="list" aria-label="Материалы о друзьях">
               <li>
-                <a class="friend-card" href="./stories/seashell.html">
+                <a class="friend-card" data-card-marker href="./stories/seashell.html">
                   <img src="/assets/friends/seashell.webp" width="800" height="800" alt="" loading="lazy" decoding="async">
-                  <span>Ракушка, с которой можно помолчать</span>
+                  <span data-marker-title>Ракушка, с которой можно помолчать</span>
                 </a>
               </li>
               <li>
-                <a class="friend-card" href="./stories/stone.html">
+                <a class="friend-card" data-card-marker href="./stories/stone.html">
                   <img src="/assets/articles/stone-v2.webp" width="1254" height="1254" alt="" loading="lazy" decoding="async">
-                  <span>Знакомьтесь, это Лёша. Он камень</span>
+                  <span data-marker-title>Знакомьтесь, это Лёша. Он камень</span>
                 </a>
               </li>
               <li>
-                <a class="friend-card" href="./stories/sock.html">
+                <a class="friend-card" data-card-marker href="./stories/sock.html">
                   <img src="/assets/friends/sock.webp" width="800" height="800" alt="" loading="lazy" decoding="async">
-                  <span>Найди пару носку, у которого нет пары</span>
+                  <span data-marker-title>Найди пару носку, у которого нет пары</span>
                 </a>
               </li>
             </ul>

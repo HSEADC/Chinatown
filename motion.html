@@ -53,12 +53,12 @@
             <span class="time" id="time" aria-hidden="true">0,00 / 3,00 с</span>
           </div>
           <div class="scrub-row">
-            <button type="button" id="previous" class="step" aria-label="Предыдущий кадр">←</button>
+            <button type="button" id="previous" class="A_ArrowButton" aria-label="Предыдущий кадр">←</button>
             <div class="scrubber">
               <label for="frame">Рассмотреть по кадрам <output id="frame-label" for="frame">1 / 36</output></label>
               <input type="range" id="frame" min="0" max="35" step="1" value="0" aria-valuetext="Кадр 1 из 36">
             </div>
-            <button type="button" id="next" class="step" aria-label="Следующий кадр">→</button>
+            <button type="button" id="next" class="A_ArrowButton" aria-label="Следующий кадр">→</button>
           </div>
           <p id="status" class="status" role="status" aria-live="polite">Нажми «Оживить» или рассмотри кадры по одному.</p>
         </div>
@@ -79,6 +79,9 @@
         </div>
       </div>
     </section>
+    <div class="gallery-pick">
+      <!-- pick-entry -->
+    </div>
     <footer>
       <p>12 кадров/с <span>·</span> 3 секунды <span>·</span> 24 отдельные позы на растение</p>
       <p>Проба движения по V06: отдельные перелепленные позы и короткие выдержки. Без морфа и растяжения изображения.</p>

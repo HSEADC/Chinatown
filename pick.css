@@ -1,0 +1,140 @@
+.S_MaterialPicker {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  row-gap: clamp(1.75rem, 3vw, 3.5rem);
+  padding-block: clamp(2.5rem, 5vw, 6rem) clamp(3rem, 6vw, 7rem);
+}
+
+.M_PickerHeading { grid-column: 2 / -2; }
+.M_PickerHeading > .display-title {
+  font-size: clamp(2.5rem, 5.3vw, 5.5rem);
+  letter-spacing: -.045em;
+  line-height: .96;
+  text-wrap: balance;
+}
+
+.C_PickerModes { margin-block-start: 1.125rem; }
+
+.W_PickerWorkspace {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: start;
+}
+
+.W_PickerChoices { grid-column: 2 / 7; padding-inline-end: clamp(1.25rem, 4vw, 5rem); }
+.W_PickerResults { grid-column: 7 / -2; min-inline-size: 0; }
+.M_PickerResultsHeading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .75rem;
+  justify-content: space-between;
+  align-items: center;
+  margin-block-end: .625rem;
+}
+.M_PickerResultsHeading > h2 { font-size: clamp(1.375rem, 2.3vw, 2rem); }
+.C_PickerArrows { display: flex; gap: .5rem; }
+
+.C_PickerChoices { display: grid; gap: .75rem; list-style: none; padding: 0; }
+.M_PickerGroupLabel { margin-block: 0 .75rem; font-weight: 700; }
+.W_PickerChoices > nav + nav { margin-block-start: 1.5rem; }
+
+.A_PickerChoice {
+  --keyboard-control-fill: transparent;
+  display: block;
+  padding-block: .375rem .625rem;
+  margin-inline-start: -.07em;
+  font-size: clamp(1.625rem, 3.2vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.13;
+  letter-spacing: -.03em;
+  color: var(--ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.A_PickerChoice .card-marker path {
+  stroke: #b74734;
+  stroke-opacity: 1;
+}
+
+:root:not([data-card-markers]) .A_PickerChoice:is(:hover, :focus-visible, [data-marker-active]) {
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+@media (forced-colors: active) {
+  .A_PickerChoice[data-marker-active] {
+    text-decoration: underline;
+    text-underline-offset: .15em;
+  }
+}
+
+.W_PickerPanels > section + section { margin-block-start: 2rem; }
+.M_PickerPanelTitle { margin: 0 0 .75rem; font-size: 1.25rem; }
+.W_PickerPanels > section, #picker-results-title, #picker {
+  scroll-margin-block-start: calc(var(--site-masthead-size, var(--site-header-height)) + .75rem);
+}
+
+.C_MaterialCards.C_MaterialCards--picker { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.875rem, 1.7vw, 1.75rem); }
+.C_MaterialCards--picker > .O_MaterialCard { padding: clamp(1rem, 1.5vw, 1.5rem); }
+.C_MaterialCards--picker .O_MaterialCard__cover { inline-size: min(100%, 12rem); margin-inline: auto; }
+.C_MaterialCards--picker .M_CardText__title { font-size: clamp(1.25rem, 2vw, 1.75rem); }
+.C_MaterialCards--picker .M_CardText__summary { max-inline-size: 27ch; }
+
+.S_MaterialPicker[data-pick-ready] .C_MaterialCards--picker {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: min(82%, 25rem);
+  margin-inline: -.5rem;
+  padding: .5rem .5rem 1rem;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-padding-inline: .5rem;
+  scroll-snap-type: inline proximity;
+}
+
+.S_MaterialPicker[data-pick-ready] .C_MaterialCards--picker > li { scroll-snap-align: start; }
+/* Wait for the URL state before the browser requests the active covers. */
+:root[data-picker-loading] .C_MaterialCards--picker img { display: none; }
+
+.M_PickerBrowse { margin-block-start: .875rem; }
+
+@supports selector(:has(:target)) {
+  .S_MaterialPicker:not([data-pick-ready]):has([data-pick-panel]:target) [data-pick-panel]:not(:target),
+  .S_MaterialPicker:not([data-pick-ready]):not(:has([data-pick-panel]:target)) [data-pick-panel]:not(:first-child),
+  .S_MaterialPicker:not([data-pick-ready]):has([data-pick-panel="friend"]:target) [data-pick-choices="article"],
+  .S_MaterialPicker:not([data-pick-ready]):not(:has([data-pick-panel="friend"]:target)) [data-pick-choices="friend"] { display: none; }
+}
+
+.S_MaterialPicker[data-pick-ready] :is(.W_PickerChoices > nav, .W_PickerPanels > section) { margin-block-start: 0; }
+.S_MaterialPicker[data-pick-ready] :is(.M_PickerGroupLabel, .M_PickerPanelTitle), .A_PickerStatus {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.S_MaterialPicker [hidden] { display: none; }
+
+@media (width >= 60rem) {
+  .W_PickerPanels { --picker-card-height: clamp(24.5rem, 32vw, 26.5rem); }
+  .S_MaterialPicker[data-pick-ready] .C_MaterialCards--picker {
+    grid-auto-columns: min(57%, 25rem);
+  }
+  .S_MaterialPicker[data-pick-ready] .W_PickerPanels .O_MaterialCard {
+    min-block-size: var(--picker-card-height);
+  }
+  .C_MaterialCards--picker > .O_MaterialCard:not(:has(> img)) { display: grid; align-content: center; }
+}
+
+@media (width < 60rem) {
+  .M_PickerHeading, .W_PickerChoices, .W_PickerResults { grid-column: 1 / -1; }
+  .W_PickerWorkspace { row-gap: 2rem; }
+  .W_PickerChoices { padding-inline-end: 0; }
+  .C_PickerChoices { gap: .25rem; }
+  .C_MaterialCards.C_MaterialCards--picker { grid-template-columns: minmax(0, 1fr); }
+  .C_MaterialCards--picker .O_MaterialCard__cover { inline-size: min(100%, 11rem); }
+}

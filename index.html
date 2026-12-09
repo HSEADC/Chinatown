@@ -36,45 +36,7 @@
 
         <section class="S_Featured" aria-label="Избранные материалы">
           <div class="W_FeatureTrack" id="feature-track">
-            <article class="W_PaperSurface O_FeatureBanner" data-position="current">
-              <a data-card-marker class="O_FeatureBanner__link" href="./object-friend.html" aria-labelledby="feature-object-title" aria-describedby="feature-object-category">
-                <header class="O_FeatureBanner__heading">
-                  <h2 class="display-title" id="feature-object-title">Как вещь становится другом</h2>
-                  <p class="M_MaterialMeta"><span class="A_MarkerTag" id="feature-object-category">Подборки друзей</span><span>5 минут</span></p>
-                </header>
-                <p class="body-large O_FeatureBanner__intro">Почему один камень мы оставляем на дороге, а другой несём домой? Три истории о вещах, которым мы даём имена, придумываем характер и находим место рядом с собой.</p>
-                <img data-marker-cover class="A_MaterialCover O_FeatureBanner__cover"
-                  src="/assets/friends/sock.webp"
-                  srcset="/assets/home/sock-480.webp 480w, /assets/friends/sock.webp 800w, /assets/home/sock-1254.webp 1254w"
-                  sizes="(width < 39rem) 15rem, (max-width: 46rem) min(30rem, calc(100vw - 64px)), (width < 60rem) calc(33.333vw - 26.667px), calc(33.333vw - 16px - clamp(16px, 1.25vw, 24px))"
-                  width="1254" height="1254" alt="Синий пластилиновый носок рядом с жёлтой пуговицей" fetchpriority="high" draggable="false">
-                <span class="A_TextButton text-button home-card-link O_FeatureBanner__label">Читать больше</span>
-              </a>
-            </article>
-
-            <article class="W_PaperSurface O_FeatureBanner" data-position="next" aria-hidden="true">
-              <a data-card-marker class="O_FeatureBanner__link" href="./stories/seashell.html" aria-labelledby="feature-shell-title" aria-describedby="feature-shell-category" inert>
-                <header class="O_FeatureBanner__heading">
-                  <h2 class="display-title" id="feature-shell-title">Ракушка, с которой можно помолчать</h2>
-                  <p class="M_MaterialMeta"><span class="A_MarkerTag" id="feature-shell-category">Подборки друзей</span><span>Находки</span></p>
-                </header>
-                <p class="body-large O_FeatureBanner__intro">У ракушки на полке может быть своя история. Вспомни, откуда она у тебя, и найди ей место среди вещей, которые хочется держать рядом.</p>
-                <img data-marker-cover class="A_MaterialCover O_FeatureBanner__cover" src="/assets/friends/seashell.webp" width="800" height="800" alt="Розово-оранжевая ракушка из пластилина" decoding="async" draggable="false">
-                <span class="A_TextButton text-button home-card-link O_FeatureBanner__label">Читать больше</span>
-              </a>
-            </article>
-
-            <article class="W_PaperSurface O_FeatureBanner" data-position="previous" aria-hidden="true">
-              <a data-card-marker class="O_FeatureBanner__link" href="./stories/stone.html" aria-labelledby="feature-stone-title" aria-describedby="feature-stone-category" inert>
-                <header class="O_FeatureBanner__heading">
-                  <h2 class="display-title" id="feature-stone-title">Знакомьтесь, это Лёша. Он камень</h2>
-                  <p class="M_MaterialMeta"><span class="A_MarkerTag" id="feature-stone-category">Подборки друзей</span><span>Находки</span></p>
-                </header>
-                <p class="body-large O_FeatureBanner__intro">У камня с прогулки появляется имя, шарф и место на полке. Составляем ему короткую биографию.</p>
-                <img data-marker-cover class="A_MaterialCover O_FeatureBanner__cover" src="/assets/articles/stone-v2.webp" width="1254" height="1254" alt="Сине-серый пластилиновый камень Лёша в коралловом шарфе" loading="lazy" decoding="async" draggable="false">
-                <span class="A_TextButton text-button home-card-link O_FeatureBanner__label">Читать больше</span>
-              </a>
-            </article>
+            <!-- home-banners -->
           </div>
 
           <div class="C_FeatureControls" role="group" aria-label="Перелистывание материалов" hidden>
@@ -84,89 +46,55 @@
           <p class="home-visually-hidden" role="status" id="feature-status"></p>
         </section>
 
-        <!-- home-situations -->
+        <section class="S_HomeQuick" aria-labelledby="home-situations-title">
+          <h2 class="home-visually-hidden" id="home-situations-title">Когда хочется общения</h2>
+          <!-- home-situations -->
+        </section>
 
-        <div class="W_QuoteSpread">
-          <figure class="O_Quote" id="frog-quote" data-paper-settle>
-            <blockquote><p><span class="O_Quote__open" aria-hidden="true">«</span>Если запнёшься на&nbsp;полуслове, она <span class="O_Quote__last">подождёт<span class="O_Quote__close" aria-hidden="true">»</span></span></p></blockquote>
-            <figcaption><a class="A_TextButton text-button home-card-link" href="./stories/frog.html">Лягушка для важных разговоров</a></figcaption>
-          </figure>
-        </div>
+        <section class="S_MaterialRail S_MaterialRail--home" aria-labelledby="home-friends-title">
+          <!-- home-friends-rail -->
+        </section>
 
-        <!-- home-companions -->
-
-        <section class="S_MaterialFeed S_MaterialFeed--continued" aria-label="Ещё материалы">
-          <article data-card-marker class="O_EditorialCard" data-paper-settle>
-            <img data-marker-cover class="A_MaterialCover O_EditorialCard__cover" src="/assets/home/tea.webp" width="900" height="900" alt="Бирюзовая чашка с чаем на красном блюдце рядом с пустым сиреневым блюдцем" loading="lazy" decoding="async">
-            <div class="O_EditorialCard__text O_EditorialCard__text--feature">
-              <header class="O_EditorialCard__heading">
-                <h2 class="display-title">Пригласи невидимого друга на чай</h2>
-                <p class="M_MaterialMeta"><span class="A_MarkerTag" data-marker-tone="rose">О дружбе</span><span>Идея на вечер</span></p>
-                <p class="O_EditorialCard__intro">Поставь на стол два блюдца. На одном будет твой чай, а второе подождёт гостя. Пока чай остывает, придумай, о чём вы поговорите.</p>
-              </header>
-              <a data-card-marker-link class="A_TextButton text-button home-card-link" href="./stories/invisible-tea.html" aria-label="Читать больше о чаепитии с невидимым другом">Читать больше</a>
+        <section class="S_HomeEvening" aria-labelledby="home-evening-title">
+          <div class="M_SectionHeading">
+            <h2 class="display-title" id="home-evening-title">Идеи на вечер</h2>
+            <div class="C_TextActions">
+              <a class="A_TextButton text-button" href="./articles.html">Все статьи</a>
             </div>
-            <span class="home-ink home-ink--was-here marker-note">
-              <img src="./graphics/markers/note-was-here.svg" width="194" height="21" alt="" decoding="async">
-              <span class="marker-note__text">Тут кто-то был</span>
-            </span>
-          </article>
-          <article data-card-marker class="O_EditorialCard O_EditorialCard--reverse">
-            <img data-marker-cover class="A_MaterialCover O_EditorialCard__cover" src="/assets/editorial/key.webp" width="800" height="800" alt="Пластилиновый ключ с бирюзовой головкой" loading="lazy" decoding="async">
-            <div class="O_EditorialCard__text">
-              <h2 class="home-visually-hidden">Что осталось в карманах старого пальто</h2>
-              <p class="body-large O_EditorialCard__excerpt">Карман старого пальто похож на ящик, о котором забыли. Ключ, пуговица или старый билет могут вернуть к вполне конкретному утру или дороге домой.</p>
-              <a data-card-marker-link class="A_TextButton text-button home-card-link" href="./stories/coat-pockets.html" aria-label="Читать больше о находках в карманах старого пальто">Читать больше</a>
+          </div>
+          <!-- home-evening -->
+        </section>
+
+        <section class="S_HomePicker O_PickerEntry" id="home-picker" aria-labelledby="home-picker-title">
+          <div class="O_PickerEntry__art" aria-hidden="true">
+            <picture>
+              <source media="(width < 40rem)" srcset="/assets/home/picker-circle-v2-poster-640.webp">
+              <img src="/assets/home/picker-circle-v2-poster-960.webp"
+                sizes="auto, 72rem" width="960" height="960" alt="" loading="lazy" decoding="async">
+            </picture>
+            <video width="960" height="960" muted loop playsinline preload="none" tabindex="-1"
+              data-webm="./assets/home/picker-circle-v2-loop-960.webm" data-mp4="./assets/home/picker-circle-v2-loop-960.mp4"
+              data-mobile-webm="./assets/home/picker-circle-v2-loop-640.webm" data-mobile-mp4="./assets/home/picker-circle-v2-loop-640.mp4"></video>
+          </div>
+          <div class="O_PickerEntry__copy">
+            <h2 class="display-title" id="home-picker-title">Что тебе <span class="O_PickerEntry__question"><span class="marker-underline">сейчас хочется?</span></span></h2>
+            <p class="body-large">Выбери ситуацию — найдём статью или друга</p>
+            <a class="A_TextButton text-button" data-pick-entry href="./pick.html">Подобрать по ситуации</a>
+          </div>
+        </section>
+
+        <section class="S_HomeMore" aria-labelledby="home-more-title">
+          <div class="M_SectionHeading">
+            <h2 class="display-title" id="home-more-title">Ещё статьи</h2>
+            <div class="C_TextActions">
+              <a class="A_TextButton text-button" href="./articles.html">Все статьи</a>
             </div>
-            <span class="home-ink home-ink--seen marker-note">
-              <img src="./graphics/markers/note-seen.svg" width="158" height="29" alt="" decoding="async">
-              <span class="marker-note__text">Видели?</span>
-            </span>
-          </article>
-
-
-          <article data-card-marker class="O_EditorialCard O_EditorialCard--compact">
-            <img data-marker-cover class="A_MaterialCover O_EditorialCard__cover" src="/assets/articles/letter.webp" width="720" height="720" alt="Зелёный пластилиновый конверт с сиреневым письмом" loading="lazy" decoding="async">
-            <h2 class="display-title O_EditorialCard__text O_EditorialCard__title">
-              <a data-card-marker-link href="./stories/letter.html">Письмо воображаемому другу</a>
-            </h2>
-            <span class="home-ink home-ink--figures" aria-hidden="true">
-              <img src="./graphics/markers/trace-figures.svg" width="132" height="87" alt="" decoding="async">
-            </span>
-          </article>
-
-          <article data-card-marker class="O_EditorialCard O_EditorialCard--compact O_EditorialCard--offset">
-            <img data-marker-cover class="A_MaterialCover O_EditorialCard__cover" src="/assets/editorial/weekend.webp" width="800" height="800" alt="" loading="lazy" decoding="async">
-            <h2 class="display-title O_EditorialCard__text O_EditorialCard__title">
-              <a data-card-marker-link href="./stories/weekend.html">Отдам друга на выходные</a>
-            </h2>
-          </article>
-
-          <article data-card-marker class="O_EditorialCard O_EditorialCard--wide" data-paper-settle>
-            <img data-marker-cover class="A_MaterialCover O_EditorialCard__cover" src="/assets/articles/sculpture.webp" width="720" height="720" alt="Пластилиновая фигурка рядом с заготовкой" loading="lazy" decoding="async">
-            <div class="O_EditorialCard__text O_EditorialCard__text--feature">
-              <header class="O_EditorialCard__heading">
-                <h2 class="display-title">Слепи себе кого-нибудь</h2>
-                <p class="M_MaterialMeta"><span>Своими руками</span></p>
-                <p class="O_EditorialCard__intro">Начни с одного куска пластилина. Прежде чем добавлять детали, реши, как фигурка держит вес и куда будто бы собирается двинуться.</p>
-              </header>
-              <a data-card-marker-link class="A_TextButton text-button home-card-link" href="./stories/sculpture.html" aria-label="Читать больше о лепке фигурки">Читать больше</a>
-            </div>
-          </article>
-
-          <article data-card-marker class="O_EditorialCard O_EditorialCard--reverse O_EditorialCard--closing">
-            <img data-marker-cover class="A_MaterialCover O_EditorialCard__cover" src="/assets/articles/shadow.webp" width="960" height="640" alt="Пластилиновый человек и его фиолетовая тень" loading="lazy" decoding="async">
-            <h2 class="display-title O_EditorialCard__text O_EditorialCard__title">
-              <a data-card-marker-link href="./stories/shadow.html">Собеседник из тени</a>
-            </h2>
-            <span class="home-ink home-ink--we-are-here marker-note">
-              <img src="./graphics/markers/note-we-are-here.svg" width="180" height="31" alt="" decoding="async">
-              <span class="marker-note__text">Мы здесь</span>
-            </span>
-          </article>
+          </div>
+          <!-- home-more -->
         </section>
       </main>
 
+      <!-- home-material-templates -->
       <!-- site-footer -->
     </div>
   </body>

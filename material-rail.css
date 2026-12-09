@@ -1,0 +1,71 @@
+.S_MaterialRail {
+  --rail-inset: clamp(.875rem, 1.25vw, 1.5rem);
+  --rail-title-offset: calc(100% / 6);
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  min-inline-size: 0;
+}
+
+.S_MaterialRail--home { margin-block-start: clamp(3rem, 5vw, 6rem); }
+
+.M_MaterialRailHeading {
+  grid-column: 3 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+}
+
+@media (width > 46rem) {
+  .S_MaterialRail--home .M_MaterialRailHeading { grid-column: 3 / 11; }
+}
+
+.W_MaterialRailTrack {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: max(14rem, calc((100% - var(--rail-inset)) * .3));
+  align-items: start;
+  gap: var(--rail-inset);
+  margin-block-start: calc(var(--rail-inset) - .5rem);
+  margin-inline: calc(-1 * var(--page-gutter-start)) calc(-1 * var(--page-gutter-end));
+  padding-block: .5rem 1rem;
+  /* Align the first title to the section heading while the rail reaches the edges. */
+  padding-inline: calc(var(--page-gutter-start) + var(--rail-title-offset) - var(--rail-inset)) var(--page-gutter-end);
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-padding-inline: var(--page-gutter-start) var(--page-gutter-end);
+  scrollbar-width: none;
+}
+
+.W_MaterialRailTrack::-webkit-scrollbar { display: none; }
+.W_MaterialRailTrack > li { aspect-ratio: 468 / 454; min-inline-size: 0; }
+
+.O_MaterialRailCard {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  row-gap: .375rem;
+  block-size: 100%;
+  padding: var(--rail-inset);
+  text-decoration: none;
+}
+
+.O_MaterialRailCard .display-title { margin: 0; line-height: 1.125; }
+
+.O_MaterialRailCard .O_MaterialRailCard__cover {
+  justify-self: center;
+  inline-size: auto;
+  max-inline-size: 100%;
+  block-size: 100%;
+}
+
+.O_MaterialRailCard__summary { align-self: start; max-inline-size: 31ch; font-size: 1.125rem; line-height: 1.35; }
+
+@media (width <= 46rem) {
+  .S_MaterialRail { --rail-title-offset: 0px; }
+  .M_MaterialRailHeading { grid-column: 1 / -1; }
+  .W_MaterialRailTrack { grid-auto-columns: min(82%, 22rem); }
+}

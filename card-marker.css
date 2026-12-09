@@ -1,8 +1,17 @@
-[data-card-marker] { position: relative; isolation: isolate; }
+:is([data-card-marker], [data-control-marker]) { position: relative; isolation: isolate; }
 
-[data-marker-cover] { position: relative; z-index: 1; }
+:where(.S_SiteHeader > a:not(.text-button), .C_PrimaryNavigation > a) {
+  position: relative;
+  isolation: isolate;
+}
 
-[data-card-marker-link]::after {
+@media (forced-colors: none) {
+  :root[data-card-markers] :is(.S_SiteHeader > a:not(.text-button), .C_PrimaryNavigation > a):has(> .card-marker path) {
+    text-decoration: none;
+  }
+}
+
+[data-card-marker-link]:not(.O_FeatureBanner__link, .C_MaterialCards:not(.C_MaterialCards--picker) a)::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -14,7 +23,7 @@
   inset: 0;
   inline-size: 100%;
   block-size: 100%;
-  z-index: 0;
+  z-index: -1;
   overflow: visible;
   pointer-events: none;
 }
@@ -22,16 +31,25 @@
 .card-marker path {
   fill: none;
   stroke: #d84b3f;
+  stroke-opacity: .55;
   stroke-linecap: square;
   stroke-dasharray: 1 1;
 }
 
 .card-marker-definitions { position: absolute; pointer-events: none; }
 
-@media (forced-colors: none) {
-  a[data-marker-focus]:focus-visible { outline: none; }
+:root:not([data-card-markers]) [data-control-marker]:is(:hover, :focus-visible, :has(input:focus-visible), [aria-expanded="true"]) > [data-marker-title] {
+  text-decoration: underline;
+}
+:root:not([data-card-markers]) label[data-control-marker]:has(input:checked) > [data-marker-title] {
+  outline: 1px solid currentColor;
+  outline-offset: 3px;
 }
 
 @media (forced-colors: active) {
   .card-marker { display: none; }
+  :is(a[data-card-marker], a[data-card-marker-link]):is(:hover, :focus-visible) { text-decoration: underline; }
+  [data-control-marker]:is(:hover, :focus-visible, :has(input:focus-visible), [aria-expanded="true"]) > [data-marker-title] { text-decoration: underline; }
+  label[data-control-marker]:has(input:checked) > [data-marker-title] { outline: 1px solid currentColor; outline-offset: 3px; }
+  :is(.S_SiteHeader > a:not(.text-button), .C_PrimaryNavigation > a):is(:hover, :focus-visible) { text-decoration: underline; }
 }

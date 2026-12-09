@@ -1,5 +1,9 @@
-/** Mount the decorative loop. Until it can actually play, the image is visible. */
 export function mountThicketWall(wall) {
+  return mountDecorativeLoop(wall, { measureMasthead: true });
+}
+
+/** Hold the still image until a frame is ready. */
+export function mountDecorativeLoop(wall, { button, formats, preloadAhead = 0, afterImage, measureMasthead = false } = {}) {
   const video = wall.querySelector('video');
   if (!video) return () => {};
 
@@ -7,13 +11,15 @@ export function mountThicketWall(wall) {
   const win = doc.defaultView;
   const motion = win.matchMedia('(prefers-reduced-motion: reduce)');
   const connection = win.navigator.connection;
-  const header = doc.querySelector('.S_SiteHeader');
-  const sources = [
+  const header = measureMasthead ? doc.querySelector('.S_SiteHeader') : null;
+  const sources = (formats ?? [
     { src: video.dataset.webm, type: 'video/webm; codecs="vp9"' },
     { src: video.dataset.mp4, type: 'video/mp4' },
-  ].filter(({ src, type }) => src && video.canPlayType(type));
+  ]).filter(({ src, type }) => src && video.canPlayType(type));
 
   let inView = false;
+  let nearby = false;
+  let userPaused = false;
   let sourceIndex = 0;
   let loadedIndex = -1;
   let generation = 0;
@@ -28,7 +34,10 @@ export function mountThicketWall(wall) {
   video.defaultMuted = true;
 
   const staticOnly = () => motion.matches || connection?.saveData === true;
-  const canRun = () => !destroyed && !suspended && inView && !doc.hidden && !staticOnly() && !blocked && !failed;
+  const available = () => !staticOnly() && !blocked && !failed;
+  const canLoad = () => !destroyed && !suspended && !doc.hidden && available() && !userPaused
+    && (!afterImage || afterImage.complete);
+  const canRun = () => inView && canLoad();
   const setState = (state) => { wall.dataset.state = state; };
 
   function pause() {
@@ -66,7 +75,6 @@ export function mountThicketWall(wall) {
       if (attempt !== generation) return;
       playPending = false;
       if (!canRun()) { pause(); return; }
-      if (!video.paused) setState('playing');
     }).catch((error) => {
       if (attempt !== generation) return;
       playPending = false;
@@ -76,24 +84,23 @@ export function mountThicketWall(wall) {
       // poster or trigger speculative loading of the other format.
       if (error.name === 'AbortError') return;
       blocked = true;
-      releaseSource();
-      setState('blocked');
+      sync();
     });
   }
 
   function sync() {
     if (destroyed) return;
-    if (staticOnly() || blocked || failed) {
+    if (button) button.hidden = !available() || (loadedIndex < 0 && !inView);
+    if (!available()) {
       releaseSource();
       setState(blocked ? 'blocked' : failed ? 'error' : 'poster');
       return;
     }
     if (!canRun()) {
-      pause();
+      if (playPending || !video.paused) pause();
       if (wall.dataset.state === 'playing') setState('paused');
-      return;
     }
-    if (loadedIndex !== sourceIndex) {
+    if (loadedIndex !== sourceIndex && (inView || nearby) && canLoad()) {
       loadedIndex = sourceIndex;
       setState('loading');
       video.preload = 'auto';
@@ -102,7 +109,7 @@ export function mountThicketWall(wall) {
       video.src = sources[sourceIndex].src;
       video.load();
     }
-    play();
+    if (canRun()) play();
   }
 
   function onError() {
@@ -110,8 +117,22 @@ export function mountThicketWall(wall) {
   }
 
   function onPlaying() {
-    if (canRun()) setState('playing');
-    else pause();
+    if (!canRun()) { pause(); return; }
+    const attempt = generation;
+    const reveal = () => {
+      if (attempt === generation && canRun() && !video.paused) setState('playing');
+    };
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(reveal);
+    else reveal();
+  }
+
+  function onToggle() {
+    userPaused = !userPaused;
+    button.toggleAttribute('data-paused', userPaused);
+    const label = userPaused ? 'Продолжить анимацию' : 'Приостановить анимацию';
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    sync();
   }
 
   function measureHeader() {
@@ -121,16 +142,22 @@ export function mountThicketWall(wall) {
   function measureVisibility() {
     const rect = wall.getBoundingClientRect();
     inView = rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < win.innerHeight && rect.right > 0 && rect.left < win.innerWidth;
+    nearby = preloadAhead > 0 && rect.width > 0 && rect.height > 0
+      && rect.bottom > -preloadAhead && rect.top < win.innerHeight + preloadAhead;
     sync();
   }
 
-  function onPageHide() { suspended = true; pause(); }
+  function onPageHide() { suspended = true; sync(); }
   function onPageShow() { suspended = false; sync(); }
 
   const intersection = win.IntersectionObserver ? new win.IntersectionObserver((entries) => {
     inView = entries.some((entry) => entry.isIntersecting && entry.intersectionRatio > 0);
     sync();
   }, { threshold: 0 }) : null;
+  const preloader = intersection && preloadAhead ? new win.IntersectionObserver(([entry]) => {
+    nearby = entry.isIntersecting;
+    sync();
+  }, { rootMargin: `${preloadAhead}px 0px` }) : null;
   const resize = win.ResizeObserver && header ? new win.ResizeObserver(measureHeader) : null;
 
   video.addEventListener('error', onError);
@@ -140,7 +167,10 @@ export function mountThicketWall(wall) {
   connection?.addEventListener('change', sync);
   win.addEventListener('pagehide', onPageHide);
   win.addEventListener('pageshow', onPageShow);
-  win.addEventListener('resize', measureHeader);
+  afterImage?.addEventListener('load', sync);
+  afterImage?.addEventListener('error', sync);
+  if (header) win.addEventListener('resize', measureHeader);
+  button?.addEventListener('click', onToggle);
   measureHeader();
   resize?.observe(header);
 
@@ -150,12 +180,14 @@ export function mountThicketWall(wall) {
     win.addEventListener('resize', measureVisibility);
     measureVisibility();
   }
+  preloader?.observe(wall);
 
   return () => {
     destroyed = true;
     releaseSource();
     setState('poster');
     intersection?.disconnect();
+    preloader?.disconnect();
     resize?.disconnect();
     video.removeEventListener('error', onError);
     video.removeEventListener('playing', onPlaying);
@@ -164,6 +196,9 @@ export function mountThicketWall(wall) {
     connection?.removeEventListener('change', sync);
     win.removeEventListener('pagehide', onPageHide);
     win.removeEventListener('pageshow', onPageShow);
+    afterImage?.removeEventListener('load', sync);
+    afterImage?.removeEventListener('error', sync);
+    button?.removeEventListener('click', onToggle);
     win.removeEventListener('resize', measureHeader);
     win.removeEventListener('scroll', measureVisibility);
     win.removeEventListener('resize', measureVisibility);

@@ -62,18 +62,6 @@
   touch-action: manipulation;
 }
 
-.passer__trigger:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
-  box-shadow: 0 0 0 3px var(--paper);
-}
-
-.passer__name {
-  padding: .375rem .625rem;
-  background: var(--paper);
-  border: 1px solid currentColor;
-}
-
 .passer__pose {
   display: block;
   inline-size: 100%;
@@ -85,7 +73,7 @@
   display: block;
   inline-size: 400%;
   max-inline-size: none;
-  block-size: 100%;
+  block-size: 200%;
 }
 
 .passer__message {
@@ -109,27 +97,12 @@
 .passer__message p { margin: 0; }
 
 .passer__message a {
-  display: inline-flex;
-  align-items: center;
-  gap: .375rem;
-  min-block-size: 44px;
-  padding: var(--control-padding);
-  margin-inline-start: calc(-1 * var(--control-padding));
+  margin-block-start: .5rem;
 }
 
 .passer__close {
   position: absolute;
-  inset: .125rem .125rem auto auto;
-  inline-size: 48px;
-  block-size: 48px;
-  padding: var(--control-padding);
-  background: transparent;
-  border: 0;
-  color: inherit;
-  font: inherit;
-  font-size: 1.375rem;
-  line-height: 1;
-  cursor: pointer;
+  inset: .25rem .25rem auto auto;
 }
 
 @media (prefers-reduced-motion: no-preference) {

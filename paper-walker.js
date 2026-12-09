@@ -1,136 +1,102 @@
-import { overlaps } from './paper-space.js';
-
 const strideRatio = 38 / 160;
 
 export function makePaperWalker(layer, motion) {
   const art = document.querySelector('#paper-walker-art');
-  const quote = layer.parentElement.querySelector('.O_Quote');
+  const paper = layer.parentElement;
+  const frog = paper.querySelector('#frog-quote');
+  const rail = frog?.closest('.S_MaterialRail');
+  const evening = paper.querySelector('.S_HomeEvening');
   const requested = new URLSearchParams(location.search).get('passer');
-  const preview = requested === 'caterpillar';
-  if (!art || !quote || !('IntersectionObserver' in window) || motion.matches
-    || (requested && !preview) || (!preview && navigator.connection?.saveData)) return null;
+  const frogPreview = requested === 'caterpillar' && location.hash === '#frog-quote';
+  const footer = paper.parentElement.querySelector('.S_SiteFooter');
+  if (!art || !('IntersectionObserver' in window) || (requested && requested !== 'caterpillar')
+    || (frogPreview ? !rail || !evening : !footer)) return null;
 
-  let track;
-  let visible = false;
-  let used = false;
-  let timer;
-  let loading = false;
-
-  function removeTrack() {
-    clearTimeout(timer);
-    timer = undefined;
-    observer.disconnect();
-    track?.remove();
-    track = undefined;
-    visible = false;
-    layer.dispatchEvent(new Event('paper-caterpillar-change'));
+  const track = document.createElement('div');
+  const stride = document.createElement('div');
+  const sprite = document.createElement('div');
+  track.className = 'paper-walker';
+  track.setAttribute('aria-hidden', 'true');
+  stride.className = 'paper-walker__stride';
+  sprite.className = 'paper-walker__sprite';
+  stride.append(sprite);
+  track.append(stride);
+  if (frogPreview) layer.append(track);
+  else {
+    track.classList.add('paper-walker--footer');
+    footer.append(track);
   }
+  const trigger = frogPreview ? frog : track;
 
-  function release() {
-    removeTrack();
-    document.removeEventListener('visibilitychange', sync);
-    motion.removeEventListener('change', stopForReducedMotion);
-  }
-
-  function stopForReducedMotion() {
-    if (!motion.matches) return;
-    used = true;
-    release();
-  }
-
-  async function start() {
-    timer = undefined;
-    if (!track || !visible || document.hidden || motion.matches || used || loading) return;
-
-    loading = true;
-    const activeTrack = track;
-    const sprite = activeTrack.querySelector('.paper-walker__sprite');
-    let image = sprite.querySelector('img');
-    if (!image) {
-      image = art.content.querySelector('img').cloneNode();
-      sprite.append(image);
-    }
-
-    const ready = await image.decode().then(() => true, () => false);
-    loading = false;
-    if (track !== activeTrack) {
-      sync();
-      return;
-    }
-    if (!ready) {
-      used = true;
-      release();
-      return;
-    }
-    if (!visible || document.hidden || motion.matches) return;
-    used = true;
-    track.dataset.walking = '';
-  }
+  const inView = new Set();
+  let completed = false;
+  let ready = false;
+  let failed = false;
 
   function sync() {
-    if (!track) return;
-    const active = visible && !document.hidden && !motion.matches;
+    const active = inView.has(trigger) && inView.has(track) && !completed && !failed && !document.hidden && !motion.matches
+      && !document.documentElement.dataset.pageTransition;
     const wasActive = track.dataset.inView === 'true';
     track.dataset.inView = String(active);
-    if (!active) {
-      clearTimeout(timer);
-      timer = undefined;
-    } else if (!used && !timer && !loading) {
-      timer = setTimeout(start, preview ? 250 : 850);
+
+    if (active && !sprite.firstElementChild) {
+      const image = document.importNode(art.content.querySelector('img'), true);
+      sprite.append(image);
+      image.decode().then(() => { ready = true; }, () => { failed = true; }).then(sync);
     }
-    if (wasActive !== active) layer.dispatchEvent(new Event('paper-caterpillar-change'));
+    if (active && ready) track.dataset.walking = '';
+    if (active !== wasActive) layer.dispatchEvent(new Event('paper-caterpillar-change'));
   }
 
-  const observer = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting && entry.intersectionRatio >= .65;
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting, intersectionRatio } of entries) {
+      if (isIntersecting && intersectionRatio >= .35) inView.add(target);
+      else inView.delete(target);
+      if (target === trigger && !isIntersecting) completed = false;
+    }
     sync();
-  }, {
-    threshold: .65,
-    rootMargin: preview ? '0px' : `-${Math.round(innerHeight * .17)}px 0px`,
+  }, { threshold: [0, .35] });
+  if (frogPreview) observer.observe(frog);
+  observer.observe(track);
+
+  track.addEventListener('animationend', (event) => {
+    if (event.animationName !== 'paper-walker-crossing') return;
+    completed = true;
+    delete track.dataset.walking;
+    sync();
   });
-
   document.addEventListener('visibilitychange', sync);
-  motion.addEventListener('change', stopForReducedMotion);
+  document.addEventListener('page-transition-end', sync);
+  motion.addEventListener('change', sync);
 
-  return function place({ top, width, height }, obstacles) {
-    if (used && !track) return;
+  function setStride(size, width) {
+    const step = size * strideRatio;
+    track.style.setProperty('--paper-walker-stride', `${step}px`);
+    track.style.setProperty('--paper-walker-strides', Math.ceil((width + size) / step));
+  }
 
-    // The quote occupies its own row, so the walker can cross the type and reach both edges.
-    const text = quote.querySelector('blockquote').getBoundingClientRect();
-    const size = Math.min(width * (width < 700 ? .56 : .31), 446, (quote.offsetHeight - 24) * 2);
-    const y1 = text.top - top + (text.height - size / 2) / 2;
-    const y2 = y1 + size / 2;
-    const path = { x1: 0, x2: width, y1, y2 };
-    if (size < 120 || y1 < 0 || y2 > height || obstacles.some((obstacle) => overlaps(obstacle, path))) {
-      if (track) removeTrack();
-      return;
-    }
+  if (!frogPreview) {
+    const measure = () => {
+      const { width, height } = track.getBoundingClientRect();
+      if (height) setStride(height * 2, width);
+    };
+    if ('ResizeObserver' in window) new ResizeObserver(measure).observe(track);
+    else addEventListener('resize', measure, { passive: true });
+    measure();
+    return null;
+  }
 
-    if (!track) {
-      track = document.createElement('div');
-      track.className = 'paper-walker';
-      track.setAttribute('aria-hidden', 'true');
-      const stride = document.createElement('div');
-      stride.className = 'paper-walker__stride';
-      const sprite = document.createElement('div');
-      sprite.className = 'paper-walker__sprite';
-      stride.append(sprite);
-      track.append(stride);
-      track.addEventListener('animationend', (event) => {
-        if (event.animationName === 'paper-walker-crossing') release();
-      });
-      layer.append(track);
-      observer.observe(track);
-    }
+  return function place({ top, width }) {
+    const start = rail.getBoundingClientRect().bottom - top + 4;
+    const end = evening.getBoundingClientRect().top - top - 4;
+    const size = Math.max(0, Math.min(112, (end - start) * 2));
+    const y1 = (start + end - size / 2) / 2;
 
-    const stride = size * strideRatio;
-    const strides = Math.ceil((width + size) / stride);
-    track.style.left = '0';
+    track.hidden = size < 24;
+    if (track.hidden) return;
     track.style.top = `${y1}px`;
-    track.style.width = `${width}px`;
     track.style.setProperty('--paper-walker-size', `${size}px`);
-    track.style.setProperty('--paper-walker-stride', `${stride}px`);
-    track.style.setProperty('--paper-walker-strides', strides);
-    return path;
+    setStride(size, width);
+    return { x1: 0, x2: width, y1, y2: y1 + size / 2 };
   };
 }

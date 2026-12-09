@@ -1,0 +1,141 @@
+.S_HeaderSearch {
+  --search-header-height: var(--site-masthead-size, var(--site-header-height));
+  --search-panel-space: max(0px, calc(var(--header-search-viewport, 100dvh) - var(--search-header-height)));
+  position: fixed;
+  z-index: 4;
+  inset: var(--search-header-height) 0 auto;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  block-size: var(--search-panel-space);
+  overflow: clip;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.S_HeaderSearch[hidden],
+.S_HeaderSearch [hidden] { display: none; }
+
+.header-search-visually-hidden,
+.A_HeaderSearchOption > input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.O_HeaderSearchForm {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-content: start;
+  max-block-size: min(100%, max(8rem, calc(var(--search-panel-space) * .75)));
+  padding: .875rem var(--header-gutter-end) .75rem var(--header-gutter-start);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: var(--paper-shadow-card);
+  pointer-events: auto;
+}
+
+.O_HeaderSearchForm > * { grid-column: 3 / 11; }
+
+.M_HeaderSearchQuery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .75rem;
+}
+.M_HeaderSearchField { position: relative; display: grid; }
+.M_HeaderSearchField > .A_SearchInput:focus-visible { box-shadow: none; }
+.M_HeaderSearchField:has(.A_HeaderSearchClear:not([hidden])) > input { padding-inline-end: 3.125rem; }
+.M_HeaderSearchField > .A_HeaderSearchClear {
+  position: absolute;
+  inset: 2px 2px 2px auto;
+  min-block-size: auto;
+}
+.M_HeaderSearchField > .A_HeaderSearchClear:focus-visible { outline-offset: -3px; }
+
+@media (forced-colors: none) {
+  .M_HeaderSearchField > .A_HeaderSearchClear:focus-visible { outline-color: var(--paper); }
+}
+
+.C_HeaderSearchScopes,
+.C_HeaderSearchTags {
+  display: flex;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.C_HeaderSearchScopes { margin-block-start: .25rem; }
+.C_HeaderSearchTagGroup { display: contents; }
+
+[data-search-scope="friend"] [data-header-tag-scope="article"],
+[data-search-scope="article"] [data-header-tag-scope="friend"] { display: none; }
+
+.A_HeaderSearchOption {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  max-inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: .5rem var(--control-padding);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.A_HeaderSearchOption > span { overflow-wrap: anywhere; }
+.C_HeaderSearchScopes .A_HeaderSearchOption { text-transform: uppercase; }
+:where(.S_HeaderSearch, .S_SiteHeader) [data-control-marker] .card-marker path {
+  stroke: #b74734;
+  stroke-opacity: 1;
+}
+
+.S_HeaderSearchResults {
+  grid-row: 2;
+  min-block-size: 0;
+  padding: clamp(1rem, 2vw, 2rem) var(--header-gutter-end) clamp(1.5rem, 3vw, 3rem) var(--header-gutter-start);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  box-shadow: var(--paper-shadow-banner);
+  pointer-events: auto;
+}
+.A_HeaderSearchStatus { margin-block-end: 1rem; }
+
+@media (width < 60rem) {
+  .O_HeaderSearchForm > * { grid-column: 1 / -1; }
+}
+
+.S_HeaderSearch:not([data-open]) > .O_HeaderSearchForm {
+  clip-path: inset(0 -8px 100%);
+  translate: 0 -.875rem;
+}
+
+.S_HeaderSearch[data-open] > .O_HeaderSearchForm { clip-path: inset(0 -8px -12px); }
+
+.S_HeaderSearchResults {
+  opacity: 0;
+  translate: 0 clamp(1rem, 7vh, 4.5rem);
+}
+.S_HeaderSearch[data-open] > .S_HeaderSearchResults[data-visible] {
+  opacity: 1;
+  translate: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .O_HeaderSearchForm {
+    transition: clip-path var(--motion-header-time) var(--motion-paper),
+      translate var(--motion-header-time) var(--motion-paper);
+  }
+  .S_HeaderSearch[data-open] > .O_HeaderSearchForm { transition-duration: 280ms; }
+  .S_HeaderSearchResults {
+    transition: opacity var(--motion-header-time) var(--motion-paper),
+      translate var(--motion-header-time) var(--motion-paper);
+  }
+  .S_HeaderSearch[data-open] > .S_HeaderSearchResults { transition-duration: 260ms; }
+}
