@@ -47,7 +47,7 @@ function renderRelated(related, base, isArticle) {
   const cards = related.map((slug) => {
     const next = bySlug.get(slug);
     const cover = next.cover
-      ? `<img src="/assets/${next.cover[0]}"${imageSources(next.cover, '(max-width: 46rem) 50vw, 22vw')} width="${next.cover[1]}" height="${next.cover[2]}" alt="" loading="lazy" decoding="async">`
+      ? `<img src="/assets/${next.cover[0]}"${isArticle ? imageSources(next.cover, '(max-width: 46rem) 50vw, 22vw') : ''} width="${next.cover[1]}" height="${next.cover[2]}" alt="" loading="lazy" decoding="async">`
       : '';
     return `            <li><a class="friend-card" href="${base}${pathFor(next)}">
               ${cover}
