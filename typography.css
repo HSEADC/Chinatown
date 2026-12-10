@@ -23,8 +23,9 @@
   font-style: normal;
   line-height: calc(4 / 3);
   letter-spacing: -.06em;
-  text-align: start;
+  text-align: justify;
   text-wrap: pretty;
+  hyphens: auto;
   overflow-wrap: anywhere;
 }
 

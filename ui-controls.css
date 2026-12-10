@@ -4,6 +4,7 @@
 
 :is(.A_TextButton, .text-button, .A_IconButton, .A_ArrowButton, .A_HeaderSearchClear) {
   position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -37,12 +38,14 @@
 :where(.text-button, .A_IconButton) img { filter: brightness(0) invert(1); }
 
 @media (hover: hover) {
-  :is(.A_TextButton, .text-button, .A_IconButton, .A_ArrowButton, .A_HeaderSearchClear):hover:not(:disabled),
-  a:hover > .text-button { background-color: #262626; }
+  :where(:root:not([data-card-markers])) :is(.A_TextButton, .text-button, .A_IconButton, .A_ArrowButton, .A_HeaderSearchClear):where(:hover:not(:disabled)) {
+    outline: 2px solid #d84b3f;
+    outline-offset: 3px;
+  }
 }
 
 :is(.A_TextButton, .text-button, .A_IconButton, .A_ArrowButton, .A_HeaderSearchClear):is(:active, [aria-expanded="true"], [aria-pressed="true"], [aria-current]:not([aria-current="false"])) {
-  background-color: #393939;
+  background-color: var(--text-button-state-background, #393939);
 }
 
 :is(.A_TextButton, .text-button, .A_IconButton, .A_ArrowButton, .A_HeaderSearchClear):disabled {
@@ -152,4 +155,11 @@ a:focus-visible > .text-button {
 
 @media (forced-colors: active) and (prefers-color-scheme: light) {
   :where(.text-button, .A_IconButton) img { filter: none; }
+}
+
+@media (forced-colors: active) and (hover: hover) {
+  :is(.A_TextButton, .text-button, .A_IconButton, .A_ArrowButton, .A_HeaderSearchClear):hover:not(:disabled) {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
 }

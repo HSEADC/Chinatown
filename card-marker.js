@@ -1,10 +1,12 @@
 import './card-marker.css';
 
 const svgNamespace = 'http://www.w3.org/2000/svg';
-const controlSelector = [
-  '[data-control-marker]', '.S_SiteHeader > a:not(.text-button)', '.C_PrimaryNavigation > a',
-].join(', ');
-const cardSelector = `[data-card-marker], ${controlSelector}`;
+const headerControlSelector = '.S_SiteHeader :is(.A_SiteName, .A_SearchLink, .A_NavigationLink)';
+const selectedHeaderControlSelector = `${headerControlSelector}:is([aria-current]:not([aria-current="false"]), [aria-expanded="true"])`;
+const controlSelector = `[data-control-marker], ${headerControlSelector}`;
+const buttonSelector = ':is(a[href], button, a[href] > .text-button):is(.A_TextButton, .text-button, .A_IconButton, .A_ArrowButton, .A_HeaderSearchClear)';
+const cardSelector = `[data-card-marker], ${controlSelector}, ${buttonSelector}`;
+const outlineSelector = `${selectedHeaderControlSelector}, ${buttonSelector}, label[data-control-marker]:has(input:checked)`;
 // The cover exports include different amounts of white around the clay and its shadow.
 // The coordinates are the subject's left, top, right and bottom within the image.
 const artworkBounds = {
@@ -77,7 +79,21 @@ function coverBounds(cover) {
   };
 }
 
-function markerShape({ overlay, cover, title, outline }) {
+function textFragments(title) {
+  const text = document.createRange();
+  const nodes = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+  const fragments = [];
+  for (let node = nodes.nextNode(); node; node = nodes.nextNode()) {
+    if (!node.data.trim()) continue;
+    text.selectNode(node);
+    for (const rect of text.getClientRects()) {
+      if (rect.width && rect.height) fragments.push(rect);
+    }
+  }
+  return fragments;
+}
+
+function markerShape({ overlay, cover, title, outline, headerControl }) {
   const origin = overlay.getBoundingClientRect();
   if (cover) {
     const bounds = coverBounds(cover);
@@ -96,12 +112,13 @@ function markerShape({ overlay, cover, title, outline }) {
     ];
     return { paths: [shape.join(' ')], width: bounds.nib };
   } else if (outline) {
-    const text = title.getBoundingClientRect();
-    const left = text.left - origin.left - 7;
-    const top = text.top - origin.top - 4;
-    const width = text.width + 14;
-    const height = text.height + 8;
-    const point = (x, y) => `${left + width * x} ${top + height * y}`;
+    const text = headerControl ? textFragments(title) : [];
+    const bounds = text.length ? text : [title.getBoundingClientRect()];
+    const left = Math.min(...bounds.map((rect) => rect.left)) - 7;
+    const top = Math.min(...bounds.map((rect) => rect.top)) - 4;
+    const width = Math.max(...bounds.map((rect) => rect.right)) + 7 - left;
+    const height = Math.max(...bounds.map((rect) => rect.bottom)) + 4 - top;
+    const point = (x, y) => `${left - origin.left + width * x} ${top - origin.top + height * y}`;
     const shape = [
       `M ${point(.1, .2)}`,
       `C ${point(.27, -.04)} ${point(.67, .01)} ${point(.92, .13)}`,
@@ -112,18 +129,9 @@ function markerShape({ overlay, cover, title, outline }) {
     ];
     return { paths: [shape.join(' ')], width: 2.5 };
   } else {
-    const text = document.createRange();
-    const nodes = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
-    const fragments = [];
-    for (let node = nodes.nextNode(); node; node = nodes.nextNode()) {
-      if (!node.data.trim()) continue;
-      text.selectNode(node);
-      fragments.push(...text.getClientRects());
-    }
     const fontSize = Number.parseFloat(getComputedStyle(title).fontSize);
     const lines = [];
-    for (const rect of fragments) {
-      if (!rect.width || !rect.height) continue;
+    for (const rect of textFragments(title)) {
       const line = lines.at(-1);
       if (line && Math.abs(line.bottom - rect.bottom) < fontSize / 2) {
         line.left = Math.min(line.left, rect.left);
@@ -174,7 +182,8 @@ export function mountCardMarkers(motion) {
   }
 
   function startMark(card) {
-    const outline = card.matches('label[data-control-marker]:has(input:checked)');
+    const headerControl = card.matches(headerControlSelector);
+    const outline = card.matches(outlineSelector);
     let current = marks.get(card);
     if (current && (current.outline !== outline || !current.overlay.isConnected)) {
       removeMark(card, current);
@@ -202,7 +211,7 @@ export function mountCardMarkers(motion) {
     overlay.setAttribute('focusable', 'false');
     card.append(overlay);
 
-    const mark = { overlay, cover, title, outline, strokes: [] };
+    const mark = { overlay, cover, title, outline, headerControl, strokes: [] };
     mark.position = () => {
       const { paths, width } = markerShape(mark);
       if (paths.length !== mark.strokes.length) {
@@ -281,10 +290,10 @@ export function mountCardMarkers(motion) {
   }
 
   function staysMarked(card) {
-    return card.matches('[data-marker-active], [data-control-marker]:is([aria-expanded="true"], :has(input:checked))');
+    return card.matches(`${selectedHeaderControlSelector}, [data-marker-active], [data-control-marker]:is([aria-expanded="true"], :has(input:checked))`);
   }
 
-  function syncControls(controls) {
+  function syncControls(controls = document.querySelectorAll(selectedHeaderControlSelector)) {
     for (const control of controls) {
       if (contrast.matches || !control.getClientRects().length) {
         const mark = marks.get(control);

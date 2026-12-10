@@ -1,13 +1,17 @@
 :is([data-card-marker], [data-control-marker]) { position: relative; isolation: isolate; }
 
-:where(.S_SiteHeader > a:not(.text-button), .C_PrimaryNavigation > a) {
+:where(.S_SiteHeader :is(.A_SiteName, .A_SearchLink, .A_NavigationLink)) {
   position: relative;
   isolation: isolate;
 }
 
 @media (forced-colors: none) {
-  :root[data-card-markers] :is(.S_SiteHeader > a:not(.text-button), .C_PrimaryNavigation > a):has(> .card-marker path) {
+  :root[data-card-markers] .S_SiteHeader :is(.A_SiteName, .A_SearchLink, .A_NavigationLink):has(> .card-marker path) {
     text-decoration: none;
+  }
+
+  :root[data-card-markers] .S_SiteHeader :is(.A_SiteName, .A_SearchLink, .A_NavigationLink):has(> .card-marker path)::before {
+    content: none;
   }
 }
 
@@ -51,5 +55,4 @@
   :is(a[data-card-marker], a[data-card-marker-link]):is(:hover, :focus-visible) { text-decoration: underline; }
   [data-control-marker]:is(:hover, :focus-visible, :has(input:focus-visible), [aria-expanded="true"]) > [data-marker-title] { text-decoration: underline; }
   label[data-control-marker]:has(input:checked) > [data-marker-title] { outline: 1px solid currentColor; outline-offset: 3px; }
-  :is(.S_SiteHeader > a:not(.text-button), .C_PrimaryNavigation > a):is(:hover, :focus-visible) { text-decoration: underline; }
 }

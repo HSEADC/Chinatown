@@ -42,6 +42,9 @@ export function mountHeaderSearch(masthead, syncControlMarkers) {
   toggle.type = 'button';
   toggle.className = searchLink.className;
   toggle.textContent = searchLink.textContent;
+  if (searchLink.hasAttribute('aria-current')) {
+    toggle.setAttribute('aria-current', searchLink.getAttribute('aria-current'));
+  }
   toggle.setAttribute('aria-expanded', 'false');
   toggle.setAttribute('aria-controls', 'header-search');
   searchLink.replaceWith(toggle);
@@ -52,7 +55,7 @@ export function mountHeaderSearch(masthead, syncControlMarkers) {
   const query = form.elements.q;
   const scope = form.elements.scope;
   const tags = [...form.querySelectorAll('[name="tag"]')];
-  const controls = form.querySelectorAll('[data-control-marker]');
+  const controls = [toggle, ...form.querySelectorAll('[data-control-marker]')];
   const results = panel.querySelector('#header-search-results');
   const status = results.querySelector('[role="status"]');
   const cards = results.querySelector('.W_HeaderSearchCards');

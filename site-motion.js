@@ -44,6 +44,7 @@ document.addEventListener('click', (event) => {
 if (masthead) {
   mountSiteClock(masthead);
   mountHeaderSearch(masthead, syncControlMarkers);
+  syncControlMarkers?.();
 
   let lastScroll = Math.max(0, scrollY);
   let turnAt = lastScroll;

@@ -191,9 +191,9 @@ function homeBanner(slug, position) {
                   <h2 class="display-title" id="${id}-title" data-marker-title>${escapeHtml(title)}</h2>
                   <p class="M_MaterialMeta"><span class="A_MarkerTag" id="${id}-category"${kind === 'article' ? ` data-marker-tone="${tone}"` : ''}>${section}</span>${caption && caption !== section ? `<span>${escapeHtml(caption)}</span>` : ''}</p>
                 </header>
-                <p class="body-large O_FeatureBanner__intro">${plainLead(lead)}</p>
                 ${picture}
-                <span class="A_TextButton text-button home-card-link O_FeatureBanner__label">Читать больше</span>
+                <p class="body-large O_FeatureBanner__intro">${plainLead(lead)}</p>
+                <span class="A_TextButton text-button O_FeatureBanner__label">Читать больше</span>
               </a>
             </article>`;
 }
@@ -296,7 +296,7 @@ export function renderCatalog(html, page) {
   const current = page === 'search.html' ? ' aria-current="page"' : '';
   const content = page === 'index.html' ? renderHomeMaterials(html) : html;
   return content
-    .replace('<nav class="C_PrimaryNavigation"', `<a class="A_SearchLink A_TextButton text-button" href="${prefix}search.html"${current}>Поиск</a>\n        <nav class="C_PrimaryNavigation"`)
+    .replace('<nav class="C_PrimaryNavigation"', `<a class="A_SearchLink" href="${prefix}search.html"${current}>Поиск</a>\n        <nav class="C_PrimaryNavigation"`)
     .replace(/<nav class="C_PrimaryNavigation"[\s\S]*?<\/nav>\s*<\/header>/, (header) => `${header}\n      ${headerSearch(prefix)}`)
     .replace('<!-- ui-search-example -->', () => searchKit())
     .replace('<!-- material-catalog -->', () => catalog(page));
