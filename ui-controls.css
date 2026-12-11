@@ -87,36 +87,21 @@ a:focus-visible > .text-button {
 
 .A_FilterOption {
   display: inline-flex;
-  gap: .5rem;
   align-items: center;
   min-block-size: 2.75rem;
+  min-inline-size: 0;
+  padding: .5rem var(--control-padding);
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
 .A_FilterOption > input {
-  appearance: none;
-  flex: none;
-  display: grid;
-  place-items: center;
-  inline-size: 1.125rem;
-  block-size: 1.125rem;
-  margin: 0;
-  border: 1px solid currentColor;
-  background: var(--paper);
-  color: var(--ink);
-  cursor: inherit;
-}
-
-.A_FilterOption > input:checked { background: var(--ink); }
-
-.A_FilterOption > input:checked::before {
-  content: "";
-  inline-size: .55rem;
-  block-size: .3rem;
-  border: solid var(--paper);
-  border-width: 0 0 2px 2px;
-  rotate: -45deg;
-  translate: 0 -.0625rem;
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 @media (forced-colors: none) {
@@ -130,7 +115,6 @@ a:focus-visible > .text-button {
   }
 
   .A_SearchInput:focus-visible { box-shadow: inset 0 -1px currentColor; }
-  .A_FilterOption:has(> input:focus-visible) > span { text-decoration: underline; }
 }
 
 @media (forced-colors: active) {
@@ -149,8 +133,6 @@ a:focus-visible > .text-button {
     text-decoration: underline;
   }
 
-  .A_FilterOption > input { appearance: auto; }
-  .A_FilterOption > input:checked::before { content: none; }
 }
 
 @media (forced-colors: active) and (prefers-color-scheme: light) {

@@ -16,7 +16,7 @@ function renderModes() {
 
 function renderChoices() {
   return modeEntries.map(([mode, { label, resultsHeading, choices }]) => {
-    const links = choices.map(({ key, label }) => `              <li><a class="A_PickerChoice" data-pick-choice data-card-marker href="#${mode}-${key}"><span data-marker-title>${escapeHtml(label)}</span></a></li>`).join('\n');
+    const links = choices.map(({ key, label }) => `              <li><a class="A_PickerChoice" data-pick-choice data-marker-selection href="#${mode}-${key}"><span data-marker-title>${escapeHtml(label)}</span></a></li>`).join('\n');
     return `          <nav data-pick-choices="${mode}" data-pick-heading="${escapeHtml(resultsHeading)}" aria-label="Варианты для подбора ${mode === 'article' ? 'статьи' : 'друга'}">
             <p class="M_PickerGroupLabel">${escapeHtml(label)}</p>
             <ul class="C_PickerChoices" role="list">
@@ -46,7 +46,7 @@ function renderWorkspace() {
   if (articleKeys.size !== articleSituations.length || articleSituations.some(([key]) => !articleKeys.has(key))) {
     throw new Error('Article picker choices must match the search situations');
   }
-  return `<div class="W_PickerWorkspace" data-pick-workspace>
+  return `<div class="W_PickerWorkspace">
           <div class="W_PickerChoices">
 ${renderChoices()}
           </div>

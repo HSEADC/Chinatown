@@ -99,19 +99,11 @@
             <img src="/assets/plant-review/oxalis-768.webp" width="768" height="768" alt="Пластилиновая кислица с пурпурными листьями" loading="lazy">
             <figcaption class="review-caption">У листа и пластилиновой фигурки свои тени.</figcaption>
           </figure>
-          <div class="styleguide-clay">
-            <div>
-              <span class="paper-clay__mark paper-clay__mark--coral" data-clay-visible aria-hidden="true"></span>
-              <span class="paper-clay__mark paper-clay__mark--lilac" data-clay-visible aria-hidden="true"></span>
-              <span>Отпечатки</span>
-            </div>
-            <div>
-              <span class="paper-clay__mark paper-clay__mark--scrap-coral" data-clay-visible aria-hidden="true"></span>
-              <span class="paper-clay__mark paper-clay__mark--scrap-lilac" data-clay-visible aria-hidden="true"></span>
-              <span>Кусочки пластилина</span>
-            </div>
+          <div class="styleguide-clay" aria-hidden="true">
+            <img src="/assets/paper-clay/scrap-coral.webp" width="244" height="190" alt="">
+            <img src="/assets/paper-clay/scrap-lilac.webp" width="244" height="232" alt="">
           </div>
-          <p>Отпечатки крупнее кусочков. Они лежат в свободных полях между рисунками, текстом и маршрутами прохожих.</p>
+          <p>Кусочки кораллового и сиреневого пластилина лежат на свободных полях бумаги.</p>
           <a class="A_TextButton text-button styleguide-example-link" href="./stories/seashell.html">Открыть карточку ракушки</a>
         </section>
 
@@ -156,10 +148,11 @@
         <section class="styleguide-components" id="components" aria-labelledby="components-title">
           <h2 class="review-section-title" id="components-title">Баннер материала</h2>
           <p>В <a href="./#feature-track">избранном на главной</a> <code>S_Featured</code> объединяет трек <code>W_FeatureTrack</code> и кнопки <code>C_FeatureControls</code>. В треке стоят баннеры <code>O_FeatureBanner</code> с метаданными <code>M_MaterialMeta</code> и тегом <code>A_MarkerTag</code>.</p>
+          <p>В текущей версии маркер обводит обложку в баннере и ленте. В <a href="./articles.html#brick-story">каталоге</a> он подчёркивает заголовок. Вся карточка служит ссылкой, при клавиатурном фокусе видна рамка. Жест для баннеров и лент команда выберет после сравнения.</p>
           <article data-card-marker class="W_PaperSurface O_FeatureBanner styleguide-banner">
             <a data-card-marker-link class="O_FeatureBanner__link" href="./object-friend.html" aria-labelledby="guide-feature-title" aria-describedby="guide-feature-category">
               <header class="O_FeatureBanner__heading">
-                <h3 class="display-title" id="guide-feature-title">Как вещь становится другом</h3>
+                <h3 class="display-title" id="guide-feature-title" data-marker-title>Как вещь становится другом</h3>
                 <p class="M_MaterialMeta"><span class="A_MarkerTag" id="guide-feature-category">Подборки друзей</span><span>5 минут</span></p>
               </header>
               <img data-marker-cover class="A_MaterialCover O_FeatureBanner__cover"

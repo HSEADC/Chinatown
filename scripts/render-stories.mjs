@@ -56,7 +56,10 @@ function renderRelatedFriends(related, base) {
   return `        <section class="review-friends" aria-labelledby="friends-title">
           <header class="M_RelatedFriendsHeading">
             <h2 class="review-section-title" id="friends-title" tabindex="-1">Больше друзей</h2>
-            <!-- pick-entry -->
+            <div class="C_TextActions">
+              <!-- pick-entry -->
+              <a class="A_TextButton text-button" href="${base}friends.html">Все друзья</a>
+            </div>
           </header>
           <ul class="friends-strip" role="list">
 ${cards}
@@ -82,7 +85,7 @@ function renderCompanion(story, base) {
             <h1 class="display-title" id="story-title" tabindex="-1">${escapeHtml(title)}</h1>
             <p class="review-caption">${escapeHtml(caption)}</p>
           </hgroup>
-          <a class="A_TextButton text-button review-next" href="#friends-title">
+          <a class="A_TextButton text-button review-next" href="${base}friends.html">
             Больше друзей
             <img src="/assets/plant-review/east.svg" width="16" height="16" alt="">
           </a>
@@ -114,7 +117,9 @@ ${renderRelatedFriends(related, base)}
 }
 
 function renderArticle(story, base) {
-  const { title, lead, opening, caption, sections, cover, related, pullQuote } = story;
+  const { title, lead, opening, caption, sections, cover, related, relatedFriend, pullQuote } = story;
+  const friend = relatedFriend && bySlug.get(relatedFriend);
+  if (relatedFriend && (!friend || friend.kind === 'article')) throw new Error(`Unknown related friend: ${relatedFriend}`);
   const illustration = cover ? `
           <figure class="editorial-story__cover">
             <img src="/assets/${cover[0]}"${imageSources(cover, '(max-width: 27rem) calc(100vw - 32px), 25rem')} width="${cover[1]}" height="${cover[2]}" alt="${escapeHtml(cover[3])}" fetchpriority="high">
@@ -142,6 +147,10 @@ ${illustration}
             <p>${formatText(opening)}</p>${quote}
 ${renderSections(sections, true)}
           </div>
+          <aside class="editorial-story__related" aria-label="Подборки друзей">
+            ${friend ? `<p class="review-caption">Из подборок друзей</p>` : ''}
+            <a data-card-marker href="${base}${friend?.href ?? 'friends.html'}">${friend ? escapeHtml(friend.title) : 'Посмотреть подборки друзей'}</a>
+          </aside>
         </article>
 
         <section class="S_MaterialRail" aria-labelledby="articles-title">

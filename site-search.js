@@ -55,12 +55,13 @@ export function mountHeaderSearch(masthead, syncControlMarkers) {
   const query = form.elements.q;
   const scope = form.elements.scope;
   const tags = [...form.querySelectorAll('[name="tag"]')];
-  const controls = [toggle, ...form.querySelectorAll('[data-control-marker]')];
+  const controls = [toggle, ...form.querySelectorAll('[data-control-marker], [data-marker-selection]')];
   const results = panel.querySelector('#header-search-results');
   const status = results.querySelector('[role="status"]');
   const cards = results.querySelector('.W_HeaderSearchCards');
   const fallback = results.querySelector('.A_HeaderSearchFallback');
   const clear = form.querySelector('[data-header-search-clear]');
+  const resetTags = results.querySelector('[data-header-search-reset-tags]');
   let listPromise;
   let revision = 0;
   let pressedInSearch;
@@ -108,6 +109,7 @@ export function mountHeaderSearch(masthead, syncControlMarkers) {
     form.dataset.searchScope = state.scope;
     clear.hidden = !hasCriteria;
     fallback.hidden = true;
+    resetTags.hidden = true;
     syncControlMarkers?.(controls);
     if (!isOpen() || !hasCriteria) {
       results.hidden = true;
@@ -131,6 +133,7 @@ export function mountHeaderSearch(masthead, syncControlMarkers) {
       cards.hidden = false;
       results.scrollTop = 0;
       showStatus(catalogStatus(count, filtered));
+      resetTags.hidden = count > 0 || !state.tags.length;
       if (restoreLink) {
         const previous = [...list.querySelectorAll('[data-material]:not([hidden]) a')]
           .find((link) => link.href === restoreLink);
@@ -216,6 +219,11 @@ export function mountHeaderSearch(masthead, syncControlMarkers) {
   });
   clear.addEventListener('click', () => {
     form.reset();
+    query.focus({ preventScroll: true });
+    apply();
+  });
+  resetTags.addEventListener('click', () => {
+    for (const tag of tags) tag.checked = false;
     query.focus({ preventScroll: true });
     apply();
   });

@@ -6,29 +6,16 @@ const selectedHeaderControlSelector = `${headerControlSelector}:is([aria-current
 const controlSelector = `[data-control-marker], ${headerControlSelector}`;
 const buttonSelector = ':is(a[href], button, a[href] > .text-button):is(.A_TextButton, .text-button, .A_IconButton, .A_ArrowButton, .A_HeaderSearchClear)';
 const cardSelector = `[data-card-marker], ${controlSelector}, ${buttonSelector}`;
-const outlineSelector = `${selectedHeaderControlSelector}, ${buttonSelector}, label[data-control-marker]:has(input:checked)`;
-// The cover exports include different amounts of white around the clay and its shadow.
-// The coordinates are the subject's left, top, right and bottom within the image.
-const artworkBounds = {
-  'alarm-clock.webp': [.17, .07, .8, .93],
-  'apartment.webp': [.07, .06, .9, .95],
-  'brick.webp': [.06, .18, .95, .82],
-  'frog.webp': [.08, .23, .91, .8],
-  'key.webp': [.09, .1, .91, .93],
-  'letter.webp': [.15, .07, .85, .93],
-  'matchbox.webp': [.08, .27, .9, .75],
-  'oxalis-768.webp': [.03, .01, .97, .99],
-  'pocket-cloud.webp': [.08, .1, .9, .92],
-  'sculpture.webp': [.09, .06, .9, .94],
-  'seashell.webp': [.03, .09, .97, .93],
-  'shadow.webp': [.38, .02, .97, .95],
-  'sock.webp': [.05, .1, .94, .94],
-  'sponge.webp': [.06, .26, .94, .79],
-  'stone-v2.webp': [.13, .17, .87, .82],
-  'tea.webp': [.03, .26, .97, .75],
-  'teddy.webp': [.05, .15, .95, .88],
-  'weekend.webp': [.12, .22, .87, .81],
-};
+const selectionSelector = '[data-marker-selection]';
+const selectedMarkerSelector = `${selectedHeaderControlSelector}, ${buttonSelector}[aria-current="true"], ${selectionSelector}:is([aria-current="location"], :has(> input:checked)), [data-marker-static]`;
+const outlineSelector = `${selectedHeaderControlSelector}, ${buttonSelector}, ${selectionSelector}`;
+const artworkProfiles = new Map();
+const sampleSize = 128;
+const outlineDirections = Array.from({ length: 16 }, (_, index) => {
+  const angle = index * Math.PI / 8;
+  return { x: Math.cos(angle), y: Math.sin(angle) };
+});
+let sampleContext;
 
 function installBrushTexture() {
   const definitions = document.createElementNS(svgNamespace, 'svg');
@@ -37,10 +24,11 @@ function installBrushTexture() {
   definitions.setAttribute('height', '0');
   definitions.setAttribute('aria-hidden', 'true');
   definitions.setAttribute('focusable', 'false');
+  // Let the filter paint beyond small controls without widening their SVG boxes.
   definitions.innerHTML = `
     <defs>
       <filter id="card-marker-texture" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse"
-        x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+        x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
         <feTurbulence type="fractalNoise" baseFrequency=".24" numOctaves="2" seed="12" result="grain"/>
         <feColorMatrix in="grain" type="matrix"
           values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .26 0 0 0 .73" result="inkDensity"/>
@@ -51,32 +39,105 @@ function installBrushTexture() {
   document.body.prepend(definitions);
 }
 
-function coverBounds(cover) {
-  const rect = cover.getBoundingClientRect();
+function clayProfile(cover) {
+  const source = cover.currentSrc;
+  if (!cover.complete || !cover.naturalWidth || !source) return;
+  if (artworkProfiles.has(source)) return artworkProfiles.get(source);
+
+  if (!sampleContext) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = sampleSize;
+    sampleContext = canvas.getContext('2d', { willReadFrequently: true });
+    if (!sampleContext) return;
+  }
+
+  let profile;
+  try {
+    sampleContext.clearRect(0, 0, sampleSize, sampleSize);
+    sampleContext.drawImage(cover, 0, 0, sampleSize, sampleSize);
+    const { data } = sampleContext.getImageData(0, 0, sampleSize, sampleSize);
+    const longSide = Math.max(cover.naturalWidth, cover.naturalHeight);
+    const stepX = cover.naturalWidth / longSide / sampleSize;
+    const stepY = cover.naturalHeight / longSide / sampleSize;
+    const extents = outlineDirections.map(() => -Infinity);
+
+    // Use the outer clay pixels on each row. The softer contact shadow can lie over the stroke.
+    for (let row = 0; row < sampleSize; row++) {
+      let left = sampleSize;
+      let right = 0;
+      for (let col = 0; col < sampleSize; col++) {
+        if (data[(row * sampleSize + col) * 4 + 3] < 192) continue;
+        left = Math.min(left, col);
+        right = col + 1;
+      }
+      if (!right) continue;
+
+      for (const [index, direction] of outlineDirections.entries()) {
+        const x = stepX * (direction.x < 0 ? left : right);
+        const y = stepY * (direction.y < 0 ? row : row + 1);
+        extents[index] = Math.max(extents[index], x * direction.x + y * direction.y);
+      }
+    }
+    if (Number.isFinite(extents[0])) profile = extents;
+  } catch {
+    // A canvas that cannot read these pixels cannot be reused for the next cover.
+    sampleContext = undefined;
+  }
+  artworkProfiles.set(source, profile);
+  return profile;
+}
+
+function coverShape(cover, origin) {
+  const box = cover.getBoundingClientRect();
   const naturalWidth = cover.naturalWidth || Number(cover.getAttribute('width'));
   const naturalHeight = cover.naturalHeight || Number(cover.getAttribute('height'));
   const style = getComputedStyle(cover);
-  const filename = new URL(cover.src).pathname.split('/').pop();
-  const [left, top, right, bottom] = artworkBounds[filename] ?? [.07, .07, .93, .93];
-  const scale = naturalWidth && naturalHeight
-    ? Math[style.objectFit === 'cover' ? 'max' : 'min'](rect.width / naturalWidth, rect.height / naturalHeight)
-    : 0;
-  const width = scale ? naturalWidth * scale : rect.width;
-  const height = scale ? naturalHeight * scale : rect.height;
-  const x = rect.left + (style.objectPosition === '100% 50%' ? rect.width - width : (rect.width - width) / 2);
-  const y = rect.top + (rect.height - height) / 2;
-  const nib = Math.max(7, Math.min(13, Math.max(width, height) * .029));
-  const inset = nib / 2 + 7;
-  const pad = Math.max(8, nib * .9);
+  const paddingLeft = Number.parseFloat(style.paddingLeft);
+  const paddingTop = Number.parseFloat(style.paddingTop);
+  const innerWidth = box.width - paddingLeft - Number.parseFloat(style.paddingRight);
+  const innerHeight = box.height - paddingTop - Number.parseFloat(style.paddingBottom);
+  const scale = Math.min(innerWidth / naturalWidth, innerHeight / naturalHeight);
+  const width = naturalWidth * scale;
+  const height = naturalHeight * scale;
+  if (!(width > 0 && height > 0)) return { paths: [], width: 0 };
 
-  return {
-    // The full nib stays in the illustration's grid cell, clear of the adjacent type.
-    left: Math.max(rect.left + inset, x + width * left - pad),
-    top: Math.max(rect.top + inset, y + height * top - pad),
-    right: Math.min(rect.right - inset, x + width * right + pad),
-    bottom: Math.min(rect.bottom - inset, y + height * bottom + pad),
-    nib,
-  };
+  const x = paddingLeft + (innerWidth - width) / 2;
+  const y = paddingTop + (innerHeight - height) / 2;
+  const longSide = Math.max(width, height);
+  const nib = Math.max(6, Math.min(11, longSide * .03));
+  const inset = nib / 2 + 3;
+  const gap = nib / 2 + 7;
+  const profile = clayProfile(cover);
+  const edges = outlineDirections.map((direction, index) => {
+    const extent = profile
+      ? profile[index] * longSide
+      : Math.max(0, width * direction.x) + Math.max(0, height * direction.y);
+    return extent + gap;
+  });
+
+  // Intersect neighboring edges of the expanded silhouette, keeping the stroke inside the cover.
+  const corners = outlineDirections.map((direction, index) => {
+    const nextIndex = (index + 1) % outlineDirections.length;
+    const next = outlineDirections[nextIndex];
+    const edge = edges[index];
+    const nextEdge = edges[nextIndex];
+    const determinant = direction.x * next.y - direction.y * next.x;
+    const px = x + (edge * next.y - nextEdge * direction.y) / determinant;
+    const py = y + (nextEdge * direction.x - edge * next.x) / determinant;
+    return {
+      x: Math.max(inset, Math.min(box.width - inset, px)),
+      y: Math.max(inset, Math.min(box.height - inset, py)),
+    };
+  });
+
+  const point = (px, py) => `${box.left - origin.left + px} ${box.top - origin.top + py}`;
+  const midpoint = (a, b) => point((a.x + b.x) / 2, (a.y + b.y) / 2);
+  const shape = [`M ${midpoint(corners.at(-1), corners[0])}`];
+  for (const [index, corner] of corners.entries()) {
+    const next = corners[(index + 1) % corners.length];
+    shape.push(`Q ${point(corner.x, corner.y)} ${midpoint(corner, next)}`);
+  }
+  return { paths: [`${shape.join(' ')} Z`], width: nib };
 }
 
 function textFragments(title) {
@@ -93,26 +154,12 @@ function textFragments(title) {
   return fragments;
 }
 
-function markerShape({ overlay, cover, title, outline, headerControl }) {
+function markerShape({ overlay, cover, title, outline, frameText }) {
   const origin = overlay.getBoundingClientRect();
   if (cover) {
-    const bounds = coverBounds(cover);
-    const width = bounds.right - bounds.left;
-    const height = bounds.bottom - bounds.top;
-    const point = (x, y) => `${bounds.left - origin.left + width * x} ${bounds.top - origin.top + height * y}`;
-
-    // One clockwise pass, with a little overlap where the nib lifts.
-    const shape = [
-      `M ${point(.13, .15)}`,
-      `C ${point(.29, .018)} ${point(.72, 0)} ${point(.89, .09)}`,
-      `C ${point(1, .16)} ${point(1, .7)} ${point(.92, .86)}`,
-      `C ${point(.84, 1)} ${point(.26, 1)} ${point(.11, .91)}`,
-      `C ${point(0, .83)} ${point(0, .43)} ${point(.045, .28)}`,
-      `C ${point(.075, .21)} ${point(.13, .144)} ${point(.215, .105)}`,
-    ];
-    return { paths: [shape.join(' ')], width: bounds.nib };
+    return coverShape(cover, origin);
   } else if (outline) {
-    const text = headerControl ? textFragments(title) : [];
+    const text = frameText ? textFragments(title) : [];
     const bounds = text.length ? text : [title.getBoundingClientRect()];
     const left = Math.min(...bounds.map((rect) => rect.left)) - 7;
     const top = Math.min(...bounds.map((rect) => rect.top)) - 4;
@@ -160,7 +207,7 @@ function markerShape({ overlay, cover, title, outline, headerControl }) {
 }
 
 export function mountCardMarkers(motion) {
-  if (!document.querySelector(`${cardSelector}, #header-search-template`) || !Element.prototype.animate) return;
+  if (!document.querySelector(`${cardSelector}, ${selectedMarkerSelector}, #header-search-template`) || !Element.prototype.animate) return;
   installBrushTexture();
   const marks = new Map();
   const root = document.documentElement;
@@ -182,7 +229,8 @@ export function mountCardMarkers(motion) {
   }
 
   function startMark(card) {
-    const headerControl = card.matches(headerControlSelector);
+    const frameText = card.matches(`${headerControlSelector}, ${selectionSelector}`);
+    const still = card.hasAttribute('data-marker-static');
     const outline = card.matches(outlineSelector);
     let current = marks.get(card);
     if (current && (current.outline !== outline || !current.overlay.isConnected)) {
@@ -207,11 +255,12 @@ export function mountCardMarkers(motion) {
     const link = card.matches('a') ? card : card.querySelector('[data-card-marker-link]') ?? card.querySelector('a[href]');
     const title = card.querySelector('[data-marker-title]') ?? link ?? card;
     overlay.classList.add('card-marker');
+    if (cover) overlay.classList.add('card-marker--cover');
     overlay.setAttribute('aria-hidden', 'true');
     overlay.setAttribute('focusable', 'false');
     card.append(overlay);
 
-    const mark = { overlay, cover, title, outline, headerControl, strokes: [] };
+    const mark = { overlay, cover, title, outline, frameText, strokes: [] };
     mark.position = () => {
       const { paths, width } = markerShape(mark);
       if (paths.length !== mark.strokes.length) {
@@ -227,7 +276,7 @@ export function mountCardMarkers(motion) {
           element.setAttribute('d', path);
           element.setAttribute('stroke-width', width);
           overlay.append(element);
-          const draw = motion.matches ? undefined : element.animate([
+          const draw = still || motion.matches ? undefined : element.animate([
             { strokeDashoffset: 1, opacity: 0 },
             { strokeDashoffset: 1, opacity: 1, offset: .06 },
             { strokeDashoffset: 0, opacity: 1 },
@@ -290,16 +339,18 @@ export function mountCardMarkers(motion) {
   }
 
   function staysMarked(card) {
-    return card.matches(`${selectedHeaderControlSelector}, [data-marker-active], [data-control-marker]:is([aria-expanded="true"], :has(input:checked))`);
+    return card.matches(selectedMarkerSelector);
   }
 
-  function syncControls(controls = document.querySelectorAll(selectedHeaderControlSelector)) {
+  function syncControls(controls = document.querySelectorAll(selectedMarkerSelector)) {
     for (const control of controls) {
-      if (contrast.matches || !control.getClientRects().length) {
-        const mark = marks.get(control);
+      const mark = marks.get(control);
+      if (contrast.matches || !control.getClientRects().length || control.closest('[inert]')) {
         if (mark) removeMark(control, mark);
       } else if (control === hovered || control === focused || staysMarked(control)) {
         startMark(control);
+      } else if (control.matches(selectionSelector)) {
+        if (mark) removeMark(control, mark);
       } else fadeMark(control);
     }
   }
@@ -368,9 +419,12 @@ export function mountCardMarkers(motion) {
       for (const [card, mark] of marks) removeMark(card, mark);
       hovered = undefined;
       updateFocus(document.activeElement);
-      syncControls(document.querySelectorAll(`${controlSelector}, [data-marker-active]`));
+      syncControls(document.querySelectorAll(`${controlSelector}, ${selectedMarkerSelector}`));
       refreshHover();
     });
   }
+  document.fonts?.ready.then(() => {
+    for (const mark of marks.values()) mark.position();
+  });
   return syncControls;
 }

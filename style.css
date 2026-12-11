@@ -95,6 +95,11 @@ button, a { touch-action: manipulation; }
   object-fit: contain;
 }
 
+.A_MaterialCover:is(.O_FeatureBanner__cover, .O_MaterialRailCard__cover) {
+  box-sizing: border-box;
+  padding: clamp(13px, 1.15vw, 16px);
+}
+
 .S_SiteFooter {
   --button-focus: var(--paper);
   position: relative;

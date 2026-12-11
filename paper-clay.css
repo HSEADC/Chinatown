@@ -30,15 +30,9 @@
   position: absolute;
   aspect-ratio: 1;
   translate: -50% -50%;
-  background: center / contain no-repeat;
 }
 
-.paper-clay__mark[data-clay-visible] { background-image: var(--paper-clay-art); }
-img.paper-clay__mark:not([src]) { visibility: hidden; }
-.paper-clay__mark--coral { --paper-clay-art: url("/assets/paper-clay/coral.webp"); }
-.paper-clay__mark--lilac { --paper-clay-art: url("/assets/paper-clay/lilac.webp"); }
-.paper-clay__mark--scrap-coral { --paper-clay-art: url("/assets/paper-clay/scrap-coral.webp"); }
-.paper-clay__mark--scrap-lilac { --paper-clay-art: url("/assets/paper-clay/scrap-lilac.webp"); }
+.paper-clay__mark:not([src]) { visibility: hidden; }
 
 .paper-passer-lane {
   position: absolute;
@@ -47,10 +41,11 @@ img.paper-clay__mark:not([src]) { visibility: hidden; }
 }
 
 .paper-passer {
+  --passer-height: var(--passer-size);
   position: absolute;
-  inset: calc(50% - var(--passer-size) / 2) auto auto 0;
+  inset: calc(50% - var(--passer-height) / 2) auto auto 0;
   inline-size: var(--passer-size);
-  block-size: var(--passer-size);
+  block-size: var(--passer-height);
   padding: 0;
   border: 0;
   background: transparent;
@@ -77,80 +72,20 @@ img.paper-clay__mark:not([src]) { visibility: hidden; }
   pointer-events: none;
 }
 
-.paper-walker {
-  --paper-walker-gait-time: 510ms;
-  position: absolute;
-  inset-inline: 0;
-  block-size: calc(var(--paper-walker-size) / 2);
-  overflow: clip;
-  z-index: 1;
+.paper-passer[data-passer="caterpillar"] {
+  --passer-height: calc(var(--passer-size) / 2);
   pointer-events: none;
 }
 
-.paper-walker--footer {
-  --paper-walker-size: clamp(11rem, 30vw, 27.875rem);
-  inset-block-start: clamp(1.25rem, 6%, 2.5rem);
-}
-
-.paper-walker__stride {
-  position: absolute;
-  inset-inline-start: calc(-1 * var(--paper-walker-size));
-  inline-size: var(--paper-walker-size);
-  block-size: 100%;
-}
-
-.paper-walker__sprite {
-  block-size: 100%;
-  overflow: clip;
-}
-
-.paper-walker__sprite img {
-  display: block;
+.paper-passer[data-passer="caterpillar"] img {
   inline-size: 600%;
   block-size: 100%;
-  max-inline-size: none;
-}
-
-@keyframes paper-walker-crossing {
-  to { transform: translateX(calc(var(--paper-walker-stride) * var(--paper-walker-strides))); }
-}
-
-/* Align each pose to the head during the tuck and the tail during the reach. */
-@keyframes paper-walker-gait {
-  0% { transform: translateX(0); }
-  16.6666667% { transform: translateX(4.375%); }
-  33.3333333% { transform: translateX(8.125%); }
-  50% { transform: translateX(13.125%); }
-  66.6666667% { transform: translateX(20%); }
-  83.3333333% { transform: translateX(24.375%); }
-  100% { transform: translateX(var(--paper-walker-stride)); }
-}
-
-@keyframes paper-walker-poses {
-  to { transform: translateX(-100%); }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .paper-walker[data-walking] .paper-walker__stride {
-    animation: paper-walker-crossing calc(var(--paper-walker-gait-time) * var(--paper-walker-strides))
-      steps(var(--paper-walker-strides), end) forwards;
-  }
-  .paper-walker[data-walking] .paper-walker__sprite {
-    animation: paper-walker-gait var(--paper-walker-gait-time) steps(1, end) infinite;
-  }
-  .paper-walker[data-walking] img {
-    animation: paper-walker-poses var(--paper-walker-gait-time) steps(6, end) infinite;
-  }
-  :is(.paper-walker:not([data-in-view="true"]), [data-page-transition] .paper-walker)
-    :is(.paper-walker__stride, .paper-walker__sprite, img) {
-    animation-play-state: paused;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.paper-walker, .paper-passer-lane) { display: none; }
+  .paper-passer-lane { display: none; }
 }
 
 @media (forced-colors: active) {
-  :is(.paper-clay, .paper-walker) { display: none; }
+  .paper-clay { display: none; }
 }

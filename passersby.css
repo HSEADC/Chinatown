@@ -126,6 +126,18 @@
   animation-play-state: running;
 }
 
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .passer[data-in-view="true"]:has(.passer__trigger:hover[aria-expanded="false"]),
+  .passer[data-in-view="true"] .passer__trigger:hover[aria-expanded="false"] img {
+    animation-play-state: paused;
+  }
+
+  .passer[data-art-ready] .passer__trigger:hover[aria-expanded="false"] img {
+    /* Show the first press frame while keeping the walking animation paused. */
+    transform: translateY(-50%) !important;
+  }
+}
+
 @keyframes passer-enter {
   from { transform: translate(var(--passer-from), calc(-1 * var(--passer-rise))); }
   to { transform: translate(0, 0); }

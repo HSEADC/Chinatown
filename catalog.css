@@ -85,10 +85,19 @@
   scroll-margin-block-start: calc(var(--site-masthead-size, var(--site-header-height)) + .75rem);
 }
 
-.C_MaterialCards > .O_MaterialCard { padding: clamp(.875rem, 1.25vw, 1.5rem); }
-.C_MaterialCards--search > .O_MaterialCard { display: grid; align-content: start; }
+.C_MaterialCards > .O_MaterialCard { display: grid; }
+.C_MaterialCards .O_MaterialCard__link {
+  display: block;
+  padding: clamp(.875rem, 1.25vw, 1.5rem);
+  text-decoration: none;
+}
+.C_MaterialCards .O_MaterialCard__link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.C_MaterialCards--search .O_MaterialCard__link { display: grid; align-content: start; }
 
-.C_MaterialCards--search > .O_MaterialCard:has(.O_MaterialCard__cover) {
+.C_MaterialCards--search .O_MaterialCard__link:has(> .O_MaterialCard__cover) {
   grid-template-columns: minmax(0, 1fr) min(29%, 7.5rem);
   gap: .75rem;
 }
@@ -105,18 +114,19 @@
 .O_MaterialCard__section { margin-block-end: .375rem; font-size: .875rem; }
 
 @media (width >= 39rem) {
-  .O_MaterialCard--catalog-wide {
-    grid-column: span 2;
+  .O_MaterialCard--catalog-wide { grid-column: span 2; }
+
+  .C_MaterialCards .O_MaterialCard--catalog-wide > .O_MaterialCard__link {
     display: grid;
     align-items: center;
   }
 
-  .O_MaterialCard--catalog-wide:has(> .O_MaterialCard__cover) {
+  .O_MaterialCard--catalog-wide > .O_MaterialCard__link:has(> .O_MaterialCard__cover) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(.875rem, 2.5vw, 2.5rem);
   }
 
-  .O_MaterialCard--catalog-wide > .O_MaterialCard__cover { margin-block-end: 0; }
+  .O_MaterialCard--catalog-wide .O_MaterialCard__cover { margin-block-end: 0; }
   .O_MaterialCard--catalog-wide .M_CardText__summary { max-inline-size: 42ch; }
 
   .O_MaterialCard--catalog-wide .M_CardText__title {
@@ -133,8 +143,6 @@
   letter-spacing: -.025em;
   line-height: 1.1;
 }
-
-.M_CardText__title > a { text-decoration: none; }
 
 .M_CardText__summary { margin-block-start: .45rem; line-height: 1.35; }
 .O_MaterialCard__tags { margin-block-start: .5rem; font-size: .875rem; line-height: 1.3; }

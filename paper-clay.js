@@ -1,26 +1,20 @@
 import './paper-clay.css';
-import coral from '/assets/paper-clay/coral.webp?url';
-import lilac from '/assets/paper-clay/lilac.webp?url';
 import scrapCoral from '/assets/paper-clay/scrap-coral.webp?url';
 import scrapLilac from '/assets/paper-clay/scrap-lilac.webp?url';
-import { makePaperWalker } from './paper-walker.js';
 import { makePaperPassers } from './paper-passers.js';
 import { findOpenPaper, measureRouteBlockers, paperRect, paperRouteBlockers } from './paper-space.js';
 
-const transfers = [
-  ['coral', 131 / 224], ['lilac', 117 / 224],
-];
 const scraps = [
   ['scrap-coral', 190 / 244], ['scrap-lilac', 232 / 244],
 ];
-const sources = { coral, lilac, 'scrap-coral': scrapCoral, 'scrap-lilac': scrapLilac };
+const sources = { 'scrap-coral': scrapCoral, 'scrap-lilac': scrapLilac };
 const entranceWait = 180;
 const protectedSelectors = {
   home: '.S_Featured, .S_HomeQuick, .S_MaterialRail, .S_HomeEvening, .S_HomePicker, .S_HomeMore',
   articles: '.catalog-heading, .catalog-form, .O_MaterialCard',
   friends: '.catalog-heading, .catalog-form, .O_MaterialCard',
   about: '.home-story__heading, .home-story__cover, .home-story__text',
-  editorial: '.editorial-story__heading, .editorial-story__cover, .editorial-story__body > *, .editorial-story .review-back, .S_MaterialRail',
+  editorial: '.editorial-story__heading, .editorial-story__cover, .editorial-story__body > *, .editorial-story__related, .editorial-story .review-back, .S_MaterialRail',
   review: '.review-heading',
   portrait: '.review-portrait',
   sheet: '.review-facts li, .review-intro, .review-marker, .review-friends',
@@ -40,16 +34,6 @@ function shuffle(items, random) {
     [order[index], order[other]] = [order[other], order[index]];
   }
   return order;
-}
-
-function markSizes(viewport) {
-  const smallMax = Math.max(26, viewport * .032);
-  const mediumMax = Math.max(52, viewport * .071);
-  return {
-    small: { min: Math.max(14, viewport * .014), preferred: Math.max(20, viewport * .02), max: smallMax },
-    medium: { min: smallMax + 3, preferred: Math.max(36, viewport * .045), max: mediumMax },
-    large: { min: mediumMax + 4, preferred: Math.max(62, viewport * .087), max: Math.max(73, viewport * .12) },
-  };
 }
 
 function choosePosition(open, { from, to, size: originalSize, minSize, ratio, angle, clearance, spacing }, placed, random) {
@@ -130,14 +114,13 @@ function mountLayer(surface, kind, motion, afterLayout) {
   surface.append(layer);
 
   const seed = Math.floor(Math.random() * 0x100000000);
-  const walker = kind === 'home' ? makePaperWalker(layer, motion) : null;
   const passers = kind === 'portrait' || kind === 'sheet' ? null : makePaperPassers(layer, motion);
   const homeContent = kind === 'home' ? surface.querySelector('.S_HomeEvening') : null;
   if (kind === 'review' && !passers) {
     layer.remove();
     return;
   }
-  const routeBlockers = walker || passers ? paperRouteBlockers(surface) : [];
+  const routeBlockers = passers ? paperRouteBlockers(surface) : [];
   let marksBySlot = new Map();
   function loadMark(mark) {
     mark.src = sources[mark.dataset.clayArt];
@@ -192,10 +175,7 @@ function mountLayer(surface, kind, motion, afterLayout) {
       // Leave space under the fixed portrait for crossings from one edge of the spread to the other.
       obstacles.push({ x1: 0, x2: width, y1: obstacles[0].y2 + 12, y2: height });
     }
-    const path = walker?.(bounds);
-    if (path) blockedRoutes.push(path);
     const lanes = passers?.(bounds, blockedRoutes, randomFor(seed ^ 0x7d192ee1)) ?? [];
-    if (path) obstacles.push(path);
     let open = findOpenPaper(width, height, [...obstacles, ...lanes]);
     if (homeContent) {
       const { x1, x2 } = paperRect(homeContent.getBoundingClientRect(), bounds);
@@ -209,23 +189,24 @@ function mountLayer(surface, kind, motion, afterLayout) {
     const bands = Math.min(narrow ? 4 : 7, Math.ceil((height - start) / (narrow ? 800 : 640)));
     const bandHeight = (height - start) / bands;
     const random = randomFor(seed);
-    const sizesByGrade = markSizes(document.documentElement.clientWidth);
-    const transferOrder = shuffle(transfers, random);
+    const viewport = document.documentElement.clientWidth;
+    const minSize = Math.max(14, viewport * .014);
+    const preferred = Math.max(20, viewport * .02);
+    const maxSize = Math.max(26, viewport * .032);
     const scrapOrder = shuffle(scraps, random);
     const nextMarks = new Map();
     const placed = [];
 
-    function addMark(band, [art, ratio], grade) {
+    function addMark(band, [art, ratio]) {
       const from = start + band * bandHeight;
-      const { min, preferred, max } = sizesByGrade[grade];
-      const size = preferred + random() * (max - preferred);
-      const angle = (random() - .5) * (grade === 'large' ? 36 : 55);
+      const size = preferred + random() * (maxSize - preferred);
+      const angle = (random() - .5) * 55;
       const position = choosePosition(open, {
-        from, to: from + bandHeight, size, minSize: min, ratio, angle, clearance, spacing,
+        from, to: from + bandHeight, size, minSize, ratio, angle, clearance, spacing,
       }, placed, random);
       if (!position) return false;
 
-      const slot = `${band}:${grade}:${art}`;
+      const slot = `${band}:${art}`;
       const mark = marksBySlot.get(slot) ?? new Image();
       if (!mark.parentNode) {
         mark.className = 'paper-clay__mark';
@@ -245,41 +226,15 @@ function mountLayer(surface, kind, motion, afterLayout) {
       return true;
     }
 
-    function addTransfer(band, grade) {
-      for (const [index, art] of transferOrder.entries()) {
-        if (!addMark(band, art, grade)) continue;
-        // Reuse a print only after the remaining silhouettes have had a chance to fit.
-        transferOrder.splice(index, 1);
-        transferOrder.push(art);
-        return true;
-      }
-      return false;
-    }
-
-    if (homeContent) {
-      // Only side margins can take a print. The cards and gaps between rows stay clear.
-      addTransfer(Math.floor(bands / 2), 'medium');
-      addTransfer(bands - 1, 'medium');
-    } else {
-      const shuffledBands = shuffle(Array.from({ length: bands }, (_, index) => index), random);
-      const largeBands = new Set();
-      const largeBudget = Math.min(narrow ? 1 : 3, Math.ceil(height / 1600));
-      for (const band of shuffledBands) {
-        if (largeBands.size === largeBudget) break;
-        if (addTransfer(band, 'large')) largeBands.add(band);
-      }
-
-      let scrapsPlaced = 0;
-      const scrapBudget = narrow || height < 2400 ? 1 : 2;
-      for (const band of shuffledBands) {
-        if (scrapsPlaced === scrapBudget) break;
-        if (addMark(band, scrapOrder[scrapsPlaced], 'small')) scrapsPlaced++;
-      }
-
-      for (let band = 0; band < bands; band++) {
-        if (largeBands.has(band)) continue;
-        addTransfer(band, 'medium');
-      }
+    // On the home page only the side margins can take decoration.
+    const candidateBands = homeContent
+      ? new Set([Math.floor(bands / 2), bands - 1])
+      : shuffle(Array.from({ length: bands }, (_, index) => index), random);
+    const scrapBudget = narrow || height < 2400 ? 1 : 2;
+    let scrapsPlaced = 0;
+    for (const band of candidateBands) {
+      if (scrapsPlaced === scrapBudget) break;
+      if (addMark(band, scrapOrder[scrapsPlaced])) scrapsPlaced++;
     }
 
     for (const [slot, mark] of marksBySlot) {

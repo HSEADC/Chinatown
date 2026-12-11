@@ -16,7 +16,7 @@
 .S_HeaderSearch [hidden] { display: none; }
 
 .header-search-visually-hidden,
-.A_HeaderSearchOption > input {
+.C_HeaderSearchScopes input {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
@@ -70,7 +70,11 @@
   border: 0;
 }
 
-.C_HeaderSearchScopes { margin-block-start: .25rem; }
+.C_HeaderSearchScopes {
+  margin-block-start: .25rem;
+  border-block-end: 1px solid rgb(var(--ink-rgb) / 18%);
+}
+.C_HeaderSearchTags { margin-block-start: .25rem; }
 .C_HeaderSearchTagGroup { display: contents; }
 
 [data-search-scope="friend"] [data-header-tag-scope="article"],
@@ -89,7 +93,16 @@
 }
 
 .A_HeaderSearchOption > span { overflow-wrap: anywhere; }
-.C_HeaderSearchScopes .A_HeaderSearchOption { text-transform: uppercase; }
+.C_HeaderSearchScopes .A_HeaderSearchOption {
+  border-block-end: 2px solid transparent;
+  margin-block-end: -1px;
+  text-transform: uppercase;
+}
+.C_HeaderSearchScopes .A_HeaderSearchOption:has(input:checked) { border-block-end-color: currentColor; }
+.A_HeaderSearchOption:has(input:focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
 :where(.S_HeaderSearch, .S_SiteHeader) [data-control-marker] .card-marker path {
   stroke: #b74734;
   stroke-opacity: 1;
@@ -105,7 +118,13 @@
   box-shadow: var(--paper-shadow-banner);
   pointer-events: auto;
 }
-.A_HeaderSearchStatus { margin-block-end: 1rem; }
+.M_HeaderSearchFeedback {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin-block-end: 1rem;
+}
 
 @media (width < 60rem) {
   .O_HeaderSearchForm > * { grid-column: 1 / -1; }

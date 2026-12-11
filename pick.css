@@ -14,7 +14,16 @@
   text-wrap: balance;
 }
 
-.C_PickerModes { margin-block-start: 1.125rem; }
+.M_PickerHeading > .C_PickerModes {
+  --text-button-state-background: #000;
+  gap: 1.125rem;
+  margin-block-start: 1.125rem;
+}
+
+:root:not([data-card-markers]) .C_PickerModes .text-button[aria-current="true"] {
+  outline: 2px solid #d84b3f;
+  outline-offset: 3px;
+}
 
 .W_PickerWorkspace {
   grid-column: 1 / -1;
@@ -43,8 +52,8 @@
 .A_PickerChoice {
   --keyboard-control-fill: transparent;
   display: block;
-  padding-block: .375rem .625rem;
-  margin-inline-start: -.07em;
+  padding: .375rem .55rem .625rem;
+  margin-inline-start: -.55rem;
   font-size: clamp(1.625rem, 3.2vw, 3.25rem);
   font-weight: 400;
   line-height: 1.13;
@@ -54,23 +63,6 @@
   overflow-wrap: anywhere;
 }
 
-.A_PickerChoice .card-marker path {
-  stroke: #b74734;
-  stroke-opacity: 1;
-}
-
-:root:not([data-card-markers]) .A_PickerChoice:is(:hover, :focus-visible, [data-marker-active]) {
-  text-decoration: underline;
-  text-underline-offset: .15em;
-}
-
-@media (forced-colors: active) {
-  .A_PickerChoice[data-marker-active] {
-    text-decoration: underline;
-    text-underline-offset: .15em;
-  }
-}
-
 .W_PickerPanels > section + section { margin-block-start: 2rem; }
 .M_PickerPanelTitle { margin: 0 0 .75rem; font-size: 1.25rem; }
 .W_PickerPanels > section, #picker-results-title, #picker {
@@ -78,7 +70,7 @@
 }
 
 .C_MaterialCards.C_MaterialCards--picker { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.875rem, 1.7vw, 1.75rem); }
-.C_MaterialCards--picker > .O_MaterialCard { padding: clamp(1rem, 1.5vw, 1.5rem); }
+.C_MaterialCards.C_MaterialCards--picker .O_MaterialCard__link { padding: clamp(1rem, 1.5vw, 1.5rem); }
 .C_MaterialCards--picker .O_MaterialCard__cover { inline-size: min(100%, 12rem); margin-inline: auto; }
 .C_MaterialCards--picker .M_CardText__title { font-size: clamp(1.25rem, 2vw, 1.75rem); }
 .C_MaterialCards--picker .M_CardText__summary { max-inline-size: 27ch; }
@@ -127,7 +119,7 @@
   .S_MaterialPicker[data-pick-ready] .W_PickerPanels .O_MaterialCard {
     min-block-size: var(--picker-card-height);
   }
-  .C_MaterialCards--picker > .O_MaterialCard:not(:has(> img)) { display: grid; align-content: center; }
+  .C_MaterialCards--picker .O_MaterialCard__link:not(:has(> img)) { display: grid; align-content: center; }
 }
 
 @media (width < 60rem) {

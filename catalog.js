@@ -60,12 +60,13 @@ function articleCardLayout(entries) {
   return layout;
 }
 
-export function mountCatalog() {
+export function mountCatalog(syncControlMarkers) {
   const form = document.querySelector('[data-catalog-form]');
   if (!form) return;
 
   const query = form.elements.q;
   const filters = [...form.querySelectorAll('input[name="tag"]')];
+  const filterLabels = form.querySelectorAll('[data-marker-selection]');
   const status = form.querySelector('[data-catalog-status]');
   const clear = form.querySelector('[data-catalog-clear]');
   const results = document.getElementById(query.getAttribute('aria-controls'));
@@ -83,6 +84,7 @@ export function mountCatalog() {
     clear.hidden = !text && !selected.length;
     status.textContent = catalogStatus(filterCatalog(entries, text, selected), selected.length > 0);
     layoutArticles?.();
+    syncControlMarkers?.(filterLabels);
   }
 
   function apply() {

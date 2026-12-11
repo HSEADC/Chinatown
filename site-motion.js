@@ -9,9 +9,9 @@ import { mountPageTransition } from './page-transition.js';
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const masthead = document.querySelector('.S_SiteHeader');
 const paper = document.querySelector('[data-paper-clay]');
-mountCatalog();
-const preparePaperClay = paper && mountPaperClay(paper, motionPreference);
 export const syncControlMarkers = mountCardMarkers(motionPreference);
+mountCatalog(syncControlMarkers);
+const preparePaperClay = paper && mountPaperClay(paper, motionPreference);
 
 for (const rail of document.querySelectorAll('.W_MaterialRailTrack')) {
   rail.addEventListener('focusin', ({ target }) => {

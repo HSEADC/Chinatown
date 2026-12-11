@@ -1,4 +1,9 @@
-:is([data-card-marker], [data-control-marker]) { position: relative; isolation: isolate; }
+:is([data-card-marker], [data-control-marker], [data-marker-selection], [data-marker-static]) { position: relative; isolation: isolate; }
+
+:is(.O_FeatureBanner__link, .O_MaterialRailCard):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
 
 :where(.S_SiteHeader :is(.A_SiteName, .A_SearchLink, .A_NavigationLink)) {
   position: relative;
@@ -13,13 +18,6 @@
   :root[data-card-markers] .S_SiteHeader :is(.A_SiteName, .A_SearchLink, .A_NavigationLink):has(> .card-marker path)::before {
     content: none;
   }
-}
-
-[data-card-marker-link]:not(.O_FeatureBanner__link, .C_MaterialCards:not(.C_MaterialCards--picker) a)::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 4;
 }
 
 .card-marker {
@@ -40,19 +38,34 @@
   stroke-dasharray: 1 1;
 }
 
+.card-marker--cover path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .card-marker-definitions { position: absolute; pointer-events: none; }
 
-:root:not([data-card-markers]) [data-control-marker]:is(:hover, :focus-visible, :has(input:focus-visible), [aria-expanded="true"]) > [data-marker-title] {
+:root:not([data-card-markers]) :is([data-marker-static], [data-control-marker]:is(:hover, :focus-visible, :has(input:focus-visible), [aria-expanded="true"])) > [data-marker-title] {
   text-decoration: underline;
+  text-underline-offset: .15em;
 }
-:root:not([data-card-markers]) label[data-control-marker]:has(input:checked) > [data-marker-title] {
-  outline: 1px solid currentColor;
+
+[data-marker-selection]:is(:focus-visible, :has(> input:focus-visible)) {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+:root:not([data-card-markers]) [data-marker-selection]:is([aria-current="location"], :has(> input:checked)) > [data-marker-title] {
+  outline: 2px solid #d84b3f;
   outline-offset: 3px;
 }
 
 @media (forced-colors: active) {
   .card-marker { display: none; }
   :is(a[data-card-marker], a[data-card-marker-link]):is(:hover, :focus-visible) { text-decoration: underline; }
-  [data-control-marker]:is(:hover, :focus-visible, :has(input:focus-visible), [aria-expanded="true"]) > [data-marker-title] { text-decoration: underline; }
-  label[data-control-marker]:has(input:checked) > [data-marker-title] { outline: 1px solid currentColor; outline-offset: 3px; }
+  :is([data-marker-static], [data-control-marker]:is(:hover, :focus-visible, :has(input:focus-visible), [aria-expanded="true"])) > [data-marker-title] { text-decoration: underline; }
+  [data-marker-selection]:is([aria-current="location"], :has(> input:checked)) > [data-marker-title] {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
 }

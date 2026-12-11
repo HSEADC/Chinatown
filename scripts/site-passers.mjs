@@ -16,6 +16,7 @@ export function renderSitePassers(html, page) {
 
   return html.replace('  </body>', `    <template id="paper-passer-art">
 ${sprites}
+      <img data-passer="caterpillar" src="${base}assets/paper-clay/caterpillar-topdown-large.webp" width="2880" height="240" alt="">
     </template>
   </body>`);
 }

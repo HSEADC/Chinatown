@@ -58,18 +58,16 @@ function plainLead(lead) {
   return escapeHtml(lead.replace(/\*\*|==|__/g, ''));
 }
 
-function renderCardText({ title, href, lead }, heading, { titleId, meta } = {}) {
-  const name = escapeHtml(title);
-  const label = titleId ? name : `<a data-card-marker-link href="./${href}">${name}</a>`;
+function renderCardText({ title, lead }, heading, { titleId, meta } = {}) {
   return `<div class="M_CardText">
             ${meta ? `<p class="M_MaterialMeta">${escapeHtml(meta)}</p>` : ''}
-            <${heading} class="M_CardText__title"${titleId ? ` id="${titleId}" data-marker-title` : ''}>${label}</${heading}>
+            <${heading} class="M_CardText__title"${titleId ? ` id="${titleId}"` : ''} data-marker-title>${escapeHtml(title)}</${heading}>
             <p class="M_CardText__summary">${plainLead(lead)}</p>
           </div>`;
 }
 
 function card(material, { search = false, sample = false, picker = false } = {}) {
-  const { tags, kind, slug, cover } = material;
+  const { tags, kind, slug, cover, title, href } = material;
   const labels = picker ? [] : tags.map((tag) => tagLabels.get(tag));
   const heading = picker ? 'h4' : sample ? 'h3' : 'h2';
   const section = kind === 'article' ? 'Статьи' : 'Подборки друзей';
@@ -78,21 +76,28 @@ function card(material, { search = false, sample = false, picker = false } = {})
     className: 'O_MaterialCard__cover',
     sizes: picker ? '(max-width: 60rem) 11rem, 12rem' : search ? '7.5rem' : '(max-width: 39rem) 44vw, (max-width: 62rem) 28vw, 22vw',
   }) : '';
-  return `<li class="W_PaperSurface W_PaperSurface--card O_MaterialCard" data-material data-kind="${kind}" data-card-marker data-tags="${tags.join(' ')}"${anchor ? ` id="${anchor}"` : ''}>
-          ${picture}
-          <div class="O_MaterialCard__copy">
-            ${search ? `<p class="O_MaterialCard__section">${section}</p>` : ''}
-            ${renderCardText(material, heading)}
-            ${labels.length ? `<p class="O_MaterialCard__tags">${labels.join(' · ')}</p>` : ''}
-          </div>
+  return `<li class="W_PaperSurface W_PaperSurface--card O_MaterialCard" data-material data-kind="${kind}" data-tags="${tags.join(' ')}"${anchor ? ` id="${anchor}"` : ''}>
+          <a class="O_MaterialCard__link" data-card-marker href="./${href}" aria-label="${escapeHtml(title)}">
+            ${picture}
+            <div class="O_MaterialCard__copy">
+              ${search ? `<p class="O_MaterialCard__section">${section}</p>` : ''}
+              ${renderCardText(material, heading)}
+              ${labels.length ? `<p class="O_MaterialCard__tags">${labels.join(' · ')}</p>` : ''}
+            </div>
+          </a>
         </li>`;
+}
+
+function searchTags(options, header = false) {
+  const classes = header ? 'A_FilterOption A_HeaderSearchOption' : 'A_FilterOption';
+  return options.map(([value, label]) => `<label class="${classes}" data-marker-selection><input type="checkbox" name="tag" value="${value}"><span data-marker-title>${escapeHtml(label)}</span></label>`).join('\n            ');
 }
 
 function group(legend, options) {
   return `<fieldset class="catalog-form__group">
           <legend>${legend}</legend>
           <div class="catalog-form__options">
-            ${options.map(([value, label]) => `<label class="A_FilterOption"><input type="checkbox" name="tag" value="${value}"><span>${label}</span></label>`).join('\n            ')}
+            ${searchTags(options)}
           </div>
         </fieldset>`;
 }
@@ -249,9 +254,9 @@ function homeFriendRail() {
   return renderMaterialRail(items, { title: 'Твои возможные друзья', id: 'home-friends-title', catalog: 'friends.html', more: 'Все друзья' });
 }
 
-function headerSearchOptions(name, type, options) {
-  return options.map(([value, label]) => `<label class="A_HeaderSearchOption" data-control-marker>
-            <input type="${type}" name="${name}" value="${value}"${value === 'all' ? ' checked' : ''}>
+function headerSearchScopes() {
+  return [['all', 'Всё'], ['article', 'Статьи'], ['friend', 'Друзья']].map(([value, label]) => `<label class="A_HeaderSearchOption" data-control-marker>
+            <input type="radio" name="scope" value="${value}"${value === 'all' ? ' checked' : ''}>
             <span data-marker-title>${escapeHtml(label)}</span>
           </label>`).join('\n          ');
 }
@@ -270,20 +275,23 @@ function headerSearch(prefix) {
         </div>
         <fieldset class="C_HeaderSearchScopes">
           <legend class="header-search-visually-hidden">Что искать</legend>
-          ${headerSearchOptions('scope', 'radio', [['all', 'Всё'], ['article', 'Статьи'], ['friend', 'Друзья']])}
+          ${headerSearchScopes()}
         </fieldset>
         <fieldset class="C_HeaderSearchTags">
           <legend class="header-search-visually-hidden">Теги</legend>
           <div class="C_HeaderSearchTagGroup" data-header-tag-scope="article">
-            ${headerSearchOptions('tag', 'checkbox', articleSituations)}
+            ${searchTags(articleSituations, true)}
           </div>
           <div class="C_HeaderSearchTagGroup" data-header-tag-scope="friend">
-            ${headerSearchOptions('tag', 'checkbox', friendTags)}
+            ${searchTags(friendTags, true)}
           </div>
         </fieldset>
       </form>
       <section id="header-search-results" class="S_HeaderSearchResults" aria-label="Результаты поиска" hidden>
-        <p class="A_HeaderSearchStatus" role="status"></p>
+        <div class="M_HeaderSearchFeedback">
+          <p class="A_HeaderSearchStatus" role="status"></p>
+          <button type="button" class="A_TextButton text-button" data-header-search-reset-tags hidden>Сбросить теги</button>
+        </div>
         <div class="W_HeaderSearchCards"></div>
         <a class="A_TextButton text-button A_HeaderSearchFallback" href="${prefix}search.html" hidden>Открыть страницу поиска</a>
       </section>
