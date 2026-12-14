@@ -9,7 +9,6 @@
     <link rel="icon" href="/assets/sun.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="/plant-review.css">
-    <link rel="stylesheet" href="/markers.css">
     <link rel="stylesheet" href="/marker-underline.css">
     <link rel="stylesheet" href="/home.css">
     <link rel="stylesheet" href="/catalog.css">
@@ -79,8 +78,11 @@
               <dd class="O_MaterialCard--wide"><!-- ui-card-text --></dd>
             </div>
             <div>
-              <dt>Раздел и теги <span>Regular 14 px · 1,3</span></dt>
-              <dd class="O_MaterialCard__section">Подборки друзей · Вещь · Повод заговорить</dd>
+              <dt>Раздел и теги <span>Раздел Regular 14 px · 1,3</span><span>Теги Bold 14 px · 1,2</span></dt>
+              <dd>
+                <p class="O_MaterialCard__section">Статьи</p>
+                <!-- ui-card-tags -->
+              </dd>
             </div>
             <div>
               <dt>Текстовая кнопка <span>Arial Narrow Bold 16/24 · прописные · +2,5%</span></dt>
@@ -160,7 +162,7 @@
         <section class="styleguide-components" id="components" aria-labelledby="components-title">
           <h2 class="review-section-title" id="components-title">Баннер материала</h2>
           <p>В <a href="./#feature-track">избранном на главной</a> <code>S_Featured</code> объединяет трек <code>W_FeatureTrack</code> и кнопки <code>C_FeatureControls</code>. В треке стоят баннеры <code>O_FeatureBanner</code> с метаданными <code>M_MaterialMeta</code> и тегом <code>A_MarkerTag</code>.</p>
-          <p>В текущей версии маркер обводит обложку в баннере и ленте. В <a href="./articles.html#brick-story">каталоге</a> он подчёркивает заголовок. Вся карточка служит ссылкой, при клавиатурном фокусе видна рамка. Жест для баннеров и лент команда выберет после сравнения.</p>
+          <p>В баннере и ленте маркер обводит обложку. В <a href="./articles.html#brick-story">каталоге</a>, поиске и подборе он подчёркивает заголовок при наведении и переходе с клавиатуры. Вся карточка служит ссылкой.</p>
           <article data-card-marker class="W_PaperSurface O_FeatureBanner styleguide-banner">
             <a data-card-marker-link class="O_FeatureBanner__link" href="./object-friend.html" aria-labelledby="guide-feature-title" aria-describedby="guide-feature-category">
               <header class="O_FeatureBanner__heading">

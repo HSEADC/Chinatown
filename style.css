@@ -126,9 +126,13 @@ button, a { touch-action: manipulation; }
 }
 
 .S_SiteFooter .text-button {
-  box-shadow: var(--button-shadow), inset 0 0 0 1px rgb(255 255 255 / 55%);
+  --text-button-state-background: transparent;
+  background-color: transparent;
+  box-shadow: none;
   pointer-events: auto;
 }
+
+.S_SiteFooter .text-button:focus-visible > .card-marker { visibility: hidden; }
 
 .C_FooterLinks {
   grid-column: 1 / 9;

@@ -1,3 +1,5 @@
+@import "./markers.css";
+
 .catalog-layout {
   grid-column: 1 / -1;
 }
@@ -32,6 +34,11 @@
   padding: clamp(1rem, 2vw, 1.5rem);
 }
 .catalog-form[hidden], .catalog-form [hidden] { display: none; }
+
+/* Reserve space for the filters until the catalog script enables them. */
+@media (scripting: enabled) {
+  .catalog-form[hidden] { display: grid; visibility: hidden; }
+}
 
 .catalog-layout--search > .catalog-form { grid-column: 6 / -1; }
 
@@ -91,10 +98,7 @@
   padding: clamp(.875rem, 1.25vw, 1.5rem);
   text-decoration: none;
 }
-.C_MaterialCards .O_MaterialCard__link:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: -2px;
-}
+
 .C_MaterialCards--search .O_MaterialCard__link { display: grid; align-content: start; }
 
 .C_MaterialCards--search .O_MaterialCard__link:has(> .O_MaterialCard__cover) {
@@ -132,7 +136,14 @@
   .O_MaterialCard--catalog-wide .M_CardText__title { max-inline-size: 24ch; }
 }
 
-.O_MaterialCard__tags { margin-block-start: .5rem; }
+.O_MaterialCard__tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: .25rem .375rem;
+  margin-block-start: .5rem;
+  text-wrap: balance;
+}
 
 .M_SectionHeading {
   display: flex;

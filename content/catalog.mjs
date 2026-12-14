@@ -15,6 +15,10 @@ export const friendTags = [
   ['conversation', 'Повод заговорить'],
 ];
 
+// Cards follow the filter order, regardless of how each story was tagged.
+export const tagLabels = new Map([...articleSituations, ...friendTags]);
+const tagOrder = [...tagLabels.keys()];
+
 const classification = {
   'first-words': ['start'],
   'new-company': ['new-group', 'start'],
@@ -49,6 +53,7 @@ export const materials = [
   },
 ].map((story) => ({
   ...story,
-  tags: story.tags ?? classification[story.slug] ?? [],
+  tags: (story.tags ?? classification[story.slug] ?? [])
+    .toSorted((a, b) => tagOrder.indexOf(a) - tagOrder.indexOf(b)),
   href: story.file ?? `stories/${story.slug}.html`,
 }));

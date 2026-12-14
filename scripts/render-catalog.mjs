@@ -1,8 +1,7 @@
-import { articleSituations, friendTags, materials } from '../content/catalog.mjs';
+import { articleSituations, friendTags, materials, tagLabels } from '../content/catalog.mjs';
 import { conversationStories } from '../content/conversation-stories.mjs';
 import { selectHomeEdition } from '../home-edition.js';
 
-const tagLabels = new Map([...articleSituations, ...friendTags]);
 const bySlug = new Map(materials.map((material) => [material.slug, material]));
 const homeFriends = [
   ['stone'], ['alarm-clock', 'Будильник, который ждёт тебя'], ['oxalis'], ['seashell'],
@@ -66,9 +65,14 @@ function renderCardText({ title, lead }, heading, { titleId, meta } = {}) {
           </div>`;
 }
 
+function renderCardTags(tags) {
+  if (!tags.length) return '';
+  const markers = tags.map((tag) => `<span class="A_MarkerTag" data-marker-tone="leaf">${escapeHtml(tagLabels.get(tag))}</span>`);
+  return `<p class="O_MaterialCard__tags">${markers.join(' ')}</p>`;
+}
+
 function card(material, { search = false, sample = false, picker = false } = {}) {
   const { tags, kind, slug, cover, title, href } = material;
-  const labels = picker ? [] : tags.map((tag) => tagLabels.get(tag));
   const heading = picker ? 'h4' : sample ? 'h3' : 'h2';
   const section = kind === 'article' ? 'Статьи' : 'Подборки друзей';
   const anchor = !search && !sample && !picker && materialAnchors[slug];
@@ -82,7 +86,7 @@ function card(material, { search = false, sample = false, picker = false } = {})
             <div class="O_MaterialCard__copy">
               ${search ? `<p class="O_MaterialCard__section">${section}</p>` : ''}
               ${renderCardText(material, heading)}
-              ${labels.length ? `<p class="O_MaterialCard__tags">${labels.join(' · ')}</p>` : ''}
+              ${picker ? '' : renderCardTags(tags)}
             </div>
           </a>
         </li>`;
@@ -320,5 +324,6 @@ export function renderCatalog(html, page) {
     .replace(/<nav class="C_PrimaryNavigation"[\s\S]*?<\/nav>\s*<\/header>/, (header) => `${header}\n      ${headerSearch(prefix)}`)
     .replace('<!-- ui-search-example -->', () => searchKit())
     .replaceAll('<!-- ui-card-text -->', () => renderCardText(bySlug.get('letter'), 'h3'))
+    .replace('<!-- ui-card-tags -->', () => renderCardTags(bySlug.get('keep-in-touch').tags))
     .replace('<!-- material-catalog -->', () => catalog(page));
 }

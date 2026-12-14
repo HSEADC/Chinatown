@@ -1,8 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { materials } from '../content/catalog.mjs';
-import { renderCatalog } from '../scripts/render-catalog.mjs';
+import { articleSituations, friendTags, materials } from '../content/catalog.mjs';
+import { renderCatalog, renderMaterialCards } from '../scripts/render-catalog.mjs';
 import { filterCatalog, indexCatalog } from '../catalog.js';
+
+test('cards display each tag on its own marker in filter order', () => {
+  for (const material of materials) {
+    const options = material.kind === 'article' ? articleSituations : friendTags;
+    const expected = options.filter(([key]) => material.tags.includes(key));
+    assert.deepEqual(material.tags, expected.map(([key]) => key), material.slug);
+
+    const html = renderMaterialCards([material]);
+    const group = html.match(/<p class="O_MaterialCard__tags">(.*?)<\/p>/)?.[1];
+    if (!expected.length) {
+      assert.equal(group, undefined, material.slug);
+      continue;
+    }
+    const markers = [...group.matchAll(/<span class="A_MarkerTag" data-marker-tone="leaf">([^<]+)<\/span>/g)];
+    assert.deepEqual(markers.map(([, label]) => label), expected.map(([, label]) => label), material.slug);
+    assert.doesNotMatch(group, /·/);
+  }
+});
 
 test('the common search list restores both sections after scope, tag and text filters', () => {
   const html = renderCatalog('<!-- material-catalog -->', 'search.html');
