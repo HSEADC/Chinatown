@@ -11,10 +11,18 @@
   pointer-events: none;
 }
 
-/* Cards and their controls sit above the clay on each paper surface. */
+/* Cards cover the scraps and small passers. The two large visitors cross above. */
 [data-paper-clay] :where(.S_Featured, .W_MaterialRailTrack, .story-card, .friends-gallery__link, .friend-card) {
   position: relative;
   z-index: 2;
+}
+
+.paper-clay--foreground { z-index: 3; }
+
+/* Leave the exposed strip between cards interactive, including the space between arrows. */
+[data-paper-clay]:has(> .paper-clay:not(.paper-clay--foreground) > .paper-passer-lane) {
+  & :where(.S_Featured, .C_MaterialCards) { pointer-events: none; }
+  & :where(.W_FeatureTrack, .C_FeatureControls button, .O_MaterialCard) { pointer-events: auto; }
 }
 
 [data-paper-clay] > .paper-clay {
@@ -76,6 +84,8 @@
   --passer-height: calc(var(--passer-size) / 2);
   pointer-events: none;
 }
+
+.paper-passer:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
 
 .paper-passer[data-passer="caterpillar"] img {
   inline-size: 600%;

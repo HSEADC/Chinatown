@@ -7,8 +7,6 @@
   min-inline-size: 0;
 }
 
-.S_MaterialRail--home { margin-block-start: clamp(3rem, 5vw, 6rem); }
-
 .M_MaterialRailHeading {
   grid-column: 3 / -1;
   display: flex;
@@ -29,7 +27,7 @@
   grid-auto-columns: max(14rem, calc((100% - var(--rail-inset)) * .3));
   align-items: start;
   gap: var(--rail-inset);
-  margin-block-start: calc(var(--rail-inset) - .5rem);
+  margin-block-start: calc(var(--card-row-gap) - .5rem);
   margin-inline: calc(-1 * var(--page-gutter-start)) calc(-1 * var(--page-gutter-end));
   padding-block: .5rem 1rem;
   /* Align the first title to the section heading while the rail reaches the edges. */

@@ -120,7 +120,7 @@ function mountLayer(surface, kind, motion, afterLayout) {
     layer.remove();
     return;
   }
-  const routeBlockers = passers ? paperRouteBlockers(surface) : [];
+  const routeBlockers = passers ? paperRouteBlockers(surface, { crossCards: true }) : [];
   let marksBySlot = new Map();
   function loadMark(mark) {
     mark.src = sources[mark.dataset.clayArt];
@@ -168,15 +168,14 @@ function mountLayer(surface, kind, motion, afterLayout) {
         to: innerHeight - 8 - bounds.top,
         anchor: stage.getBoundingClientRect().top - bounds.top,
       } : undefined;
-      passers(bounds, [...blockedRoutes, ...obstacles, ...marks], randomFor(seed), visibleWindow);
+      passers(bounds, [...blockedRoutes, ...obstacles, ...marks], visibleWindow);
       return;
     }
     if (kind === 'portrait' && stickySpread.matches && obstacles.length) {
       // Leave space under the fixed portrait for crossings from one edge of the spread to the other.
       obstacles.push({ x1: 0, x2: width, y1: obstacles[0].y2 + 12, y2: height });
     }
-    const lanes = passers?.(bounds, blockedRoutes, randomFor(seed ^ 0x7d192ee1)) ?? [];
-    let open = findOpenPaper(width, height, [...obstacles, ...lanes]);
+    let open = findOpenPaper(width, height, obstacles);
     if (homeContent) {
       const { x1, x2 } = paperRect(homeContent.getBoundingClientRect(), bounds);
       open = open.filter((area) => area.x2 <= x1 || area.x1 >= x2);
@@ -260,6 +259,12 @@ function mountLayer(surface, kind, motion, afterLayout) {
       }
       if (visibility) visibility.observe(mark);
       else loadMark(mark);
+    }
+    if (passers) {
+      const marks = placed.map(({ x, y, horizontal, vertical }) => ({
+        x1: x - horizontal, x2: x + horizontal, y1: y - vertical, y2: y + vertical,
+      }));
+      passers(bounds, [...blockedRoutes, ...marks]);
     }
     if (!canReveal) afterLayout?.();
     return pending;

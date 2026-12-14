@@ -78,9 +78,7 @@ function renderCompanion(story, base) {
 
   return `      <main class="plant-review companion-review" data-paper-clay="review" id="story" aria-labelledby="story-title">
         <header class="review-heading">
-          <a class="A_IconButton review-back" href="${base}friends.html" aria-label="К подборкам друзей">
-            <img src="/assets/plant-review/back.svg" width="64" height="64" alt="">
-          </a>
+          <a class="A_ArrowButton review-back" href="${base}friends.html" aria-label="К подборкам друзей">←</a>
           <hgroup>
             <h1 class="display-title" id="story-title" tabindex="-1">${escapeHtml(title)}</h1>
             <p class="review-caption">${escapeHtml(caption)}</p>
@@ -132,9 +130,7 @@ function renderArticle(story, base) {
   return `      <main class="editorial-story" data-paper-clay="editorial" id="story">
         <article class="editorial-story__article" aria-labelledby="story-title">
           <header class="editorial-story__heading">
-            <a class="A_IconButton review-back" href="${base}articles.html" aria-label="К списку статей">
-              <img src="/assets/plant-review/back.svg" width="64" height="64" alt="">
-            </a>
+            <a class="A_ArrowButton review-back" href="${base}articles.html" aria-label="К списку статей">←</a>
             <hgroup>
               <h1 class="display-title" id="story-title" tabindex="-1">${escapeHtml(title)}</h1>
               <p class="review-caption">${escapeHtml(caption)}</p>

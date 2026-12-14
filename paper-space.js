@@ -5,8 +5,18 @@ const routeBlockers = [
   'a', 'button', 'summary', 'input', 'select', 'textarea', 'label',
 ].join(', ');
 
-export function paperRouteBlockers(surface) {
-  return [...surface.querySelectorAll(routeBlockers)].filter((element) => !element.closest('.paper-clay, .passer-layer'));
+export const passerCards = '.O_FeatureBanner, .O_MaterialRailCard, .O_MaterialCard';
+
+export function paperRouteBlockers(surface, { crossCards = false } = {}) {
+  const selectors = crossCards
+    ? `${routeBlockers}, .S_HomeSignup`
+    : routeBlockers;
+  return [...surface.querySelectorAll(selectors)].filter((element) => {
+    if (element.closest('.paper-clay, .passer-layer')) return false;
+    if (!crossCards) return true;
+    // Cards, their full-size links and covers are one surface. Measure the carousel controls separately.
+    return !element.matches('.S_MaterialRail, .M_SectionHeading') && !element.closest(`.S_Featured, ${passerCards}`);
+  });
 }
 
 export function paperRect(rect, { left, top }, inline = 0, block = inline) {
@@ -18,7 +28,7 @@ export function paperRect(rect, { left, top }, inline = 0, block = inline) {
 
 export function measureRouteBlockers(elements, origin, block = 18) {
   // Keep the whole illustration, including its white margins, clear of the sprite.
-  return elements.flatMap((element) => [...element.getClientRects()])
+  return [...elements].flatMap((element) => [...element.getClientRects()])
     .filter((rect) => rect.width && rect.height)
     .map((rect) => paperRect(rect, origin, 8, block));
 }
@@ -85,18 +95,25 @@ export function findOpenPaper(width, height, obstacles) {
   return open;
 }
 
-export function paperCrossings({ width, height }, obstacles, text, { wanted, minimum, random, from = 0, to = height }) {
-  const end = Math.min(height, to);
-  let clearFrom = Math.max(0, from);
+function openRows(width, obstacles, clearFrom, end) {
+  const rows = obstacles.filter(({ x1, x2 }) => x1 < width && x2 > 0).map(({ y1, y2 }) => [y1, y2]);
+  return openIntervals(rows, clearFrom, end);
+}
+
+function openIntervals(intervals, clearFrom, end) {
   if (clearFrom >= end) return [];
-  const across = obstacles.filter(({ x1, x2 }) => x1 < width && x2 > 0).sort((a, b) => a.y1 - b.y1);
   const gaps = [];
-  for (const { y1, y2 } of across) {
-    if (y1 > clearFrom) gaps.push([clearFrom, Math.min(y1, end)]);
-    clearFrom = Math.max(clearFrom, y2);
+  for (const [first, last] of intervals.sort((a, b) => a[0] - b[0])) {
+    if (first > clearFrom) gaps.push([clearFrom, Math.min(first, end)]);
+    clearFrom = Math.max(clearFrom, last);
     if (clearFrom >= end) break;
   }
   if (clearFrom < end) gaps.push([clearFrom, end]);
+  return gaps;
+}
+
+export function paperCrossings({ width, height }, obstacles, text, { wanted, minimum, random, from = 0, to = height }) {
+  const gaps = openRows(width, obstacles, Math.max(0, from), Math.min(height, to));
 
   const crossings = new Map();
   for (const [first, last] of gaps) {
@@ -125,4 +142,114 @@ export function paperCrossings({ width, height }, obstacles, text, { wanted, min
     }
   }
   return [...crossings.values()].map(({ lane }) => lane);
+}
+
+// Project a rectangle back to the top edge along the slope of the route.
+function projection(rect, top, bottom, slope, margin) {
+  const first = slope * (Math.max(top, rect.y1) - top);
+  const last = slope * (Math.min(bottom, rect.y2) - top);
+  return [rect.x1 - Math.max(first, last) - margin, rect.x2 - Math.min(first, last) + margin];
+}
+
+export function blocksLane(lane, rect) {
+  if (!overlaps(lane, rect)) return false;
+  if (!lane.slant) return true;
+  const { x, slope, margin } = lane.slant;
+  const [left, right] = projection(rect, lane.y1, lane.y2, slope, margin);
+  return left < x && x < right;
+}
+
+function diagonal(width, top, bottom, size, body, obstacles, cards, random) {
+  const height = bottom - top;
+  if (height < size * .85) return;
+  const visible = obstacles.filter((rect) => rect.y1 < bottom && rect.y2 > top && rect.x1 < width && rect.x2 > 0);
+  for (let attempt = 0; attempt < 17; attempt++) {
+    // On a crowded sheet reduce the bend, never the character.
+    const room = attempt < 8 ? Math.min(110, width * .15) : 12;
+    const swayRoom = Math.min(17, room / 4);
+    const range = Math.min(height * 1.15, width - body - room);
+    if (range <= 0) continue;
+    const run = attempt < 8 ? (random() * 2 - 1) * range : (attempt - 12) * range / 4;
+    const slope = run / height;
+    const margin = (body + room) / 2 * Math.hypot(1, slope);
+    const edge = margin - body * .1;
+    const gaps = openIntervals(visible.map((rect) => projection(rect, top, bottom, slope, margin)),
+      edge + Math.max(0, -run), width - edge - Math.max(0, run));
+    if (!gaps.length) continue;
+    const [left, right] = gaps[Math.floor(random() * gaps.length)];
+    const x = left + random() * (right - left);
+    const lane = {
+      x1: 0, x2: width, y1: top, y2: bottom, size, swayRoom, rise: room - 2 * swayRoom,
+      slant: { x, slope, margin },
+    };
+    // Let a small visitor duck under a card only if it can reappear along the way.
+    if (cards.length) {
+      let exposed = 0;
+      for (let step = 1; step <= 9; step++) {
+        const px = x + run * step / 10;
+        const py = top + height * step / 10;
+        if (!cards.some((r) => r.x1 < px && px < r.x2 && r.y1 < py && py < r.y2)) exposed++;
+      }
+      if (exposed < 3) continue;
+    }
+    return lane;
+  }
+}
+
+// Plan in the visible part of the sheet. The sprite has a transparent border:
+// about four fifths of the frame is clay in a typical caterpillar pose.
+export function passerLanes({ width, height }, obstacles, {
+  cards = [], controls = [], from = 0, to = height, angled = false, random = Math.random,
+} = {}) {
+  const lanes = { caterpillar: [], moth: [], ground: [] };
+  const giant = Math.round(Math.min(width * .82, Math.max(400, Math.min(640, width * .38))));
+  const regular = Math.round(Math.min(170, Math.max(108, width * .13)));
+  const minimum = width < 600 ? 32 : 44;
+  const topEdge = Math.max(0, from);
+  const bottomEdge = Math.min(height, to);
+  const rows = openRows(width, obstacles, topEdge, bottomEdge);
+
+  function add(kind, top, bottom, size, travel, center) {
+    const body = kind === 'caterpillar' ? size / 2 : size;
+    const space = bottom - top;
+    if (space < body + 4) return;
+    const room = Math.min(space - body, travel);
+    const swayRoom = Math.min(17, room / 4);
+    const span = body + room;
+    const y1 = center === undefined
+      ? top + random() * (space - span)
+      : Math.max(top, Math.min(bottom - span, center - span / 2));
+    lanes[kind].push({ x1: 0, x2: width, y1, y2: y1 + span, size, swayRoom, rise: room - 2 * swayRoom });
+  }
+
+  for (const [top, bottom] of rows) {
+    for (const [first, last] of openRows(width, controls, top, bottom)) {
+      add('caterpillar', first, last, giant, Math.min(width * .16, 170));
+      const size = Math.min(regular, last - first - 4);
+      if (size >= 84) add('moth', first, last, size, Math.min(width * .42, 320));
+    }
+
+    for (const [first, last] of openRows(width, cards, top, bottom)) {
+      const gap = last - first;
+      const size = Math.floor(Math.min(regular, bottom - top - 4, Math.max(minimum, gap * 1.15)));
+      if (size < minimum || gap < size / 3) continue;
+      if ((first === top || last === bottom) && gap < size) continue;
+      // At the viewport edge, leave the center in the open even if the body is partly hidden.
+      const travel = Math.min(110, gap * .85, 2 * Math.min(last - top, bottom - first) - size);
+      if (travel < 4) continue;
+      const center = (first + last) / 2 + (random() - .5) * Math.max(0, gap - size);
+      add('ground', top, bottom, size, travel, center);
+    }
+  }
+  if (angled) {
+    for (const kind of Object.keys(lanes)) {
+      const size = kind === 'caterpillar' ? giant : regular;
+      const body = kind === 'caterpillar' ? size / 2 : size;
+      const ground = kind === 'ground';
+      const lane = diagonal(width, topEdge, bottomEdge, size, body,
+        ground ? obstacles : [...obstacles, ...controls], ground ? cards : [], random);
+      if (lane) lanes[kind] = [lane];
+    }
+  }
+  return lanes;
 }

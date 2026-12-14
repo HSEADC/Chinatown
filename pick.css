@@ -2,7 +2,7 @@
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
-  row-gap: clamp(1.75rem, 3vw, 3.5rem);
+  row-gap: min(var(--block-gap), 4rem);
   padding-block: clamp(2.5rem, 5vw, 6rem) clamp(3rem, 6vw, 7rem);
 }
 
@@ -123,7 +123,7 @@
 
 @media (width < 60rem) {
   .M_PickerHeading, .W_PickerChoices, .W_PickerResults { grid-column: 1 / -1; }
-  .W_PickerWorkspace { row-gap: 2rem; }
+  .W_PickerWorkspace { row-gap: 2.5rem; }
   .W_PickerChoices { padding-inline-end: 0; }
   .C_PickerChoices { gap: .25rem; }
   .C_MaterialCards.C_MaterialCards--picker { grid-template-columns: minmax(0, 1fr); }

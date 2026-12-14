@@ -2,7 +2,7 @@
   --review-masthead-height: var(--site-masthead-size, var(--site-header-height));
   --review-title-height: 7rem;
   --review-anchor-offset: calc(var(--review-masthead-height) + var(--article-masthead-size, var(--review-title-height)) + 1.5rem);
-  --review-section-gap: clamp(4rem, 6.667vw, 8rem);
+  --review-section-gap: clamp(4.5rem, 7.5vw, 9rem);
   --review-marker-size: 2.25rem;
 }
 
@@ -53,8 +53,6 @@
   justify-self: end;
   margin-inline-end: clamp(0rem, 1.51vw, 1.8125rem);
 }
-
-.review-back img { display: block; inline-size: 1.5rem; block-size: auto; }
 
 .review-heading hgroup {
   grid-column: 2 / 6;
@@ -188,7 +186,7 @@
 .companion-review .review-portrait { object-fit: contain; }
 .companion-review__lead { max-inline-size: 38rem; margin-block-start: .875rem; }
 .companion-review .review-sheet {
-  row-gap: clamp(2.5rem, 4.5vw, 5rem);
+  row-gap: clamp(3rem, 5.25vw, 6rem);
 }
 
 .companion-review .review-facts li {
@@ -210,7 +208,7 @@
   padding-block-start: 1.5rem;
 }
 
-.review-care__body > * + * { margin-block-start: 1.75rem; }
+.review-care__body > * + * { margin-block-start: 2.25rem; }
 .review-care__body h2 { margin-block-end: .35rem; }
 .review-care__body section p + p { margin-block-start: .75rem; }
 .review-sources { font: var(--type-summary); }
@@ -222,7 +220,7 @@
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
-  row-gap: clamp(3rem, 6vw, 7rem);
+  row-gap: clamp(3.5rem, 6.75vw, 8rem);
   padding-block: clamp(1.25rem, 3.25vw, 3.25rem) clamp(3rem, 6vw, 7rem);
 }
 
@@ -231,7 +229,7 @@
   display: grid;
   grid-template-columns: minmax(0, var(--editorial-measure));
   justify-content: center;
-  row-gap: clamp(1.125rem, 2.25vw, 2rem);
+  row-gap: clamp(1.5rem, 2.75vw, 2.5rem);
 }
 
 .editorial-story__heading { position: relative; }
@@ -251,7 +249,7 @@
 .editorial-story__body {
   padding: 0;
 }
-.editorial-story__body > * + * { margin-block-start: clamp(2rem, 4vw, 3.75rem); }
+.editorial-story__body > * + * { margin-block-start: clamp(2.5rem, 4.75vw, 4.5rem); }
 .editorial-story__body > p + blockquote { margin-block-start: 1.25rem; }
 .editorial-story__body .review-section-title { margin-block-end: .625rem; }
 .editorial-story__related {
@@ -271,7 +269,7 @@
 .review-friends {
   grid-column: 2 / -1;
   min-width: 0;
-  margin-block-start: clamp(-4.25rem, calc(4rem - var(--review-section-gap)), 0rem);
+  margin-block-start: clamp(-4.25rem, calc(4.75rem - var(--review-section-gap)), 0rem);
 }
 
 .M_RelatedFriendsHeading {
@@ -312,7 +310,7 @@
 @media (width < 60rem) {
   .review-document {
     --review-anchor-offset: calc(var(--site-masthead-size, 0px) + 1rem);
-    --review-section-gap: clamp(3rem, 8vw, 5rem);
+    --review-section-gap: clamp(3.5rem, 9vw, 5.5rem);
   }
 
   .review-shell {

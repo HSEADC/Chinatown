@@ -14,9 +14,6 @@
   padding: .5rem var(--control-padding);
   border: 0;
   border-radius: 0;
-  background-color: #000;
-  color: var(--paper);
-  box-shadow: var(--button-shadow);
   text-align: center;
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -30,6 +27,12 @@
   text-transform: uppercase;
 }
 
+:is(.A_TextButton, .text-button, .A_IconButton, .A_HeaderSearchClear) {
+  background-color: #000;
+  color: var(--paper);
+  box-shadow: var(--button-shadow);
+}
+
 .C_TextActions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 
 :is(.A_IconButton, .A_ArrowButton, .A_HeaderSearchClear) {
@@ -37,6 +40,13 @@
   min-block-size: 2.75rem;
   padding: 0;
   font: 400 1.375rem/1 system-ui, sans-serif;
+}
+
+.A_ArrowButton {
+  appearance: none;
+  background: none;
+  color: var(--ink);
+  font-size: 1.625rem;
 }
 
 :where(.text-button, .A_IconButton) img { filter: brightness(0) invert(1); }
@@ -48,14 +58,19 @@
   }
 }
 
-:is(.A_TextButton, .text-button, .A_IconButton, .A_ArrowButton, .A_HeaderSearchClear):is(:active, [aria-expanded="true"], [aria-pressed="true"], [aria-current]:not([aria-current="false"])) {
+:is(.A_TextButton, .text-button, .A_IconButton, .A_HeaderSearchClear):is(:active, [aria-expanded="true"], [aria-pressed="true"], [aria-current]:not([aria-current="false"])) {
   background-color: var(--text-button-state-background, #393939);
 }
 
-:is(.A_TextButton, .text-button, .A_IconButton, .A_ArrowButton, .A_HeaderSearchClear):disabled {
+:is(.A_TextButton, .text-button, .A_IconButton, .A_HeaderSearchClear):disabled {
   background-color: var(--ink-rule);
   color: var(--ink-muted);
   box-shadow: none;
+  cursor: default;
+}
+
+.A_ArrowButton:disabled {
+  color: rgb(var(--ink-rgb) / 40%);
   cursor: default;
 }
 

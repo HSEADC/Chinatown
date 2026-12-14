@@ -19,7 +19,7 @@
 }
 
 .W_HomeLayout {
-  --home-section-gap: clamp(2.75rem, calc(1.875rem + 2.1vw), 4rem);
+  --home-section-gap: clamp(3.5rem, 2.5rem + 2.5vw, 5rem);
   --home-card-gap: clamp(.75rem, calc(.5rem + 1vw), 1.5rem);
   --home-card-padding: clamp(1rem, 1.2vw, 1.5rem);
   padding-block: clamp(1.5rem, 2.5vw, 3rem) var(--home-section-gap);
@@ -153,8 +153,9 @@
   margin-block-start: var(--home-section-gap);
 }
 
-.W_HomeLayout > .S_HomeQuick { margin-block-start: var(--home-card-gap); }
-.W_HomeLayout > .S_HomeMore { margin-block-start: 2rem; }
+.W_HomeLayout > :is(.S_HomeQuick, .S_HomeMore) {
+  margin-block-start: clamp(2.25rem, 3vw, 3rem);
+}
 
 :is(.S_HomeQuick, .S_HomeEvening, .S_HomePicker, .S_HomeMore, .C_HomeMaterials) {
   display: grid;
@@ -213,11 +214,11 @@
 
 .W_HomeLayout .M_SectionHeading {
   grid-column: 1 / -1;
-  margin-block-end: var(--home-card-gap);
+  margin-block-end: var(--card-row-gap);
 }
 
 .C_HomeMaterials {
-  gap: var(--home-card-gap);
+  gap: var(--card-row-gap) var(--home-card-gap);
   list-style: none;
   padding: 0;
 }
@@ -366,7 +367,7 @@
 
 .home-story {
   align-items: start;
-  row-gap: clamp(1.5rem, 3.75vw, 4.5rem);
+  row-gap: var(--block-gap);
   padding-block: clamp(2rem, 5vw, 6rem);
 }
 

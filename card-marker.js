@@ -157,17 +157,22 @@ function textFragments(title) {
 
 function markerShape({ overlay, cover, title, outline, frameText }) {
   const origin = overlay.getBoundingClientRect();
-  if (cover) {
-    return coverShape(cover, origin);
-  } else if (outline) {
+  if (cover) return coverShape(cover, origin);
+
+  const fontSize = Number.parseFloat(getComputedStyle(title).fontSize);
+  const textStrokeWidth = Math.max(2, Math.min(5, fontSize * .13));
+  if (outline) {
+    const pickerChoice = title.closest('[data-pick-choice]');
+    const padX = pickerChoice ? 12 : 7;
+    const padY = pickerChoice ? 6 : 4;
     const text = frameText ? textFragments(title) : [];
     const bounds = text.length ? text : [title.getBoundingClientRect()];
-    const left = Math.min(...bounds.map((rect) => rect.left)) - 7;
-    const top = Math.min(...bounds.map((rect) => rect.top)) - 4;
-    const width = Math.max(...bounds.map((rect) => rect.right)) + 7 - left;
-    const height = Math.max(...bounds.map((rect) => rect.bottom)) + 4 - top;
-    // Keep the curved ends clear of the first and last letters on long labels.
-    const endWidth = Math.min(width, 3 * height);
+    const left = Math.min(...bounds.map((rect) => rect.left)) - padX;
+    const top = Math.min(...bounds.map((rect) => rect.top)) - padY;
+    const width = Math.max(...bounds.map((rect) => rect.right)) + padX - left;
+    const height = Math.max(...bounds.map((rect) => rect.bottom)) + padY - top;
+    // Wrapped choices need the same clearance around the first and last letters.
+    const endWidth = Math.min(width, pickerChoice ? 2 * fontSize : 3 * height);
     const point = (x, y) => {
       const offset = x < .5 ? x * endWidth : width + (x - 1) * endWidth;
       return `${left - origin.left + offset} ${top - origin.top + height * y}`;
@@ -180,9 +185,8 @@ function markerShape({ overlay, cover, title, outline, frameText }) {
       `C ${point(-.035, .83)} ${point(-.01, .42)} ${point(.072, .24)}`,
       `Q ${point(.105, .17)} ${point(.145, .15)}`,
     ];
-    return { paths: [shape.join(' ')], width: 2.5 };
+    return { paths: [shape.join(' ')], width: pickerChoice ? textStrokeWidth : 2.5 };
   } else {
-    const fontSize = Number.parseFloat(getComputedStyle(title).fontSize);
     const lines = [];
     for (const rect of textFragments(title)) {
       const line = lines.at(-1);
@@ -208,7 +212,7 @@ function markerShape({ overlay, cover, title, outline, frameText }) {
         `Q ${point(.92, -1.1)} ${point(1, -.55)}`,
       ].join(' ');
     });
-    return { paths: shape, width: Math.max(2, Math.min(5, fontSize * .13)) };
+    return { paths: shape, width: textStrokeWidth };
   }
 }
 
@@ -235,7 +239,7 @@ export function mountCardMarkers(motion) {
   }
 
   function startMark(card) {
-    const frameText = card.matches(controlSelector);
+    const frameText = card.matches(controlSelector) || card.matches('.A_ArrowButton');
     const still = card.hasAttribute('data-marker-static');
     const outline = card.matches(outlineSelector);
     let current = marks.get(card);
