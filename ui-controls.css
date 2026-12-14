@@ -17,13 +17,17 @@
   background-color: #000;
   color: var(--paper);
   box-shadow: var(--button-shadow);
-  font: 700 1rem/1.5 var(--font);
   text-align: center;
   text-decoration: none;
-  text-transform: uppercase;
   overflow-wrap: anywhere;
   cursor: pointer;
   touch-action: manipulation;
+}
+
+:is(.A_TextButton, .text-button) {
+  font: var(--type-button);
+  letter-spacing: .025em;
+  text-transform: uppercase;
 }
 
 .C_TextActions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }

@@ -84,8 +84,7 @@
   border: 1px solid currentColor;
   background: var(--paper);
   color: var(--ink);
-  font-size: 1rem;
-  line-height: 1.4;
+  font: var(--type-summary);
   overflow-wrap: anywhere;
   pointer-events: auto;
 }

@@ -30,7 +30,9 @@
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   align-content: start;
-  max-block-size: min(100%, max(8rem, calc(var(--search-panel-space) * .75)));
+  /* A percentage of the auto grid row would reserve space for every tag,
+     pushing the result list below the keyboard even when the form scrolls. */
+  max-block-size: calc(var(--search-panel-space) * .55);
   padding: .875rem var(--header-gutter-end) .75rem var(--header-gutter-start);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -121,7 +123,7 @@
   opacity: 0;
   translate: 0 clamp(1rem, 7vh, 4.5rem);
 }
-.S_HeaderSearch[data-open] > .S_HeaderSearchResults[data-visible] {
+.S_HeaderSearch[data-open] > .S_HeaderSearchResults {
   opacity: 1;
   translate: none;
 }

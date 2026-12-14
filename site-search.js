@@ -101,28 +101,16 @@ export function mountHeaderSearch(masthead, syncControlMarkers) {
   }
 
   async function updateResults(restoreLink) {
+    if (!isOpen()) return;
     const request = ++revision;
     const state = formState();
     const text = state.q.trim();
     const filtered = state.tags.length > 0 || state.scope !== 'all';
-    const hasCriteria = Boolean(text) || filtered;
     form.dataset.searchScope = state.scope;
-    clear.hidden = !hasCriteria;
+    clear.hidden = !text && !filtered;
     fallback.hidden = true;
     resetTags.hidden = true;
     syncControlMarkers?.(controls);
-    if (!isOpen() || !hasCriteria) {
-      results.hidden = true;
-      delete results.dataset.visible;
-      return;
-    }
-
-    if (results.hidden) {
-      results.hidden = false;
-      // Start from the paper's resting position even when it was display:none.
-      results.getBoundingClientRect();
-      results.dataset.visible = '';
-    }
 
     if (!cards.firstElementChild) showStatus('Ищем материалы…');
     try {
@@ -177,8 +165,6 @@ export function mountHeaderSearch(masthead, syncControlMarkers) {
     function finish() {
       if (revision !== closing || isOpen()) return;
       panel.hidden = true;
-      results.hidden = true;
-      delete results.dataset.visible;
       delete masthead.dataset.searchOpen;
     }
 

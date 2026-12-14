@@ -53,8 +53,6 @@
   text-decoration: none;
 }
 
-.O_MaterialRailCard .display-title { margin: 0; line-height: 1.125; }
-
 .O_MaterialRailCard .O_MaterialRailCard__cover {
   justify-self: center;
   inline-size: auto;
@@ -62,7 +60,7 @@
   block-size: 100%;
 }
 
-.O_MaterialRailCard__summary { align-self: start; max-inline-size: 31ch; font-size: 1.125rem; line-height: 1.35; }
+.O_MaterialRailCard .M_CardText__summary { max-inline-size: 31ch; }
 
 @media (width <= 46rem) {
   .S_MaterialRail { --rail-title-offset: 0px; }

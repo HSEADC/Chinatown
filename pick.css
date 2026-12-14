@@ -72,7 +72,6 @@
 .C_MaterialCards.C_MaterialCards--picker { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.875rem, 1.7vw, 1.75rem); }
 .C_MaterialCards.C_MaterialCards--picker .O_MaterialCard__link { padding: clamp(1rem, 1.5vw, 1.5rem); }
 .C_MaterialCards--picker .O_MaterialCard__cover { inline-size: min(100%, 12rem); margin-inline: auto; }
-.C_MaterialCards--picker .M_CardText__title { font-size: clamp(1.25rem, 2vw, 1.75rem); }
 .C_MaterialCards--picker .M_CardText__summary { max-inline-size: 27ch; }
 
 .S_MaterialPicker[data-pick-ready] .C_MaterialCards--picker {

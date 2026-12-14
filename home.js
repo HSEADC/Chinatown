@@ -1,4 +1,5 @@
 import { mountDecorativeLoop } from './thicket-wall.js';
+import { createFeatureWheel } from './feature-wheel.js';
 import { updateHomeEdition } from './home-edition.js';
 
 const previousPlantAnchors = ['#plant-title', '#full-article', '#care-details', '#review-lead', '#friends-title'];
@@ -54,12 +55,7 @@ const rotationDelay = 8000;
 let slidePosition = 0;
 let touchStart;
 let swiped = false;
-let wheelDistance = 0;
-let lastWheelTime = -Infinity;
-let lastWheelDelta = 0;
-let lastWheelStep = -Infinity;
-let wheelHandled = false;
-let wheelDecelerating = false;
+const wheelStep = createFeatureWheel();
 let rotationTimer;
 let rotationEnabled = !motionPreference.matches
   && !(matchMedia('(hover: hover)').matches && feature.matches(':hover'));
@@ -171,35 +167,14 @@ feature.addEventListener('click', (event) => {
 });
 
 feature.addEventListener('wheel', (event) => {
-  if (event.ctrlKey || event.metaKey || Math.abs(event.deltaX) <= 1.4 * Math.abs(event.deltaY)) return;
-  if (event.cancelable) event.preventDefault();
+  if (event.ctrlKey || event.metaKey) return;
 
   const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16
     : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? track.clientWidth : 1;
-  const delta = event.deltaX * unit;
-  const amount = Math.abs(delta);
-  const previousAmount = Math.abs(lastWheelDelta);
-  const time = event.timeStamp;
-  // Wheel events have no gesture ID. A new burst can start while momentum is still arriving.
-  const changedDirection = delta * lastWheelDelta < 0 && amount >= 8;
-  const newBurst = wheelHandled && wheelDecelerating && time - lastWheelStep >= 140
-    && amount >= Math.max(12, previousAmount * 1.75);
-  if (time - lastWheelTime >= 130 || changedDirection || newBurst) {
-    wheelDistance = 0;
-    wheelHandled = false;
-    wheelDecelerating = false;
-  }
-  if (wheelHandled && amount < previousAmount * 0.8) wheelDecelerating = true;
-  lastWheelTime = time;
-  lastWheelDelta = delta;
-
-  if (wheelHandled) return;
-  wheelDistance += delta;
-  if (Math.abs(wheelDistance) < 48) return;
-
-  wheelHandled = true;
-  lastWheelStep = time;
-  stepBy(wheelDistance > 0 ? 1 : -1);
+  const step = wheelStep(event.deltaX * unit, event.timeStamp, event.deltaY * unit);
+  if (step === undefined) return;
+  if (event.cancelable) event.preventDefault();
+  if (step) stepBy(step);
 }, { passive: false });
 
 track.addEventListener('pointerdown', (event) => {

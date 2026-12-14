@@ -25,10 +25,7 @@
   max-inline-size: 100%;
   padding: .24em .65em .3em;
   background-size: 100% 100%;
-  font-size: .875rem;
-  font-weight: 700;
-  font-style: normal;
-  line-height: 1.2;
+  font: 700 .875rem/1.2 var(--font);
   letter-spacing: 0;
   text-decoration: none;
   overflow-wrap: anywhere;

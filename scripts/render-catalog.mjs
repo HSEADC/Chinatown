@@ -62,7 +62,7 @@ function renderCardText({ title, lead }, heading, { titleId, meta } = {}) {
   return `<div class="M_CardText">
             ${meta ? `<p class="M_MaterialMeta">${escapeHtml(meta)}</p>` : ''}
             <${heading} class="M_CardText__title"${titleId ? ` id="${titleId}"` : ''} data-marker-title>${escapeHtml(title)}</${heading}>
-            <p class="M_CardText__summary">${plainLead(lead)}</p>
+            ${lead ? `<p class="M_CardText__summary">${plainLead(lead)}</p>` : ''}
           </div>`;
 }
 
@@ -125,11 +125,23 @@ export function renderMaterialCards(items, { search = false, sample = false, pic
       </ul>`;
 }
 
+// Keep both sections visible at the top of the combined list, in editorial order within each.
+function searchMaterials() {
+  const articles = materials.filter(({ kind }) => kind === 'article');
+  const friends = materials.filter(({ kind }) => kind !== 'article');
+  const items = [];
+  for (let i = 0; i < Math.max(articles.length, friends.length); i++) {
+    if (articles[i]) items.push(articles[i]);
+    if (friends[i]) items.push(friends[i]);
+  }
+  return items;
+}
+
 function catalog(page) {
   const search = page === 'search.html';
   const articles = page === 'articles.html';
   const items = search
-    ? materials.toSorted((a, b) => Number(Boolean(b.cover)) - Number(Boolean(a.cover)))
+    ? searchMaterials()
     : materials.filter(({ kind }) => (kind === 'article') === articles);
   const filters = search || articles
     ? group('Ситуация', articleSituations)
@@ -221,15 +233,15 @@ function renderHomeMaterials(html) {
 
 export function renderMaterialRail(items, { base = './', title, id, catalog, more, extraAction = '' }) {
   const cards = items.map(({ title, href, cover, lead, anchor }) => {
-    const content = cover ? renderCover(cover, {
+    const picture = cover ? renderCover(cover, {
       className: 'O_MaterialRailCard__cover',
       sizes: '(max-width: 46rem) min(calc(82vw - 3.5rem), 20rem), 28vw',
       marker: true,
-    }) : `<p class="O_MaterialRailCard__summary">${plainLead(lead)}</p>`;
+    }) : '';
     return `          <li>
             <a class="W_PaperSurface W_PaperSurface--card O_MaterialRailCard" data-card-marker href="${base}${href}"${anchor ? ` id="${anchor}"` : ''}>
-              <h3 class="display-title" data-marker-title>${escapeHtml(title)}</h3>
-              ${content}
+              ${renderCardText({ title, lead: cover ? undefined : lead }, 'h3')}
+              ${picture}
             </a>
           </li>`;
   }).join('\n');
@@ -287,7 +299,7 @@ function headerSearch(prefix) {
           </div>
         </fieldset>
       </form>
-      <section id="header-search-results" class="S_HeaderSearchResults" aria-label="Результаты поиска" hidden>
+      <section id="header-search-results" class="S_HeaderSearchResults" aria-label="Результаты поиска">
         <div class="M_HeaderSearchFeedback">
           <p class="A_HeaderSearchStatus" role="status"></p>
           <button type="button" class="A_TextButton text-button" data-header-search-reset-tags hidden>Сбросить теги</button>
@@ -307,5 +319,6 @@ export function renderCatalog(html, page) {
     .replace('<nav class="C_PrimaryNavigation"', `<a class="A_SearchLink" href="${prefix}search.html"${current}>Поиск</a>\n        <nav class="C_PrimaryNavigation"`)
     .replace(/<nav class="C_PrimaryNavigation"[\s\S]*?<\/nav>\s*<\/header>/, (header) => `${header}\n      ${headerSearch(prefix)}`)
     .replace('<!-- ui-search-example -->', () => searchKit())
+    .replaceAll('<!-- ui-card-text -->', () => renderCardText(bySlug.get('letter'), 'h3'))
     .replace('<!-- material-catalog -->', () => catalog(page));
 }

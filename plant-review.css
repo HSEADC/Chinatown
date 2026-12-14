@@ -61,13 +61,6 @@
   min-width: 0;
 }
 
-.review-caption {
-  font-size: .875rem;
-  line-height: 1rem;
-  font-style: italic;
-  letter-spacing: .01em;
-}
-
 .review-next {
   grid-column: 6 / -1;
   justify-self: end;
@@ -167,13 +160,6 @@
   grid-column: 2 / 6;
 }
 
-.review-section-title {
-  font-size: clamp(1.625rem, 1.667vw, 2rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -.05em;
-}
-
 .review-annotated {
   position: relative;
   min-block-size: var(--review-marker-size);
@@ -195,8 +181,6 @@
 
 .review-excerpt {
   margin-block-start: clamp(1.25rem, 2.25vw, 2.5rem);
-  font-size: 1.125rem;
-  line-height: 1.55;
 }
 
 .review-excerpt p + p { margin-block-start: 1rem; }
@@ -221,31 +205,15 @@
 
 .companion-review .review-friends { margin-block-start: 0; }
 
-.review-lead {
-  font-size: clamp(1.5rem, 2.05vw, 2.5rem);
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -.035em;
-  text-wrap: pretty;
-  overflow-wrap: anywhere;
-}
-
-.review-body {
-  font-size: 1.125rem;
-  line-height: 1.5;
-}
-
 .review-care__body {
   max-inline-size: 38rem;
   padding-block-start: 1.5rem;
-  font-size: 1.125rem;
-  line-height: 1.55;
 }
 
 .review-care__body > * + * { margin-block-start: 1.75rem; }
-.review-care__body h2 { margin-block-end: .35rem; font-size: 1.375rem; line-height: 1.15; }
+.review-care__body h2 { margin-block-end: .35rem; }
 .review-care__body section p + p { margin-block-start: .75rem; }
-.review-sources { font-size: 1rem; }
+.review-sources { font: var(--type-summary); }
 .review-sources ul { padding-inline-start: 1.125rem; }
 
 .editorial-story {
@@ -282,16 +250,13 @@
 .editorial-story__cover img { display: block; inline-size: 100%; block-size: auto; }
 .editorial-story__body {
   padding: 0;
-  font-size: clamp(1.125rem, 1.5vw, 1.25rem);
-  line-height: 1.52;
 }
 .editorial-story__body > * + * { margin-block-start: clamp(2rem, 4vw, 3.75rem); }
 .editorial-story__body > p + blockquote { margin-block-start: 1.25rem; }
-.editorial-story__body .review-section-title { margin-block-end: .625rem; font-size: clamp(1.5rem, 2.3vw, 2rem); }
+.editorial-story__body .review-section-title { margin-block-end: .625rem; }
 .editorial-story__related {
   padding-block-start: .875rem;
   border-block-start: 1px solid rgb(var(--ink-rgb) / 18%);
-  font-size: clamp(1.125rem, 1.5vw, 1.25rem);
 }
 .editorial-story__related .review-caption { margin-block-end: .375rem; }
 .editorial-story__related a { text-underline-offset: .15em; }
@@ -299,8 +264,7 @@
 .editorial-story__illustration img { display: block; inline-size: 100%; block-size: auto; }
 .editorial-story__illustration figcaption {
   margin-block-start: .5rem;
-  font-size: 1rem;
-  line-height: 1.4;
+  font: var(--type-summary);
   color: color-mix(in srgb, var(--ink) 76%, transparent);
 }
 .editorial-story blockquote { margin-inline: 0; }
@@ -337,7 +301,7 @@
 }
 
 .friend-card img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
-.friend-card span { display: block; line-height: 1.5; overflow-wrap: anywhere; }
+.friend-card span { display: block; font: var(--type-note); overflow-wrap: anywhere; }
 
 @media (width < 75rem) {
   .review-document { --review-title-height: 6.25rem; }
