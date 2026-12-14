@@ -88,6 +88,22 @@
           </div>
           <!-- home-more -->
         </section>
+
+        <section class="S_HomeSignup W_PaperSurface" id="subscribe" aria-labelledby="home-signup-title">
+          <div class="M_SignupCopy">
+            <h2 class="display-title" id="home-signup-title">Новые материалы «Влипли»</h2>
+            <p>Оставь почту, чтобы получать анонсы статей и подборок друзей.</p>
+          </div>
+
+          <form class="C_SignupForm" action="https://formspree.io/f/xwlblwav" method="post">
+            <label for="home-signup-email">Электронная почта</label>
+            <div class="M_SignupControls">
+              <input class="A_EmailInput" id="home-signup-email" type="email" name="email" autocomplete="email" required>
+              <button class="A_TextButton text-button" type="submit">Подписаться</button>
+            </div>
+            <p class="A_SignupStatus" role="status"></p>
+          </form>
+        </section>
       </main>
 
       <!-- home-material-templates -->

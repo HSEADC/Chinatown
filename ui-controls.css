@@ -69,7 +69,7 @@ a:focus-visible > .text-button {
   }
 }
 
-.A_SearchInput {
+:is(.A_SearchInput, .A_EmailInput) {
   appearance: none;
   inline-size: 100%;
   min-inline-size: 0;

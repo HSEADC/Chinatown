@@ -3,11 +3,12 @@ import './card-marker.css';
 const svgNamespace = 'http://www.w3.org/2000/svg';
 const headerControlSelector = '.S_SiteHeader :is(.A_SiteName, .A_SearchLink, .A_NavigationLink)';
 const selectedHeaderControlSelector = `${headerControlSelector}:is([aria-current]:not([aria-current="false"]), [aria-expanded="true"])`;
+const checkedControlSelector = '[data-control-marker]:has(> input:checked)';
 const controlSelector = `[data-control-marker], ${headerControlSelector}`;
 const buttonSelector = ':is(a[href], button, a[href] > .text-button):is(.A_TextButton, .text-button, .A_IconButton, .A_ArrowButton, .A_HeaderSearchClear)';
 const cardSelector = `[data-card-marker], ${controlSelector}, ${buttonSelector}`;
 const selectionSelector = '[data-marker-selection]';
-const selectedMarkerSelector = `${selectedHeaderControlSelector}, ${buttonSelector}[aria-current="true"], ${selectionSelector}:is([aria-current="location"], :has(> input:checked)), [data-marker-static]`;
+const selectedMarkerSelector = `${selectedHeaderControlSelector}, ${checkedControlSelector}, ${buttonSelector}[aria-current="true"], ${selectionSelector}:is([aria-current="location"], :has(> input:checked)), [data-marker-static]`;
 const outlineSelector = `${selectedHeaderControlSelector}, ${buttonSelector}, ${selectionSelector}`;
 const artworkProfiles = new Map();
 const sampleSize = 128;
@@ -356,7 +357,7 @@ export function mountCardMarkers(motion) {
   }
 
   function updateHover(element) {
-    const next = activeCard(element);
+    const next = element?.closest?.('.A_HeaderSearchOption') ? undefined : activeCard(element);
     if (next === hovered) {
       if (next && !marks.get(next)?.overlay.isConnected) startMark(next);
       return;

@@ -194,6 +194,49 @@
   scroll-margin-block-start: calc(var(--site-masthead-size, var(--site-header-height)) + .75rem);
 }
 
+.S_HomeSignup {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-column: 1 / -1;
+  align-items: start;
+  gap: var(--home-card-gap);
+  padding: clamp(1rem, 3vw, 2.5rem);
+  box-shadow: var(--paper-shadow-banner);
+  scroll-margin-block-start: calc(var(--site-masthead-size, var(--site-header-height)) + .75rem);
+}
+
+.M_SignupCopy p {
+  max-inline-size: 34ch;
+  margin-block-start: .5rem;
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+
+.M_SignupControls {
+  display: grid;
+  gap: .5rem;
+  margin-block-start: .5rem;
+}
+
+.M_SignupControls .text-button {
+  --text-button-state-background: #000;
+  min-block-size: 2.75rem;
+}
+
+.M_SignupControls .text-button:active {
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+.M_SignupControls .text-button:active > .card-marker { visibility: hidden; }
+.M_SignupControls .text-button[aria-disabled="true"] { cursor: progress; }
+.A_SignupStatus:not(:empty) { margin-block-start: .5rem; line-height: 1.4; }
+
+@media (forced-colors: none) {
+  .M_SignupControls .text-button:active:not(:focus-visible) { outline: none; }
+}
+
 .W_HomeLayout .M_SectionHeading {
   grid-column: 1 / -1;
   margin-block-end: var(--home-card-gap);
@@ -344,6 +387,8 @@
 }
 
 @media (width >= 39rem) {
+  .M_SignupControls { grid-template-columns: minmax(0, 1fr) auto; }
+
   .O_MaterialCard--wide .O_MaterialCard__link:has(.O_MaterialCard__home-cover) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   }
@@ -356,9 +401,11 @@
 }
 
 @media (width >= 60rem) {
-  .W_HomeLayout > :is(.S_HomeQuick, .S_HomeEvening, .S_HomeMore) {
+  .W_HomeLayout > :is(.S_HomeQuick, .S_HomeEvening, .S_HomeMore, .S_HomeSignup) {
     grid-column: 3 / 11;
   }
+
+  .S_HomeSignup { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); }
 
   .S_HomeQuick .C_HomeMaterials { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .S_HomeQuick .O_MaterialCard { grid-column: auto; }

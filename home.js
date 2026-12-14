@@ -9,6 +9,39 @@ if (previousPlantAnchors.includes(location.hash)) {
   location.replace(plantPage);
 }
 
+const signupForm = document.querySelector('.C_SignupForm');
+const signupEmail = signupForm.elements.namedItem('email');
+const signupButton = signupForm.querySelector('button[type="submit"]');
+const signupStatus = signupForm.querySelector('[role="status"]');
+
+signupForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (signupButton.hasAttribute('aria-disabled')) return;
+
+  const body = new FormData(signupForm);
+  signupButton.setAttribute('aria-disabled', 'true');
+  signupEmail.readOnly = true;
+  signupStatus.textContent = 'Отправляем…';
+
+  try {
+    const response = await fetch(signupForm.action, {
+      method: signupForm.method,
+      headers: { Accept: 'application/json' },
+      body,
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) throw new Error(`Formspree returned ${response.status}`);
+
+    signupForm.reset();
+    signupStatus.textContent = 'Спасибо! Адрес сохранили.';
+  } catch {
+    signupStatus.textContent = 'Не удалось сохранить адрес. Попробуй ещё раз.';
+  } finally {
+    signupEmail.readOnly = false;
+    signupButton.removeAttribute('aria-disabled');
+  }
+});
+
 const feature = document.querySelector('.S_Featured');
 const track = feature.querySelector('.W_FeatureTrack');
 updateHomeEdition(track);

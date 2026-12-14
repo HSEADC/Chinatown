@@ -10,7 +10,7 @@ const scraps = [
 const sources = { 'scrap-coral': scrapCoral, 'scrap-lilac': scrapLilac };
 const entranceWait = 180;
 const protectedSelectors = {
-  home: '.S_Featured, .S_HomeQuick, .S_MaterialRail, .S_HomeEvening, .S_HomePicker, .S_HomeMore',
+  home: '.S_Featured, .S_HomeQuick, .S_MaterialRail, .S_HomeEvening, .S_HomePicker, .S_HomeMore, .S_HomeSignup',
   articles: '.catalog-heading, .catalog-form, .O_MaterialCard',
   friends: '.catalog-heading, .catalog-form, .O_MaterialCard',
   about: '.home-story__heading, .home-story__cover, .home-story__text',

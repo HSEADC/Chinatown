@@ -93,12 +93,28 @@
 }
 
 .A_HeaderSearchOption > span { overflow-wrap: anywhere; }
-.C_HeaderSearchScopes .A_HeaderSearchOption {
-  border-block-end: 2px solid transparent;
-  margin-block-end: -1px;
-  text-transform: uppercase;
+.C_HeaderSearchScopes .A_HeaderSearchOption { text-transform: uppercase; }
+
+@media (hover: hover) {
+  .C_HeaderSearchScopes .A_HeaderSearchOption:not(:has(> input:checked)):hover > span {
+    text-decoration: underline;
+    text-underline-offset: .1em;
+  }
 }
-.C_HeaderSearchScopes .A_HeaderSearchOption:has(input:checked) { border-block-end-color: currentColor; }
+
+@media (hover: hover) and (forced-colors: none) {
+  .C_HeaderSearchTags .A_HeaderSearchOption:hover > span {
+    background: url("./graphics/markers/ink-underline.svg") center bottom / 100% .22em no-repeat;
+  }
+}
+
+@media (hover: hover) and (forced-colors: active) {
+  .C_HeaderSearchTags .A_HeaderSearchOption:hover > span {
+    text-decoration: underline;
+    text-underline-offset: .1em;
+  }
+}
+
 .A_HeaderSearchOption:has(input:focus-visible) {
   outline: 2px solid currentColor;
   outline-offset: -2px;
