@@ -331,7 +331,7 @@
   .review-heading::before { inset-inline-start: calc(-1 * var(--page-gutter-start)); }
   .review-back { grid-column: 1 / 2; justify-self: start; margin-inline-start: -.5rem; margin-inline-end: 0; }
   .review-heading hgroup { grid-column: 2 / 9; }
-  .review-next { grid-column: 10 / -1; }
+  .review-next { grid-column: 9 / -1; }
 
   .review-stage {
     position: relative;

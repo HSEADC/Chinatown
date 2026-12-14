@@ -14,6 +14,32 @@ const signupForm = document.querySelector('.C_SignupForm');
 const signupEmail = signupForm.elements.namedItem('email');
 const signupButton = signupForm.querySelector('button[type="submit"]');
 const signupStatus = signupForm.querySelector('[role="status"]');
+const signupMessage = signupStatus.querySelector('span');
+
+function showSignupStatus(message, state) {
+  if (state === 'invalid') {
+    signupEmail.setAttribute('aria-invalid', 'true');
+    signupEmail.setAttribute('aria-describedby', signupStatus.id);
+  } else {
+    signupEmail.removeAttribute('aria-invalid');
+    signupEmail.removeAttribute('aria-describedby');
+  }
+  signupMessage.classList.toggle('marker-highlight', state === 'invalid' || state === 'error');
+  signupMessage.textContent = message;
+}
+
+signupEmail.addEventListener('invalid', (event) => {
+  event.preventDefault();
+  const message = signupEmail.validity.valueMissing
+    ? 'Введи адрес электронной почты'
+    : 'Введи адрес в формате name@example.com';
+  showSignupStatus(message, 'invalid');
+  signupEmail.focus();
+});
+
+signupEmail.addEventListener('input', () => {
+  if (signupMessage.textContent) showSignupStatus('');
+});
 
 signupForm.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -22,7 +48,7 @@ signupForm.addEventListener('submit', async (event) => {
   const body = new FormData(signupForm);
   signupButton.setAttribute('aria-disabled', 'true');
   signupEmail.readOnly = true;
-  signupStatus.textContent = 'Отправляем…';
+  showSignupStatus('Отправляем…');
 
   try {
     const response = await fetch(signupForm.action, {
@@ -34,9 +60,9 @@ signupForm.addEventListener('submit', async (event) => {
     if (!response.ok) throw new Error(`Formspree returned ${response.status}`);
 
     signupForm.reset();
-    signupStatus.textContent = 'Спасибо! Адрес сохранили.';
+    showSignupStatus('Спасибо! Адрес сохранили.');
   } catch {
-    signupStatus.textContent = 'Не удалось сохранить адрес. Попробуй ещё раз.';
+    showSignupStatus('Не удалось сохранить адрес. Попробуй ещё раз.', 'error');
   } finally {
     signupEmail.readOnly = false;
     signupButton.removeAttribute('aria-disabled');

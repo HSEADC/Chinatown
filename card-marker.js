@@ -6,10 +6,10 @@ const selectedHeaderControlSelector = `${headerControlSelector}:is([aria-current
 const selectionSelector = '[data-marker-selection]';
 const selectedChoiceSelector = `${selectionSelector}:is([aria-current="location"], :has(> input:checked))`;
 const controlSelector = `${selectionSelector}, ${headerControlSelector}`;
-const buttonSelector = ':is(a[href], button, a[href] > .text-button):is(.A_TextButton, .text-button, .A_IconButton, .A_ArrowButton, .A_HeaderSearchClear)';
+const buttonSelector = ':is(.A_IconButton, .A_ArrowButton, .A_HeaderSearchClear)';
 const cardSelector = `[data-card-marker], ${controlSelector}, ${buttonSelector}`;
-const selectedMarkerSelector = `${selectedHeaderControlSelector}, ${selectedChoiceSelector}, ${buttonSelector}[aria-current="true"], [data-marker-static]`;
-const outlineSelector = `${selectedHeaderControlSelector}, ${selectedChoiceSelector}, ${buttonSelector}`;
+const selectedMarkerSelector = `${selectedHeaderControlSelector}, ${selectedChoiceSelector}, [data-pick-mode][aria-current="true"], [data-marker-static]`;
+const outlineSelector = `${selectedHeaderControlSelector}, ${selectedChoiceSelector}, ${buttonSelector}, [data-pick-mode]`;
 const artworkProfiles = new Map();
 const sampleSize = 128;
 const outlineDirections = Array.from({ length: 16 }, (_, index) => {
@@ -344,8 +344,9 @@ export function mountCardMarkers(motion) {
 
   function activeCard(element) {
     if (root.dataset.pageTransition || contrast.matches) return;
-    const card = element?.closest?.(cardSelector);
-    if (card && !card.matches(':disabled') && !card.closest('[inert]')) return card;
+    // The label inside a banner uses its own CSS highlighter instead of the cover outline.
+    const card = element?.closest?.(`${cardSelector}, .text-button`);
+    if (card && !card.matches(':disabled, .text-button') && !card.closest('[inert]')) return card;
   }
 
   function staysMarked(card) {

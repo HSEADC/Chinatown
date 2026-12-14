@@ -133,7 +133,6 @@
 }
 
 .O_FeatureBanner__label {
-  --text-button-state-background: #000;
   grid-row: 3;
   justify-self: center;
   margin-block-start: .5rem;
@@ -190,27 +189,32 @@
 
 .M_SignupControls {
   display: grid;
-  gap: .5rem;
+  column-gap: .5rem;
   margin-block-start: .5rem;
 }
 
+.A_EmailInput:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.A_SignupStatus {
+  grid-column: 1 / -1;
+  font: var(--type-summary);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.A_SignupStatus:has(> span:not(:empty)) { margin-block-start: .5rem; }
+.A_SignupStatus .marker-highlight { font-weight: 700; }
+
 .M_SignupControls .text-button {
-  --text-button-state-background: #000;
   min-block-size: 2.75rem;
+  margin-block-start: .5rem;
+  justify-self: center;
 }
 
-.M_SignupControls .text-button:active {
-  text-decoration: underline;
-  text-underline-offset: .15em;
-}
-
-.M_SignupControls .text-button:active > .card-marker { visibility: hidden; }
 .M_SignupControls .text-button[aria-disabled="true"] { cursor: progress; }
-.A_SignupStatus:not(:empty) { margin-block-start: .5rem; font: var(--type-summary); }
-
-@media (forced-colors: none) {
-  .M_SignupControls .text-button:active:not(:focus-visible) { outline: none; }
-}
 
 .W_HomeLayout .M_SectionHeading {
   grid-column: 1 / -1;
@@ -342,6 +346,7 @@
 
 @media (width >= 39rem) {
   .M_SignupControls { grid-template-columns: minmax(0, 1fr) auto; }
+  .M_SignupControls .text-button { grid-area: 1 / 2; margin-block-start: 0; }
 
   .O_MaterialCard--wide .O_MaterialCard__link:has(.O_MaterialCard__home-cover) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);

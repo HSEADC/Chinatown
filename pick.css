@@ -15,7 +15,6 @@
 }
 
 .M_PickerHeading > .C_PickerModes {
-  --text-button-state-background: #000;
   gap: 1.125rem;
   margin-block-start: 1.125rem;
 }

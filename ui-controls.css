@@ -22,12 +22,70 @@
 }
 
 :is(.A_TextButton, .text-button) {
+  background: transparent;
+  color: inherit;
   font: var(--type-button);
-  letter-spacing: .025em;
+  letter-spacing: -.025em;
   text-transform: uppercase;
+  text-wrap: balance;
 }
 
-:is(.A_TextButton, .text-button, .A_IconButton, .A_HeaderSearchClear) {
+/* Leave a 4px gap between each 6px bracket and the label at the default size. */
+:is(.A_TextButton, .text-button, .A_SiteClock) {
+  padding-inline: .875rem;
+}
+
+:is(.A_TextButton, .text-button, .A_SiteClock)::after {
+  content: "";
+  position: absolute;
+  inset: .5rem .25rem;
+  border: .125em solid currentColor;
+  mask-image: linear-gradient(to right, #000 .375rem, transparent .375rem calc(100% - .375rem), #000 0);
+  pointer-events: none;
+}
+
+.A_SiteClock::after { border-width: 1px; }
+
+@media (forced-colors: none) {
+  :is(.A_TextButton, .text-button)::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: .3125rem 0;
+    background: var(--button-marker, #ffe68a);
+    /* Invert the paper cutout from the editorial highlighter, including its half-tones. */
+    mask-image: linear-gradient(#000 0 0), url("./graphics/markers/ink-highlight.svg");
+    mask-composite: exclude;
+    mask-size: 100% 100%;
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    pointer-events: none;
+  }
+
+  :is(.A_TextButton, .text-button):is([aria-expanded="true"], [aria-pressed="true"], [data-highlight])::before {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+
+  @media (hover: hover) {
+    :is(.A_TextButton, .text-button):hover:not(:disabled, [aria-disabled="true"])::before {
+      opacity: 1;
+      clip-path: inset(0);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      :is(.A_TextButton, .text-button)::before {
+        transition: opacity 200ms ease-out, clip-path 0s 200ms;
+      }
+
+      :is(.A_TextButton, .text-button):hover::before {
+        transition: clip-path 320ms cubic-bezier(.27, .05, .69, .96);
+      }
+    }
+  }
+}
+
+:is(.A_IconButton, .A_HeaderSearchClear) {
   background-color: #000;
   color: var(--paper);
   box-shadow: var(--button-shadow);
@@ -49,23 +107,26 @@
   font-size: 1.625rem;
 }
 
-:where(.text-button, .A_IconButton) img { filter: brightness(0) invert(1); }
+.A_IconButton img { filter: brightness(0) invert(1); }
 
 @media (hover: hover) {
-  :where(:root:not([data-card-markers])) :is(.A_TextButton, .text-button, .A_IconButton, .A_ArrowButton, .A_HeaderSearchClear):where(:hover:not(:disabled)) {
+  :where(:root:not([data-card-markers])) :is(.A_IconButton, .A_ArrowButton, .A_HeaderSearchClear):where(:hover:not(:disabled)) {
     outline: 2px solid #d84b3f;
     outline-offset: 3px;
   }
 }
 
-:is(.A_TextButton, .text-button, .A_IconButton, .A_HeaderSearchClear):is(:active, [aria-expanded="true"], [aria-pressed="true"], [aria-current]:not([aria-current="false"])) {
-  background-color: var(--text-button-state-background, #393939);
+:is(.A_IconButton, .A_HeaderSearchClear):is(:active, [aria-expanded="true"], [aria-pressed="true"], [aria-current]:not([aria-current="false"])) {
+  background-color: #393939;
+}
+
+:is(.A_IconButton, .A_HeaderSearchClear):disabled {
+  background-color: var(--ink-rule);
+  box-shadow: none;
 }
 
 :is(.A_TextButton, .text-button, .A_IconButton, .A_HeaderSearchClear):disabled {
-  background-color: var(--ink-rule);
   color: var(--ink-muted);
-  box-shadow: none;
   cursor: default;
 }
 
@@ -81,11 +142,7 @@ a:focus-visible > .text-button {
 }
 
 @media (pointer: coarse) {
-  :is(a, button).text-button::after {
-    content: "";
-    position: absolute;
-    inset: -2px 0;
-  }
+  :is(.A_TextButton, .text-button) { min-block-size: 2.75rem; }
 }
 
 :is(.A_SearchInput, .A_EmailInput) {
@@ -155,7 +212,7 @@ a:focus-visible > .text-button {
 }
 
 @media (forced-colors: active) and (prefers-color-scheme: light) {
-  :where(.text-button, .A_IconButton) img { filter: none; }
+  .A_IconButton img { filter: none; }
 }
 
 @media (forced-colors: active) and (hover: hover) {

@@ -126,6 +126,22 @@
 }
 
 .styleguide-controls { grid-column: 1 / -1; }
+.styleguide-button-states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 2rem;
+  padding-block: 1.25rem;
+  scroll-margin-block-start: var(--review-anchor-offset);
+  text-align: center;
+  font: var(--type-small);
+  color: var(--ink-muted);
+}
+.styleguide-button-states .text-button {
+  margin-block-end: .375rem;
+  color: var(--ink);
+  pointer-events: none;
+}
+
 .styleguide-controls .styleguide-controls__header {
   position: relative;
   z-index: auto;

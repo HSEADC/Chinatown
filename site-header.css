@@ -85,10 +85,13 @@
 .A_SiteName { grid-column: 1 / 4; }
 
 .A_SiteClock {
+  position: relative;
   grid-column: 4 / 5;
   grid-row: 1;
   justify-self: center;
+  padding-block: .5rem;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .S_SiteHeader .A_SearchLink { grid-column: 5 / 7; grid-row: 1; justify-self: center; }

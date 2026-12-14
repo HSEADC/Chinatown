@@ -104,6 +104,7 @@ button, a { touch-action: manipulation; }
 
 .S_SiteFooter {
   --button-focus: var(--paper);
+  --button-marker: #72531c;
   position: relative;
   display: grid;
   grid-column: 1 / -1;
@@ -126,13 +127,8 @@ button, a { touch-action: manipulation; }
 }
 
 .S_SiteFooter .text-button {
-  --text-button-state-background: transparent;
-  background-color: transparent;
-  box-shadow: none;
   pointer-events: auto;
 }
-
-.S_SiteFooter .text-button:focus-visible > .card-marker { visibility: hidden; }
 
 .C_FooterLinks {
   grid-column: 1 / 9;
@@ -145,6 +141,14 @@ button, a { touch-action: manipulation; }
 .S_SiteFooter__top {
   grid-column: 9 / -1;
   justify-self: end;
+}
+
+@media (width < 24rem) {
+  /* The longer links can use the space above the bottom-right action. */
+  .C_FooterLinks,
+  .S_SiteFooter__top {
+    grid-area: 1 / 1 / 2 / -1;
+  }
 }
 
 .plant-layout {

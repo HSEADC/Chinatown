@@ -60,7 +60,7 @@
 
 :root {
   --font: "Plant Narrow", "Arial Narrow", "Review Condensed", "Liberation Sans Narrow", "Nimbus Sans Narrow", sans-serif;
-  --type-button: 700 1rem/1.5 var(--font);
+  --type-button: 700 1.5rem/1.75rem var(--font);
   --type-interface: 1rem/1.125 var(--font);
   --type-small: .875rem/1.3 var(--font);
   --type-summary: 1rem/1.4 var(--font);
