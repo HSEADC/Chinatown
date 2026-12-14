@@ -3,13 +3,13 @@ import './card-marker.css';
 const svgNamespace = 'http://www.w3.org/2000/svg';
 const headerControlSelector = '.S_SiteHeader :is(.A_SiteName, .A_SearchLink, .A_NavigationLink)';
 const selectedHeaderControlSelector = `${headerControlSelector}:is([aria-current]:not([aria-current="false"]), [aria-expanded="true"])`;
-const checkedControlSelector = '[data-control-marker]:has(> input:checked)';
-const controlSelector = `[data-control-marker], ${headerControlSelector}`;
+const selectionSelector = '[data-marker-selection]';
+const selectedChoiceSelector = `${selectionSelector}:is([aria-current="location"], :has(> input:checked))`;
+const controlSelector = `${selectionSelector}, ${headerControlSelector}`;
 const buttonSelector = ':is(a[href], button, a[href] > .text-button):is(.A_TextButton, .text-button, .A_IconButton, .A_ArrowButton, .A_HeaderSearchClear)';
 const cardSelector = `[data-card-marker], ${controlSelector}, ${buttonSelector}`;
-const selectionSelector = '[data-marker-selection]';
-const selectedMarkerSelector = `${selectedHeaderControlSelector}, ${checkedControlSelector}, ${buttonSelector}[aria-current="true"], ${selectionSelector}:is([aria-current="location"], :has(> input:checked)), [data-marker-static]`;
-const outlineSelector = `${selectedHeaderControlSelector}, ${buttonSelector}, ${selectionSelector}`;
+const selectedMarkerSelector = `${selectedHeaderControlSelector}, ${selectedChoiceSelector}, ${buttonSelector}[aria-current="true"], [data-marker-static]`;
+const outlineSelector = `${selectedHeaderControlSelector}, ${selectedChoiceSelector}, ${buttonSelector}`;
 const artworkProfiles = new Map();
 const sampleSize = 128;
 const outlineDirections = Array.from({ length: 16 }, (_, index) => {
@@ -166,7 +166,12 @@ function markerShape({ overlay, cover, title, outline, frameText }) {
     const top = Math.min(...bounds.map((rect) => rect.top)) - 4;
     const width = Math.max(...bounds.map((rect) => rect.right)) + 7 - left;
     const height = Math.max(...bounds.map((rect) => rect.bottom)) + 4 - top;
-    const point = (x, y) => `${left - origin.left + width * x} ${top - origin.top + height * y}`;
+    // Keep the curved ends clear of the first and last letters on long labels.
+    const endWidth = Math.min(width, 3 * height);
+    const point = (x, y) => {
+      const offset = x < .5 ? x * endWidth : width + (x - 1) * endWidth;
+      return `${left - origin.left + offset} ${top - origin.top + height * y}`;
+    };
     const shape = [
       `M ${point(.1, .2)}`,
       `C ${point(.27, -.04)} ${point(.67, .01)} ${point(.92, .13)}`,
@@ -230,7 +235,7 @@ export function mountCardMarkers(motion) {
   }
 
   function startMark(card) {
-    const frameText = card.matches(`${headerControlSelector}, ${selectionSelector}`);
+    const frameText = card.matches(controlSelector);
     const still = card.hasAttribute('data-marker-static');
     const outline = card.matches(outlineSelector);
     let current = marks.get(card);
@@ -357,7 +362,7 @@ export function mountCardMarkers(motion) {
   }
 
   function updateHover(element) {
-    const next = element?.closest?.('.A_HeaderSearchOption') ? undefined : activeCard(element);
+    const next = activeCard(element);
     if (next === hovered) {
       if (next && !marks.get(next)?.overlay.isConnected) startMark(next);
       return;

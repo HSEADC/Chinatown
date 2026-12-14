@@ -15,8 +15,7 @@
 .S_HeaderSearch[hidden],
 .S_HeaderSearch [hidden] { display: none; }
 
-.header-search-visually-hidden,
-.C_HeaderSearchScopes input {
+.header-search-visually-hidden {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
@@ -81,48 +80,13 @@
 [data-search-scope="article"] [data-header-tag-scope="friend"] { display: none; }
 
 .A_HeaderSearchOption {
-  display: inline-flex;
   flex: 0 0 auto;
-  align-items: center;
   max-inline-size: 100%;
-  min-block-size: 2.75rem;
-  padding: .5rem var(--control-padding);
-  cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
-.A_HeaderSearchOption > span { overflow-wrap: anywhere; }
 .C_HeaderSearchScopes .A_HeaderSearchOption { text-transform: uppercase; }
-
-@media (hover: hover) {
-  .C_HeaderSearchScopes .A_HeaderSearchOption:not(:has(> input:checked)):hover > span {
-    text-decoration: underline;
-    text-underline-offset: .1em;
-  }
-}
-
-@media (hover: hover) and (forced-colors: none) {
-  .C_HeaderSearchTags .A_HeaderSearchOption:hover > span {
-    background: url("./graphics/markers/ink-underline.svg") center bottom / 100% .22em no-repeat;
-  }
-}
-
-@media (hover: hover) and (forced-colors: active) {
-  .C_HeaderSearchTags .A_HeaderSearchOption:hover > span {
-    text-decoration: underline;
-    text-underline-offset: .1em;
-  }
-}
-
-.A_HeaderSearchOption:has(input:focus-visible) {
-  outline: 2px solid currentColor;
-  outline-offset: -2px;
-}
-:where(.S_HeaderSearch, .S_SiteHeader) [data-control-marker] .card-marker path {
-  stroke: #b74734;
-  stroke-opacity: 1;
-}
 
 .S_HeaderSearchResults {
   grid-row: 2;

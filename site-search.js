@@ -55,7 +55,7 @@ export function mountHeaderSearch(masthead, syncControlMarkers) {
   const query = form.elements.q;
   const scope = form.elements.scope;
   const tags = [...form.querySelectorAll('[name="tag"]')];
-  const controls = [toggle, ...form.querySelectorAll('[data-control-marker], [data-marker-selection]')];
+  const controls = [toggle, ...form.querySelectorAll('[data-marker-selection]')];
   const results = panel.querySelector('#header-search-results');
   const status = results.querySelector('[role="status"]');
   const cards = results.querySelector('.W_HeaderSearchCards');

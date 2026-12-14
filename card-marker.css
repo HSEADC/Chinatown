@@ -1,4 +1,4 @@
-:is([data-card-marker], [data-control-marker], [data-marker-selection], [data-marker-static]) { position: relative; isolation: isolate; }
+:is([data-card-marker], [data-marker-selection], [data-marker-static]) { position: relative; isolation: isolate; }
 
 :is(.O_FeatureBanner__link, .O_MaterialRailCard):focus-visible {
   outline: 2px solid currentColor;
@@ -45,9 +45,16 @@
 
 .card-marker-definitions { position: absolute; pointer-events: none; }
 
-:root:not([data-card-markers]) :is([data-marker-static], [data-control-marker]:is(:hover, :focus-visible, :has(> input:is(:focus-visible, :checked)), [aria-expanded="true"])) > [data-marker-title] {
+[data-marker-static]:not(:has(> .card-marker)) > [data-marker-title] {
   text-decoration: underline;
   text-underline-offset: .15em;
+}
+
+@media (hover: hover) {
+  [data-marker-selection]:hover:not([aria-current="location"], :has(> input:checked), :has(> .card-marker)) > [data-marker-title] {
+    text-decoration: underline;
+    text-underline-offset: .15em;
+  }
 }
 
 [data-marker-selection]:is(:focus-visible, :has(> input:focus-visible)) {
@@ -63,7 +70,6 @@
 @media (forced-colors: active) {
   .card-marker { display: none; }
   :is(a[data-card-marker], a[data-card-marker-link]):is(:hover, :focus-visible) { text-decoration: underline; }
-  :is([data-marker-static], [data-control-marker]:is(:hover, :focus-visible, :has(> input:is(:focus-visible, :checked)), [aria-expanded="true"])) > [data-marker-title] { text-decoration: underline; }
   [data-marker-selection]:is([aria-current="location"], :has(> input:checked)) > [data-marker-title] {
     outline: 2px solid Highlight;
     outline-offset: 3px;

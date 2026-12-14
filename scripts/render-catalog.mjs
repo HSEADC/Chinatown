@@ -255,7 +255,7 @@ function homeFriendRail() {
 }
 
 function headerSearchScopes() {
-  return [['all', 'Всё'], ['article', 'Статьи'], ['friend', 'Друзья']].map(([value, label]) => `<label class="A_HeaderSearchOption" data-control-marker>
+  return [['all', 'Всё'], ['article', 'Статьи'], ['friend', 'Друзья']].map(([value, label]) => `<label class="A_FilterOption A_HeaderSearchOption" data-marker-selection>
             <input type="radio" name="scope" value="${value}"${value === 'all' ? ' checked' : ''}>
             <span data-marker-title>${escapeHtml(label)}</span>
           </label>`).join('\n          ');
