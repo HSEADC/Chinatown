@@ -15,6 +15,14 @@ export const friendTags = [
   ['conversation', 'Повод заговорить'],
 ];
 
+// Tags from different filters can share a meaning and a marker color.
+export const cardTagGroups = [
+  { title: 'Кто рядом', tone: 'sun', tags: ['object', 'plant'] },
+  { title: 'Совместные планы', tone: 'leaf', tags: ['make-together', 'invite'] },
+  { title: 'Разговор', tone: 'sky', tags: ['conversation', 'start'] },
+  { title: 'Дружба и компания', tone: 'rose', tags: ['new-group', 'stay-in-touch'] },
+];
+
 // Cards follow the filter order, regardless of how each story was tagged.
 export const tagLabels = new Map([...articleSituations, ...friendTags]);
 const tagOrder = [...tagLabels.keys()];

@@ -84,10 +84,7 @@ function renderCompanion(story, base) {
             <h1 class="display-title" id="story-title" tabindex="-1">${escapeHtml(title)}</h1>
             <p class="review-caption">${escapeHtml(caption)}</p>
           </hgroup>
-          <a class="A_TextButton text-button review-next" href="${base}friends.html">
-            Больше друзей
-            <img src="/assets/plant-review/east.svg" width="16" height="16" alt="">
-          </a>
+          <a class="A_TextButton text-button review-next" href="${base}friends.html">Больше друзей</a>
         </header>
 
         <figure class="review-stage">

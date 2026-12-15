@@ -1,10 +1,11 @@
-import { articleSituations, friendTags, materials, tagLabels } from '../content/catalog.mjs';
+import { articleSituations, cardTagGroups, friendTags, materials, tagLabels } from '../content/catalog.mjs';
 import { conversationStories } from '../content/conversation-stories.mjs';
 import { selectHomeEdition } from '../home-edition.js';
 import { coverSizes } from './cover-sizes.mjs';
 import profiles from './cover-profiles.json' with { type: 'json' };
 
 const bySlug = new Map(materials.map((material) => [material.slug, material]));
+const tagTones = new Map(cardTagGroups.flatMap(({ tags, tone }) => tags.map((tag) => [tag, tone])));
 const homeFriends = [
   ['stone'], ['alarm-clock', 'Будильник, который ждёт тебя'], ['oxalis'], ['seashell'],
   ['matchbox', 'Друг из спичечного коробка'], ['pocket-cloud', 'Карманная туча'], ['sock', 'Носок без пары'], ['frog'],
@@ -67,8 +68,16 @@ function renderCardText({ title, lead }, heading, { titleId, meta } = {}) {
 
 function renderCardTags(tags) {
   if (!tags.length) return '';
-  const markers = tags.map((tag) => `<span class="A_MarkerTag" data-marker-tone="leaf">${escapeHtml(tagLabels.get(tag))}</span>`);
+  const markers = tags.map((tag) => `<span class="A_MarkerTag" data-marker-tone="${tagTones.get(tag)}">${escapeHtml(tagLabels.get(tag))}</span>`);
   return `<p class="O_MaterialCard__tags">${markers.join(' ')}</p>`;
+}
+
+function renderTagPalette() {
+  const colors = { sun: '#FFE68A', leaf: '#DCEFAE', sky: '#CBE8FF', rose: '#FFD0E0' };
+  return cardTagGroups.map(({ title, tone, tags }) => `<li>
+              <strong>${escapeHtml(title)}</strong> <code>${colors[tone]}</code>
+              ${renderCardTags(tags)}
+            </li>`).join('\n            ');
 }
 
 function card(material, { search = false, sample = false, picker = false } = {}) {
@@ -332,5 +341,6 @@ export function renderCatalog(html, page) {
     }))
     .replaceAll('<!-- ui-card-text -->', () => renderCardText(bySlug.get('letter'), 'h3'))
     .replace('<!-- ui-card-tags -->', () => renderCardTags(bySlug.get('keep-in-touch').tags))
+    .replace('<!-- ui-tag-palette -->', renderTagPalette)
     .replace('<!-- material-catalog -->', () => catalog(page));
 }

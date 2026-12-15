@@ -260,8 +260,8 @@
 }
 
 .marker-palette { margin-block: 1.5rem 2rem; }
-.marker-palette li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .375rem .75rem; }
-.marker-palette code { font-size: .75rem; }
+.marker-palette code { margin-inline-start: .5rem; font-size: .75rem; }
+.marker-palette .O_MaterialCard__tags { flex-direction: column; }
 
 .marker-examples {
   display: grid;
@@ -292,6 +292,10 @@
 .marker-doodle-list li { display: grid; justify-items: start; gap: .375rem; }
 .marker-doodle-list img { inline-size: 3.5rem; block-size: 3.5rem; }
 
+@media (width < 62rem) {
+  .marker-palette { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @media (width < 44rem) {
   .styleguide-markers__sheet { grid-template-columns: minmax(0, 1fr); }
   .styleguide-markers__friend { justify-self: start; }
@@ -300,7 +304,8 @@
 
 @media (width < 34rem) {
   .styleguide-markers__rules { grid-template-columns: minmax(0, 1fr); }
-  .marker-palette, .marker-doodle-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .marker-palette { grid-template-columns: minmax(0, 1fr); }
+  .marker-doodle-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (forced-colors: active) {

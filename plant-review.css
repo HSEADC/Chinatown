@@ -64,8 +64,6 @@
   justify-self: end;
 }
 
-.review-next img { flex: none; }
-
 .review-stage {
   position: sticky;
   top: 0;

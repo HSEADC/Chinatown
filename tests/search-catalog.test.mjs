@@ -1,23 +1,36 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { articleSituations, friendTags, materials } from '../content/catalog.mjs';
+import { articleSituations, cardTagGroups, friendTags, materials, tagLabels } from '../content/catalog.mjs';
 import { renderCatalog, renderMaterialCards } from '../scripts/render-catalog.mjs';
 import { filterCatalog, indexCatalog } from '../catalog.js';
 
-test('cards display each tag on its own marker in filter order', () => {
+test('each filter tag belongs to one group with a distinct marker color', () => {
+  const keys = cardTagGroups.flatMap(({ tags }) => tags);
+  assert.deepEqual(keys.toSorted(), [...tagLabels.keys()].toSorted());
+  assert.equal(new Set(cardTagGroups.map(({ tone }) => tone)).size, cardTagGroups.length);
+});
+
+test('catalog and search cards show the same marker colors in filter order', () => {
+  const tones = {
+    object: 'sun', plant: 'sun', 'make-together': 'leaf', invite: 'leaf',
+    conversation: 'sky', start: 'sky', 'new-group': 'rose', 'stay-in-touch': 'rose',
+  };
   for (const material of materials) {
     const options = material.kind === 'article' ? articleSituations : friendTags;
     const expected = options.filter(([key]) => material.tags.includes(key));
     assert.deepEqual(material.tags, expected.map(([key]) => key), material.slug);
 
-    const html = renderMaterialCards([material]);
-    const group = html.match(/<p class="O_MaterialCard__tags">(.*?)<\/p>/)?.[1];
+    const tagsFor = (search) => renderMaterialCards([material], { search })
+      .match(/<p class="O_MaterialCard__tags">(.*?)<\/p>/)?.[1];
+    const group = tagsFor(false);
+    assert.equal(tagsFor(true), group, material.slug);
     if (!expected.length) {
       assert.equal(group, undefined, material.slug);
       continue;
     }
-    const markers = [...group.matchAll(/<span class="A_MarkerTag" data-marker-tone="leaf">([^<]+)<\/span>/g)];
-    assert.deepEqual(markers.map(([, label]) => label), expected.map(([, label]) => label), material.slug);
+    const markers = [...group.matchAll(/<span class="A_MarkerTag" data-marker-tone="([^"]+)">([^<]+)<\/span>/g)];
+    assert.deepEqual(markers.map(([, tone, label]) => [tone, label]),
+      expected.map(([key, label]) => [tones[key], label]), material.slug);
     assert.doesNotMatch(group, /·/);
   }
 });
