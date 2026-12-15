@@ -42,10 +42,10 @@
 
 .paper-clay__mark:not([src]) { visibility: hidden; }
 
+/* The route keeps its original viewport bounds as the page scrolls. Only the paper clips the crossing. */
 .paper-passer-lane {
   position: absolute;
   inset-inline: 0;
-  overflow: clip;
 }
 
 .paper-passer {

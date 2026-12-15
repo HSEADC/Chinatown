@@ -111,7 +111,8 @@
   grid-row: 2;
   max-inline-size: 34ch;
   margin-block-start: clamp(1.25rem, 1.667vw, 2rem);
-  text-align: left;
+  letter-spacing: -.04em;
+  text-wrap: wrap;
 }
 
 .O_FeatureBanner--text .O_FeatureBanner__link {
@@ -386,8 +387,7 @@
 .home-story__text { grid-column: 7 / 11; grid-row: 2; }
 .home-story__text > :first-child { margin-block-start: 0; }
 .home-story__text p + p { margin-block-start: .75em; }
-.home-story__text nav { display: flex; flex-wrap: wrap; margin-block-start: 1.5rem; margin-inline-start: calc(-1 * var(--control-padding)); }
-.home-story__text nav a { display: inline-flex; align-items: center; min-block-size: 2.75rem; padding: var(--control-padding); }
+.home-story__text .C_TextActions { margin-block-start: 1.5rem; }
 
 @media (width <= 46rem) {
   .S_Featured { --home-feature-gap: max(1.25rem, var(--page-gutter-start), var(--page-gutter-end)); }

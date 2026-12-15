@@ -126,11 +126,9 @@
 .home-story__text,
 .review-excerpt,
 .review-care__body,
-.editorial-story__body,
-.editorial-story__related { font: var(--type-reading); }
+.editorial-story__body { font: var(--type-reading); }
 
-.editorial-story__body,
-.editorial-story__related { font-size: clamp(1.125rem, 1.5vw, 1.25rem); }
+.editorial-story__body { font-size: clamp(1.125rem, 1.5vw, 1.25rem); }
 
 .review-lead {
   font-size: clamp(1.5rem, 2.05vw, 2.5rem);

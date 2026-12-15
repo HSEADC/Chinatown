@@ -143,7 +143,7 @@ ${renderSections(sections, true)}
           </div>
           <aside class="editorial-story__related" aria-label="Подборки друзей">
             ${friend ? `<p class="review-caption">Из подборок друзей</p>` : ''}
-            <a data-card-marker href="${base}${friend?.href ?? 'friends.html'}">${friend ? escapeHtml(friend.title) : 'Посмотреть подборки друзей'}</a>
+            <a class="A_TextButton text-button" href="${base}${friend?.href ?? 'friends.html'}">${friend ? escapeHtml(friend.title) : 'Посмотреть подборки друзей'}</a>
           </aside>
         </article>
 

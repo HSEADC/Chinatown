@@ -69,7 +69,7 @@ function play(actor, sprites, character, lane, direction, { inView, onFinish, ca
 
   let current = poseAt(elapsed);
   function tick(now) {
-    const dt = document.hidden || !inView() || document.documentElement.dataset.pageTransition
+    const dt = document.hidden || !inView.size || document.documentElement.dataset.pageTransition
       ? 0 : Math.max(0, Math.min(42, now - (lastTime ?? now)));
     lastTime = now;
     if (dt && pressed === null && !hovered && !actor.matches(':focus-visible')) {
@@ -81,7 +81,8 @@ function play(actor, sprites, character, lane, direction, { inView, onFinish, ca
     }
 
     const { position, drift, tilt, pose, travel } = current;
-    if (travel >= trip) {
+    // Scrolling can bring the original exit point back on screen.
+    if (travel >= trip && !inView.has(actor)) {
       onFinish();
       return;
     }
@@ -91,7 +92,10 @@ function play(actor, sprites, character, lane, direction, { inView, onFinish, ca
     const y = (slant ? 0 : height / 2) + along * sin + drift * cos;
     actor.style.transform = `translate(${x - actorWidth / 2}px, ${y - height / 2}px) rotate(${angle + tilt}deg) scaleX(${direction * mirror})`;
     if (label) {
-      const visible = position >= 0 && position + actorWidth <= length && !covered?.(x, y);
+      const onRoute = position >= 0 && position + actorWidth <= length;
+      // Only the planned route has been checked for controls.
+      if (slant) actor.style.pointerEvents = onRoute ? '' : 'none';
+      const visible = onRoute && !covered?.(x, y);
       const tabIndex = visible ? 0 : -1;
       if (actor.tabIndex !== tabIndex) actor.tabIndex = tabIndex;
     }
@@ -169,7 +173,7 @@ export function makePaperPassers(layer, motion) {
   function finish() {
     if (!live) return;
     live.stop();
-    observer.unobserve(live.route);
+    observer.disconnect();
     live.route.remove();
     live = undefined;
     done = preview;
@@ -302,13 +306,15 @@ export function makePaperPassers(layer, motion) {
     route.append(actor);
     (character.path ? foreground : layer).append(route);
     observer.observe(route);
+    // A vertical crossing can still be visible beyond either end of its lane.
+    if (lane.slant) observer.observe(actor);
     const reverse = preview ? ['right', 'bottom'].includes(previewSide) : Math.random() < .5;
     live = {
-      route, actor, lane, top: lane.y1, inView: false, halfHeight: actor.offsetHeight / 2,
+      route, actor, lane, top: lane.y1, inView: new Set(), halfHeight: actor.offsetHeight / 2,
       pinnedTop: anchor === undefined ? undefined : lane.y1 - anchor,
     };
     live.stop = play(actor, frames, character, lane, reverse ? -1 : 1, {
-      inView: () => live.inView,
+      inView: live.inView,
       onFinish() {
         finish();
         schedule();
@@ -328,13 +334,15 @@ export function makePaperPassers(layer, motion) {
   }
 
   const observer = new IntersectionObserver((entries) => {
+    if (!live) return;
     for (const { target, isIntersecting } of entries) {
-      if (live?.route !== target) continue;
-      live.inView = isIntersecting;
-      if (!isIntersecting && !preview && !review && document.activeElement !== live.actor) {
-        finish();
-        schedule();
-      }
+      if (target !== live.route && target !== live.actor) continue;
+      if (isIntersecting) live.inView.add(target);
+      else live.inView.delete(target);
+    }
+    if (!live.inView.size && !preview && !review && document.activeElement !== live.actor) {
+      finish();
+      schedule();
     }
   });
 
