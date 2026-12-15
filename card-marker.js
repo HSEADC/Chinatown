@@ -9,8 +9,8 @@ const selectedChoiceSelector = `${selectionSelector}:is([aria-current="location"
 const controlSelector = `${selectionSelector}, ${headerControlSelector}`;
 const buttonSelector = ':is(.A_IconButton, .A_ArrowButton, .A_HeaderSearchClear)';
 const cardSelector = `[data-card-marker], ${controlSelector}, ${buttonSelector}`;
-const selectedMarkerSelector = `${selectedHeaderControlSelector}, ${selectedChoiceSelector}, [data-pick-mode][aria-current="true"], [data-marker-static]`;
-const outlineSelector = `${selectedHeaderControlSelector}, ${selectedChoiceSelector}, ${buttonSelector}, [data-pick-mode]`;
+const selectedMarkerSelector = `${selectedHeaderControlSelector}, ${selectedChoiceSelector}, [data-marker-static]`;
+const outlineSelector = `${selectedHeaderControlSelector}, ${selectedChoiceSelector}, ${buttonSelector}`;
 
 function installBrushTexture() {
   const definitions = document.createElementNS(svgNamespace, 'svg');

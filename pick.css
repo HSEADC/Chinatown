@@ -14,14 +14,16 @@
   text-wrap: balance;
 }
 
-.M_PickerHeading > .C_PickerModes {
-  gap: 1.125rem;
+.C_PickerModes {
   margin-block-start: 1.125rem;
+  margin-inline-start: calc(-1 * var(--control-padding));
 }
 
-:root:not([data-card-markers]) .C_PickerModes .text-button[aria-current="true"] {
-  outline: 2px solid #d84b3f;
-  outline-offset: 3px;
+.C_PickerModes .A_FilterOption {
+  --keyboard-control-fill: transparent;
+  font: 400 1.5rem/1.75rem var(--font);
+  text-transform: uppercase;
+  text-decoration: none;
 }
 
 .W_PickerWorkspace {

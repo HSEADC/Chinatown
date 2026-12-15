@@ -9,7 +9,7 @@ const firstChoice = (mode) => `${mode}-${pickerModes[mode].choices[0].key}`;
 
 function renderModes() {
   const links = modeEntries.map(([mode, { label }]) => (
-    `            <a class="A_TextButton text-button" data-pick-mode="${mode}" href="#${firstChoice(mode)}">${escapeHtml(label)}</a>`
+    `            <a class="A_FilterOption" data-pick-mode="${mode}" data-marker-selection href="#${firstChoice(mode)}"><span data-marker-title>${escapeHtml(label)}</span></a>`
   )).join('\n');
   return `<nav class="C_PickerModes C_TextActions" aria-label="Что подобрать">\n${links}\n          </nav>`;
 }

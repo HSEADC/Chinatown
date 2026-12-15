@@ -34,7 +34,7 @@ function render() {
   for (const [mode, group] of groups) group.hidden = mode !== selected.mode;
   for (const modeLink of modes) {
     const mode = modeLink.dataset.pickMode;
-    if (mode === selected.mode) modeLink.setAttribute('aria-current', 'true');
+    if (mode === selected.mode) modeLink.setAttribute('aria-current', 'location');
     else modeLink.removeAttribute('aria-current');
     modeLink.hash = remembered.get(mode).fragment;
   }
