@@ -57,7 +57,8 @@
 
 .O_FeatureBanner__link {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* The intro sets the width for the centered action. The heading can use the remaining space. */
+  grid-template-columns: 50% [copy] auto minmax(0, 1fr);
   grid-template-rows: auto auto auto 1fr;
   align-items: start;
   padding: var(--feature-padding);
@@ -83,13 +84,15 @@
   }
 }
 
-.O_FeatureBanner__heading,
-.O_FeatureBanner__intro,
-.O_FeatureBanner__label {
-  grid-column: -2 / -1;
+.O_FeatureBanner__heading {
+  grid-column: copy / -1;
+  grid-row: 1;
 }
 
-.O_FeatureBanner__heading { grid-row: 1; }
+.O_FeatureBanner__intro,
+.O_FeatureBanner__label {
+  grid-column: copy;
+}
 
 .M_MaterialMeta {
   display: flex;
@@ -106,14 +109,13 @@
 
 .O_FeatureBanner__intro {
   grid-row: 2;
-  justify-self: center;
-  inline-size: 100%;
   max-inline-size: 34ch;
   margin-block-start: clamp(1.25rem, 1.667vw, 2rem);
+  text-align: left;
 }
 
 .O_FeatureBanner--text .O_FeatureBanner__link {
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: [copy] auto minmax(0, 1fr);
   padding-inline: clamp(1rem, 4vw, 4rem);
 }
 
@@ -391,10 +393,10 @@
   .S_Featured { --home-feature-gap: max(1.25rem, var(--page-gutter-start), var(--page-gutter-end)); }
   .O_FeatureBanner { grid-column: 1 / -1; }
   .O_FeatureBanner__link {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: [copy] auto minmax(0, 1fr);
     grid-template-rows: repeat(4, auto) 1fr;
   }
-  .O_FeatureBanner__cover { grid-row: 2; width: min(100%, 30rem); justify-self: center; }
+  .O_FeatureBanner__cover { grid-column: 1 / -1; grid-row: 2; width: min(100%, 30rem); justify-self: center; }
   .O_FeatureBanner__intro { grid-row: 3; margin-block-start: .75rem; }
   .O_FeatureBanner__label { grid-row: 4; }
   .C_FeatureControls { grid-column: 1 / -1; margin-block-start: .375rem; }
