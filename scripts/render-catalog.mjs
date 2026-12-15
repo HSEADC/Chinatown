@@ -297,7 +297,11 @@ function headerSearch(prefix) {
           <label class="header-search-visually-hidden" for="header-search-query">Искать по «Влипли»</label>
           <div class="M_HeaderSearchField">
             <input class="A_SearchInput" id="header-search-query" type="search" name="q" maxlength="160" placeholder="Например, разговор" aria-controls="header-search-results">
-            <button type="button" class="A_HeaderSearchClear" data-header-search-clear aria-label="Очистить" hidden>×</button>
+            <button type="button" class="A_HeaderSearchClear" data-header-search-clear aria-label="Очистить" hidden>
+              <svg data-marker-title aria-hidden="true" width="18" height="18" viewBox="0 0 18 18">
+                <path d="M3 3L15 15M15 3L3 15" stroke="currentColor" stroke-width="2.25"/>
+              </svg>
+            </button>
           </div>
           <button type="button" class="A_TextButton text-button" data-header-search-close>Закрыть</button>
         </div>

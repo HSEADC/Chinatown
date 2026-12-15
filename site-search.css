@@ -55,11 +55,6 @@
   inset: 2px 2px 2px auto;
   min-block-size: auto;
 }
-.M_HeaderSearchField > .A_HeaderSearchClear:focus-visible { outline-offset: -3px; }
-
-@media (forced-colors: none) {
-  .M_HeaderSearchField > .A_HeaderSearchClear:focus-visible { outline-color: var(--paper); }
-}
 
 .C_HeaderSearchScopes,
 .C_HeaderSearchTags {
