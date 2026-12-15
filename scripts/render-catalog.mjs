@@ -1,6 +1,8 @@
 import { articleSituations, friendTags, materials, tagLabels } from '../content/catalog.mjs';
 import { conversationStories } from '../content/conversation-stories.mjs';
 import { selectHomeEdition } from '../home-edition.js';
+import { coverSizes } from './cover-sizes.mjs';
+import profiles from './cover-profiles.json' with { type: 'json' };
 
 const bySlug = new Map(materials.map((material) => [material.slug, material]));
 const homeFriends = [
@@ -35,22 +37,20 @@ export function escapeHtml(text) {
   })[character]);
 }
 
-export function imageSources([image, width, , , small], sizes, featured = false) {
-  if (small) return ` srcset="/assets/${small[0]} ${small[1]}w, /assets/${image} ${width}w" sizes="${sizes}"`;
-  const sources = {
-    'plant-review/oxalis-768.webp': 'plant-review/oxalis-512.webp 512w, /assets/plant-review/oxalis-768.webp 768w',
-    'friends/sock.webp': 'home/sock-480.webp 480w, /assets/friends/sock.webp 800w',
-    'friends/matchbox.webp': 'friends/matchbox-640.webp 640w, /assets/friends/matchbox.webp 1254w',
-  };
-  const largeSock = featured && image === 'friends/sock.webp' ? ', /assets/home/sock-1254.webp 1254w' : '';
-  return sources[image] ? ` srcset="/assets/${sources[image]}${largeSock}" sizes="${sizes}"` : '';
+export function coverSources(cover, sizes, { featured, search } = {}) {
+  const candidates = coverSizes(cover).filter(([width]) => search ? width <= 480 : width > 120);
+  if (featured && cover[0] === 'friends/sock.webp') candidates.push([1254, 'home/sock-1254.webp']);
+  const srcset = candidates.map(([width, path]) => `/assets/${path} ${width}w`).join(', ');
+  return ` srcset="${srcset}" sizes="${sizes}"`;
 }
 
-function renderCover(cover, { className, sizes, marker = false, describe = false, featured = false, priority = false }) {
+function renderCover(cover, { className, sizes, marker = false, describe = false, featured, search, priority = false }) {
   const [image, width, height, description] = cover;
-  const srcset = imageSources(cover, sizes, featured);
+  const srcset = coverSources(cover, sizes, { featured, search });
+  if (marker && !profiles[image]) throw new Error(`Missing outline for ${image}. Run node scripts/export-covers.mjs`);
+  const outline = marker ? ` data-marker-cover="${profiles[image].join(' ')}"` : '';
   const load = priority ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"';
-  return `<img${marker ? ' data-marker-cover' : ''} class="A_MaterialCover ${className}" src="/assets/${image}"${srcset} width="${width}" height="${height}" alt="${describe ? escapeHtml(description ?? '') : ''}" ${load}>`;
+  return `<img${outline} class="A_MaterialCover ${className}" src="/assets/${image}"${srcset} width="${width}" height="${height}" alt="${describe ? escapeHtml(description ?? '') : ''}" ${load}>`;
 }
 
 function plainLead(lead) {
@@ -78,7 +78,8 @@ function card(material, { search = false, sample = false, picker = false } = {})
   const anchor = !search && !sample && !picker && materialAnchors[slug];
   const picture = cover ? renderCover(cover, {
     className: 'O_MaterialCard__cover',
-    sizes: picker ? '(max-width: 60rem) 11rem, 12rem' : search ? '7.5rem' : '(max-width: 39rem) 44vw, (max-width: 62rem) 28vw, 22vw',
+    search,
+    sizes: picker ? '(max-width: 60rem) 11rem, 12rem' : search ? 'auto, 7.5rem' : '(max-width: 39rem) 44vw, (max-width: 62rem) 28vw, 22vw',
   }) : '';
   return `<li class="W_PaperSurface W_PaperSurface--card O_MaterialCard" data-material data-kind="${kind}" data-tags="${tags.join(' ')}"${anchor ? ` id="${anchor}"` : ''}>
           <a class="O_MaterialCard__link" data-card-marker href="./${href}" aria-label="${escapeHtml(title)}">
@@ -175,7 +176,9 @@ function homeCard(slug, { wide = false, template } = {}) {
   const titleId = `home-${template ? 'template-' : ''}${slug}-title`;
   const meta = caption !== 'Идея на вечер' ? caption : undefined;
   const picture = cover ? renderCover(cover, {
-    className: 'O_MaterialCard__home-cover', describe: true, sizes: 'min(90vw, 22rem)',
+    className: 'O_MaterialCard__home-cover', describe: true,
+    // Square art fits the height of the 16:10 or 3:2 frame, which is at most 22rem wide.
+    sizes: cover[1] === cover[2] ? 'min(60vw, 14.667rem)' : 'min(90vw, 22rem)',
   }) : '';
   const data = template ? ` data-home-card="${slug}"${template.conversation ? ' data-home-conversation' : ''}${template.evening ? ' data-home-evening' : ''}` : '';
   return `<li class="O_MaterialCard O_MaterialCard--home${wide ? ' O_MaterialCard--wide' : ''}"${data}>
@@ -239,7 +242,7 @@ export function renderMaterialRail(items, { base = './', title, id, catalog, mor
   const cards = items.map(({ title, href, cover, lead, anchor }) => {
     const picture = cover ? renderCover(cover, {
       className: 'O_MaterialRailCard__cover',
-      sizes: '(max-width: 46rem) min(calc(82vw - 3.5rem), 20rem), 28vw',
+      sizes: 'auto, (max-width: 46rem) min(calc(82vw - 3.5rem), 20rem), 28vw',
       marker: true,
     }) : '';
     return `          <li>
@@ -323,6 +326,10 @@ export function renderCatalog(html, page) {
     .replace('<nav class="C_PrimaryNavigation"', `<a class="A_SearchLink" href="${prefix}search.html"${current}>Поиск</a>\n        <nav class="C_PrimaryNavigation"`)
     .replace(/<nav class="C_PrimaryNavigation"[\s\S]*?<\/nav>\s*<\/header>/, (header) => `${header}\n      ${headerSearch(prefix)}`)
     .replace('<!-- ui-search-example -->', () => searchKit())
+    .replace('<!-- ui-banner-cover -->', () => renderCover(bySlug.get('object-friend').cover, {
+      className: 'O_FeatureBanner__cover', marker: true, describe: true, featured: true,
+      sizes: 'auto, (width < 39rem) 15rem, (max-width: 46rem) min(30rem, calc(100vw - 64px)), (width < 60rem) calc(50vw - 32px), calc(min(624px, 50vw - 24px) - clamp(16px, 1.25vw, 24px))',
+    }))
     .replaceAll('<!-- ui-card-text -->', () => renderCardText(bySlug.get('letter'), 'h3'))
     .replace('<!-- ui-card-tags -->', () => renderCardTags(bySlug.get('keep-in-touch').tags))
     .replace('<!-- material-catalog -->', () => catalog(page));

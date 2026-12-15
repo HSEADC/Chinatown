@@ -1,4 +1,5 @@
 import './card-marker.css';
+import { outlineDirections } from './marker-profile.js';
 
 const svgNamespace = 'http://www.w3.org/2000/svg';
 const headerControlSelector = '.S_SiteHeader :is(.A_SiteName, .A_SearchLink, .A_NavigationLink)';
@@ -10,13 +11,6 @@ const buttonSelector = ':is(.A_IconButton, .A_ArrowButton, .A_HeaderSearchClear)
 const cardSelector = `[data-card-marker], ${controlSelector}, ${buttonSelector}`;
 const selectedMarkerSelector = `${selectedHeaderControlSelector}, ${selectedChoiceSelector}, [data-pick-mode][aria-current="true"], [data-marker-static]`;
 const outlineSelector = `${selectedHeaderControlSelector}, ${selectedChoiceSelector}, ${buttonSelector}, [data-pick-mode]`;
-const artworkProfiles = new Map();
-const sampleSize = 128;
-const outlineDirections = Array.from({ length: 16 }, (_, index) => {
-  const angle = index * Math.PI / 8;
-  return { x: Math.cos(angle), y: Math.sin(angle) };
-});
-let sampleContext;
 
 function installBrushTexture() {
   const definitions = document.createElementNS(svgNamespace, 'svg');
@@ -40,54 +34,6 @@ function installBrushTexture() {
   document.body.prepend(definitions);
 }
 
-function clayProfile(cover) {
-  const source = cover.currentSrc;
-  if (!cover.complete || !cover.naturalWidth || !source) return;
-  if (artworkProfiles.has(source)) return artworkProfiles.get(source);
-
-  if (!sampleContext) {
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = sampleSize;
-    sampleContext = canvas.getContext('2d', { willReadFrequently: true });
-    if (!sampleContext) return;
-  }
-
-  let profile;
-  try {
-    sampleContext.clearRect(0, 0, sampleSize, sampleSize);
-    sampleContext.drawImage(cover, 0, 0, sampleSize, sampleSize);
-    const { data } = sampleContext.getImageData(0, 0, sampleSize, sampleSize);
-    const longSide = Math.max(cover.naturalWidth, cover.naturalHeight);
-    const stepX = cover.naturalWidth / longSide / sampleSize;
-    const stepY = cover.naturalHeight / longSide / sampleSize;
-    const extents = outlineDirections.map(() => -Infinity);
-
-    // Use the outer clay pixels on each row. The softer contact shadow can lie over the stroke.
-    for (let row = 0; row < sampleSize; row++) {
-      let left = sampleSize;
-      let right = 0;
-      for (let col = 0; col < sampleSize; col++) {
-        if (data[(row * sampleSize + col) * 4 + 3] < 192) continue;
-        left = Math.min(left, col);
-        right = col + 1;
-      }
-      if (!right) continue;
-
-      for (const [index, direction] of outlineDirections.entries()) {
-        const x = stepX * (direction.x < 0 ? left : right);
-        const y = stepY * (direction.y < 0 ? row : row + 1);
-        extents[index] = Math.max(extents[index], x * direction.x + y * direction.y);
-      }
-    }
-    if (Number.isFinite(extents[0])) profile = extents;
-  } catch {
-    // A canvas that cannot read these pixels cannot be reused for the next cover.
-    sampleContext = undefined;
-  }
-  artworkProfiles.set(source, profile);
-  return profile;
-}
-
 function coverShape(cover, origin) {
   const box = cover.getBoundingClientRect();
   const naturalWidth = cover.naturalWidth || Number(cover.getAttribute('width'));
@@ -108,9 +54,9 @@ function coverShape(cover, origin) {
   const nib = Math.max(6, Math.min(11, longSide * .03));
   const inset = nib / 2 + 3;
   const gap = nib / 2 + 7;
-  const profile = clayProfile(cover);
+  const profile = cover.dataset.markerCover.split(' ').map(Number);
   const edges = outlineDirections.map((direction, index) => {
-    const extent = profile
+    const extent = profile.length === outlineDirections.length
       ? profile[index] * longSide
       : Math.max(0, width * direction.x) + Math.max(0, height * direction.y);
     return extent + gap;

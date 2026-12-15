@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { materials } from '../content/catalog.mjs';
 import { stories } from '../content/friend-stories.mjs';
-import { escapeHtml, imageSources, renderMaterialRail } from './render-catalog.mjs';
+import { escapeHtml, coverSources, renderMaterialRail } from './render-catalog.mjs';
 
 const root = new URL('../', import.meta.url);
 const bySlug = new Map(materials.map((material) => [material.slug, material]));
@@ -24,9 +24,10 @@ function renderParagraph(text, marker) {
 }
 
 function renderIllustration({ image, caption }) {
-  const [file, width, height, alt] = image;
+  const [file, width, height, alt, small] = image;
+  const sources = small ? ` srcset="/assets/${small[0]} ${small[1]}w, /assets/${file} ${width}w" sizes="(max-width: 39rem) calc(100vw - 32px), 36rem"` : '';
   return `<figure class="editorial-story__illustration">
-              <img src="/assets/${file}"${imageSources(image, '(max-width: 39rem) calc(100vw - 32px), 36rem')} width="${width}" height="${height}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async">
+              <img src="/assets/${file}"${sources} width="${width}" height="${height}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async">
               <figcaption>${formatText(caption)}</figcaption>
             </figure>`;
 }
@@ -46,7 +47,7 @@ function renderRelatedFriends(related, base) {
   const cards = related.map((slug) => {
     const next = bySlug.get(slug);
     const cover = next.cover
-      ? `<img src="/assets/${next.cover[0]}" width="${next.cover[1]}" height="${next.cover[2]}" alt="" loading="lazy" decoding="async">`
+      ? `<img src="/assets/${next.cover[0]}"${coverSources(next.cover, 'auto, 12rem')} width="${next.cover[1]}" height="${next.cover[2]}" alt="" loading="lazy" decoding="async">`
       : '';
     return `            <li><a class="friend-card" data-card-marker href="${base}${next.href}">
               ${cover}
@@ -120,7 +121,7 @@ function renderArticle(story, base) {
   if (relatedFriend && (!friend || friend.kind === 'article')) throw new Error(`Unknown related friend: ${relatedFriend}`);
   const illustration = cover ? `
           <figure class="editorial-story__cover">
-            <img src="/assets/${cover[0]}"${imageSources(cover, '(max-width: 27rem) calc(100vw - 32px), 25rem')} width="${cover[1]}" height="${cover[2]}" alt="${escapeHtml(cover[3])}" fetchpriority="high">
+            <img src="/assets/${cover[0]}"${coverSources(cover, '(max-width: 27rem) calc(100vw - 32px), 25rem')} width="${cover[1]}" height="${cover[2]}" alt="${escapeHtml(cover[3])}" fetchpriority="high">
           </figure>
 ` : '';
   const quote = pullQuote ? `\n            <blockquote class="review-lead">${formatText(pullQuote)}</blockquote>` : '';
