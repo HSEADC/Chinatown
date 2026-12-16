@@ -1,3 +1,5 @@
+import { bindWords } from './typography.js';
+
 function normalize(value) {
   return value.normalize('NFC').toLocaleLowerCase('ru').replaceAll('ё', 'е');
 }
@@ -26,9 +28,9 @@ export function filterCatalog(entries, text, tags, scope = 'all') {
 
 export function catalogStatus(count, hasFilters) {
   if (count) return `Материалов: ${count}`;
-  return hasFilters
+  return bindWords(hasFilters
     ? 'Ничего не нашлось. Попробуй другое слово или измени фильтры.'
-    : 'Ничего не нашлось. Попробуй другое слово.';
+    : 'Ничего не нашлось. Попробуй другое слово.');
 }
 
 function articleCardLayout(entries) {

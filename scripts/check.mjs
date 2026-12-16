@@ -1,12 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import { materials } from '../content/catalog.mjs';
-import { pages } from '../vite.config.js';
+import { pages, renderPage } from '../vite.config.js';
 import { renderStories } from './render-stories.mjs';
-import { renderSiteFooter } from './site-footer.mjs';
-import { renderSitePassers } from './site-passers.mjs';
-import { renderCatalog } from './render-catalog.mjs';
-import { renderPicker } from './render-picker.mjs';
 
 const checkBuild = process.argv.includes('--dist');
 const root = new URL(checkBuild ? '../dist/' : '../', import.meta.url);
@@ -15,7 +11,7 @@ const site = new URL(checkBuild ? 'http://localhost/Chinatown/' : 'http://localh
 const pageIds = new Map();
 const pageContents = new Map();
 const localFiles = new Set();
-const pagesWithoutPicker = new Set(['about.html', 'styleguide.html', 'pick.html']);
+const pagesWithoutPicker = new Set(['styleguide.html', 'pick.html']);
 const materialBySlug = new Map(materials.map((material) => [material.slug, material]));
 for (const { kind, slug, related = [] } of materials) {
   for (const next of related) {
@@ -27,7 +23,7 @@ if (!checkBuild) await renderStories();
 
 for (const page of pages) {
   const source = await readFile(new URL(page, root), 'utf8');
-  const html = checkBuild ? source : renderSitePassers(renderSiteFooter(renderPicker(renderCatalog(source, page), page), page), page);
+  const html = checkBuild ? source : renderPage(source, page);
   assert.equal([...html.matchAll(/\bdata-pick-entry\b/g)].length, pagesWithoutPicker.has(page) ? 0 : 1, `Picker links in ${page}`);
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => id);
   assert.equal(new Set(ids).size, ids.length, `Duplicate HTML ids in ${page}`);

@@ -17,7 +17,11 @@
 }
 
 @media (width > 46rem) {
-  .S_MaterialRail--home .M_MaterialRailHeading { grid-column: 3 / 11; }
+  .S_MaterialRail--home .M_MaterialRailHeading { grid-column: var(--home-columns, 3 / 11); }
+}
+
+@media (width < 60rem) {
+  .S_MaterialRail--home { --rail-title-offset: 0px; }
 }
 
 .W_MaterialRailTrack {

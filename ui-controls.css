@@ -1,4 +1,7 @@
 :root {
+  --action-inset: .25rem;
+  --action-padding-block: .5rem;
+  --action-bracket: .375rem;
   --button-shadow: 0 2px 4px rgb(0 0 0 / 15%);
 }
 
@@ -11,7 +14,7 @@
   gap: .375rem;
   min-block-size: 2.5rem;
   max-inline-size: 100%;
-  padding: .5rem var(--control-padding);
+  padding: var(--action-padding-block) var(--control-padding);
   border: 0;
   border-radius: 0;
   text-align: center;
@@ -25,22 +28,22 @@
   background: transparent;
   color: inherit;
   font: var(--type-button);
-  letter-spacing: -.025em;
+  letter-spacing: var(--tracking-accent);
   text-transform: uppercase;
   text-wrap: balance;
 }
 
 /* Leave a 4px gap between each 6px bracket and the label at the default size. */
 :is(.A_TextButton, .text-button, .A_SiteClock) {
-  padding-inline: .875rem;
+  padding-inline: calc(2 * var(--action-inset) + var(--action-bracket));
 }
 
 :is(.A_TextButton, .text-button, .A_SiteClock)::after {
   content: "";
   position: absolute;
-  inset: .5rem .25rem;
+  inset: var(--action-padding-block) var(--action-inset);
   border: .125em solid currentColor;
-  mask-image: linear-gradient(to right, #000 .375rem, transparent .375rem calc(100% - .375rem), #000 0);
+  mask-image: linear-gradient(to right, #000 var(--action-bracket), transparent var(--action-bracket) calc(100% - var(--action-bracket)), #000 0);
   pointer-events: none;
 }
 
@@ -68,6 +71,7 @@
   }
 
   @media (hover: hover) {
+    .O_ProjectBanner:hover .text-button::before,
     :is(.A_TextButton, .text-button):hover:not(:disabled, [aria-disabled="true"])::before {
       opacity: 1;
       clip-path: inset(0);
@@ -78,6 +82,7 @@
         transition: opacity 200ms ease-out, clip-path 0s 200ms;
       }
 
+      .O_ProjectBanner:hover .text-button::before,
       :is(.A_TextButton, .text-button):hover::before {
         transition: clip-path 320ms cubic-bezier(.27, .05, .69, .96);
       }
@@ -168,7 +173,7 @@ a:focus-visible > .text-button {
   align-items: center;
   min-block-size: 2.75rem;
   min-inline-size: 0;
-  padding: .5rem var(--control-padding);
+  padding: var(--action-padding-block) var(--control-padding);
   overflow-wrap: anywhere;
   cursor: pointer;
 }

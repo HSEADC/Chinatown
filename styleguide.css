@@ -11,7 +11,7 @@
 
 .styleguide-layout > :is(header, section) { scroll-margin-block-start: var(--review-anchor-offset); }
 .styleguide-layout > header, .styleguide-grid, .styleguide-search { grid-column: 1 / -1; }
-.styleguide-grid p { margin-block-start: .5rem; line-height: 1.5; }
+.styleguide-type > p, .styleguide-grid p { margin-block-start: .5rem; line-height: 1.5; }
 .styleguide-nav {
   display: flex;
   flex-wrap: wrap;
@@ -25,7 +25,7 @@
   --specimen-label-width: 11rem;
   max-inline-size: 47rem;
   margin: 1.5rem 0 0;
-  font: var(--type-note);
+  font: var(--type-summary);
 }
 
 .styleguide-type__list > div {
@@ -145,7 +145,6 @@
 .styleguide-controls .styleguide-controls__header {
   position: relative;
   z-index: auto;
-  margin: 0;
 }
 
 .styleguide-markers__friend .marker-note img {
@@ -179,8 +178,8 @@
 .styleguide-markers__text h3 {
   margin: 0;
   font-size: clamp(1.75rem, 5vw, 4.25rem);
-  line-height: 1.12;
-  letter-spacing: -.035em;
+  line-height: 1.125;
+  letter-spacing: var(--tracking-accent);
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -263,29 +262,10 @@
 .marker-palette code { margin-inline-start: .5rem; font-size: .75rem; }
 .marker-palette .O_MaterialCard__tags { flex-direction: column; }
 
-.marker-examples {
-  display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
-  gap: 1.25rem;
+.marker-examples.C_MaterialCards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-inline-size: 46rem;
 }
-
-.marker-example { display: grid; grid-template-rows: auto 1fr; }
-.marker-example > p { margin-block-end: .5rem; }
-
-.marker-example__link {
-  display: grid;
-  align-content: start;
-  justify-items: start;
-  gap: .625rem;
-  padding: clamp(1rem, 3vw, 2rem);
-  background-color: var(--paper);
-  color: var(--ink);
-  text-decoration: none;
-  box-shadow: var(--paper-shadow-card);
-}
-
-.marker-example__link .M_CardText__summary { margin: 0; }
-.marker-example__link .text-button { margin-block-start: .125rem; }
 
 .marker-doodles { margin-block-start: 2rem; }
 .marker-doodles > p { margin-block: .375rem 1rem; line-height: 1.5; }
@@ -299,7 +279,7 @@
 @media (width < 44rem) {
   .styleguide-markers__sheet { grid-template-columns: minmax(0, 1fr); }
   .styleguide-markers__friend { justify-self: start; }
-  .marker-examples { grid-template-columns: minmax(0, 1fr); }
+  .marker-examples.C_MaterialCards { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (width < 34rem) {
@@ -334,6 +314,10 @@
   --feature-padding: clamp(1rem, 1.25vw, 1.5rem);
   inline-size: min(100%, 78rem);
   margin-inline: auto;
+}
+
+@media (width > 46rem) {
+  .styleguide-banner { inline-size: calc(100% * 8 / 12); }
 }
 
 @media (width < 60rem) {

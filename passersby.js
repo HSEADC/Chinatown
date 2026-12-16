@@ -1,4 +1,5 @@
 import { pressDurations } from './clay-press.js';
+import { bindWords } from './typography.js';
 import { measureRouteBlockers, overlaps, paperCrossings, paperRect, paperRouteBlockers, paperTextLines } from './paper-space.js';
 
 const encounterChance = 0.25;
@@ -81,8 +82,8 @@ function revealPasser() {
         <span class="text-button passer__name" aria-hidden="true" hidden>Лёша</span>
       </button>
       <div class="passer__message" id="passer-message" hidden>
-        <p>Я Лёша. Меня принесли с прогулки, а потом связали шарф.</p>
-        <a class="A_TextButton text-button" href="./stories/stone.html">Познакомиться с Лёшей <span aria-hidden="true">↗</span></a>
+        <p>${bindWords('Я Лёша. Меня принесли с прогулки, а потом связали шарф.')}</p>
+        <a class="A_TextButton text-button" href="./stories/stone.html">${bindWords('Познакомиться с Лёшей')} <span aria-hidden="true">↗</span></a>
         <button class="A_IconButton passer__close" type="button" aria-label="Закрыть реплику">×</button>
       </div>
     </div>`;

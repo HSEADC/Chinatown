@@ -38,3 +38,19 @@ test('only the initial banner requests an eager high priority image', () => {
   assert.doesNotMatch(images[0], /loading="lazy"|sizes="auto/);
   for (const image of images.slice(1)) assert.match(image, /loading="lazy"/);
 });
+
+test('style guide uses the featured story, with its own heading level and no carousel state', () => {
+  const { title, caption, href } = materials.find(({ slug }) => slug === 'object-friend');
+  const example = renderCatalog('<!-- ui-banner -->', 'styleguide.html');
+  assert.match(example, /<h3 [^>]+id="guide-feature-title"/);
+  assert.ok(example.includes(title) && example.includes(caption) && example.includes(`href="./${href}"`));
+  assert.doesNotMatch(example, /data-position|data-home-banner|aria-hidden|fetchpriority/);
+});
+
+test('each situation in the style guide has a matching example', () => {
+  const example = renderCatalog('<!-- ui-search-example -->', 'styleguide.html');
+  const tags = [...example.matchAll(/data-tags="([^"]*)"/g)].flatMap(([, value]) => value.split(' '));
+  const options = [...example.matchAll(/name="tag" value="([^"]+)"/g)];
+  assert.ok(options.length > 0);
+  for (const [, option] of options) assert.ok(tags.includes(option), option);
+});

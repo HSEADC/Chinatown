@@ -35,7 +35,7 @@ function renderPanels() {
       return { ...material, lead: reason };
     });
     return `            <section id="${id}" data-pick-panel="${mode}" aria-labelledby="choice-${id}">
-              <h3 id="choice-${id}" class="M_PickerPanelTitle">${escapeHtml(label)}</h3>
+              <h3 id="choice-${id}" class="M_PickerPanelTitle subheading">${escapeHtml(label)}</h3>
               ${renderMaterialCards(cards, { picker: true })}
             </section>`;
   })).join('\n');
@@ -52,7 +52,7 @@ ${renderChoices()}
           </div>
           <section class="W_PickerResults" aria-labelledby="picker-results-title">
             <header class="M_PickerResultsHeading">
-              <h2 class="display-title" id="picker-results-title" tabindex="-1" data-pick-results-title>Подборки</h2>
+              <h2 class="review-section-title" id="picker-results-title" tabindex="-1" data-pick-results-title>Подборки</h2>
               <div class="C_PickerArrows" role="group" aria-label="Листать результаты подбора" hidden>
                 <button type="button" class="A_ArrowButton" data-pick-step="-1" aria-label="Предыдущая карточка">←</button>
                 <button type="button" class="A_ArrowButton" data-pick-step="1" aria-label="Следующая карточка">→</button>

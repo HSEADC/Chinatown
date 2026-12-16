@@ -1,4 +1,5 @@
 import { createMotionTransport } from './motion-transport.js';
+import { bindWords } from './typography.js';
 
 export async function mountMotionDemo(doc = document) {
   const win = doc.defaultView;
@@ -41,7 +42,7 @@ export async function mountMotionDemo(doc = document) {
     const token = ++imageGeneration;
     preview = new win.Image();
     preview.onload = () => { if (token === imageGeneration && !disposed) image.src = src; };
-    preview.onerror = () => { if (token === imageGeneration && !disposed) status.textContent = 'Не удалось открыть этот кадр. Попробуй соседний или скачай видео.'; };
+    preview.onerror = () => { if (token === imageGeneration && !disposed) status.textContent = bindWords('Не удалось открыть этот кадр. Попробуй соседний или скачай видео.'); };
     preview.src = src;
   }
 
@@ -63,7 +64,7 @@ export async function mountMotionDemo(doc = document) {
       static: 'Включено уменьшение движения. Можно рассмотреть кадры по одному.',
       ended: 'Жест завершён. Можно оживить растение ещё раз.',
     };
-    status.textContent = motion.matches ? messages.static : messages[state] || '';
+    status.textContent = bindWords(motion.matches ? messages.static : messages[state] || '');
     if (state === 'ended') { updateTick(0); frameImage(0); }
   }
 
@@ -87,8 +88,8 @@ export async function mountMotionDemo(doc = document) {
     image.src = `${base}/poster.jpg`;
     image.alt = `Пластилиновое растение ${selected.latin}. ${selected.gesture}.`;
     get('latin').textContent = selected.latin;
-    get('gesture').textContent = selected.gesture;
-    get('description').textContent = selected.description;
+    get('gesture').textContent = bindWords(selected.gesture);
+    get('description').textContent = bindWords(selected.description);
     get('sources').replaceChildren(...selected.sources.flatMap((source, i) => {
       const link = doc.createElement('a');
       link.href = source.url;
@@ -176,7 +177,7 @@ if (typeof document !== 'undefined' && document.querySelector('.specimen')) moun
   // The poster, all three choices and direct video links still work without JS.
   const note = document.createElement('p');
   note.className = 'no-js';
-  note.textContent = 'Плеер не загрузился. Готовые видео можно скачать по ссылкам справа.';
+  note.textContent = bindWords('Плеер не загрузился. Готовые видео можно скачать по ссылкам справа.');
   const direct = document.createElement('p');
   direct.className = 'no-js';
   for (const choice of document.querySelectorAll('[data-plant]')) {

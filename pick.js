@@ -1,4 +1,5 @@
 import { syncControlMarkers } from './site-motion.js';
+import { bindWords } from './typography.js';
 
 const picker = document.querySelector('[data-picker]');
 const resultsTitle = picker.querySelector('[data-pick-results-title]');
@@ -46,7 +47,7 @@ function render() {
   syncControlMarkers?.(markerControls);
   visibleRail = selected.rail;
   updateArrows();
-  const label = groups.get(selected.mode).dataset.pickHeading;
+  const label = bindWords(groups.get(selected.mode).dataset.pickHeading);
   if (resultsTitle.textContent !== label) resultsTitle.textContent = label;
 }
 

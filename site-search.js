@@ -1,5 +1,6 @@
 import './site-search.css';
 import { catalogStatus, filterCatalog, indexCatalog } from './catalog.js';
+import { bindWords } from './typography.js';
 
 const stateKey = 'headerSearch';
 
@@ -38,16 +39,19 @@ export function mountHeaderSearch(masthead, syncControlMarkers) {
   if (!template || !searchLink) return;
 
   const address = searchLink.href;
-  const toggle = document.createElement('button');
-  toggle.type = 'button';
-  toggle.className = searchLink.className;
-  toggle.textContent = searchLink.textContent;
-  if (searchLink.hasAttribute('aria-current')) {
-    toggle.setAttribute('aria-current', searchLink.getAttribute('aria-current'));
-  }
-  toggle.setAttribute('aria-expanded', 'false');
-  toggle.setAttribute('aria-controls', 'header-search');
-  searchLink.replaceWith(toggle);
+  // The style guide can open the same panel from its sample header.
+  const toggles = [searchLink, ...document.querySelectorAll('[data-search-trigger]')].map((link) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = link.className;
+    button.textContent = link.textContent;
+    if (link.hasAttribute('aria-current')) button.setAttribute('aria-current', link.getAttribute('aria-current'));
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-controls', 'header-search');
+    link.replaceWith(button);
+    return button;
+  });
+  let opener = toggles[0];
   const panel = template.content.firstElementChild.cloneNode(true);
   template.replaceWith(panel);
 
@@ -55,7 +59,7 @@ export function mountHeaderSearch(masthead, syncControlMarkers) {
   const query = form.elements.q;
   const scope = form.elements.scope;
   const tags = [...form.querySelectorAll('[name="tag"]')];
-  const controls = [toggle, ...form.querySelectorAll('[data-marker-selection]')];
+  const controls = [...toggles, ...form.querySelectorAll('[data-marker-selection]')];
   const results = panel.querySelector('#header-search-results');
   const status = results.querySelector('[role="status"]');
   const cards = results.querySelector('.W_HeaderSearchCards');
@@ -66,7 +70,7 @@ export function mountHeaderSearch(masthead, syncControlMarkers) {
   let revision = 0;
   let pressedInSearch;
   const isOpen = () => panel.hasAttribute('data-open');
-  const withinSearch = (target) => masthead.contains(target) || panel.contains(target);
+  const withinSearch = (target) => masthead.contains(target) || panel.contains(target) || toggles.some((button) => button.contains(target));
 
   function getCards() {
     listPromise ??= loadCards(address).then((list) => {
@@ -130,7 +134,7 @@ export function mountHeaderSearch(masthead, syncControlMarkers) {
     } catch {
       if (request !== revision) return;
       cards.hidden = true;
-      showStatus('Выдача не загрузилась.');
+      showStatus(bindWords('Выдача не загрузилась.'));
       const url = new URL(address);
       if (text) url.searchParams.set('q', text);
       for (const tag of state.tags) url.searchParams.append('tag', tag);
@@ -148,7 +152,7 @@ export function mountHeaderSearch(masthead, syncControlMarkers) {
     panel.dataset.open = '';
     masthead.dataset.searchOpen = '';
     delete masthead.dataset.withdrawn;
-    toggle.setAttribute('aria-expanded', 'true');
+    for (const toggle of toggles) toggle.setAttribute('aria-expanded', 'true');
     if (focusInput) query.focus({ preventScroll: true });
     updateResults(restoreLink);
   }
@@ -156,8 +160,8 @@ export function mountHeaderSearch(masthead, syncControlMarkers) {
   function closeSearch(restoreFocus = false) {
     const closing = ++revision;
     delete panel.dataset.open;
-    toggle.setAttribute('aria-expanded', 'false');
-    if (restoreFocus) toggle.focus({ preventScroll: true });
+    for (const toggle of toggles) toggle.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) opener.focus({ preventScroll: true });
     panel.inert = true;
     syncControlMarkers?.(controls);
     remember();
@@ -178,7 +182,8 @@ export function mountHeaderSearch(masthead, syncControlMarkers) {
     updateResults();
   }
 
-  toggle.addEventListener('click', () => {
+  for (const toggle of toggles) toggle.addEventListener('click', () => {
+    opener = toggle;
     if (isOpen()) {
       closeSearch(true);
       return;

@@ -17,6 +17,7 @@
     "node": ">=22.12.0"
   },
   "devDependencies": {
+    "parse5": "8.0.0",
     "vite": "8.4.0"
   }
 }

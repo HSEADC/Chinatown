@@ -6,12 +6,6 @@
   --review-marker-size: 2.25rem;
 }
 
-.review-shell {
-  --page-gutter-start: max(1.5rem, env(safe-area-inset-left, 0px));
-  --page-gutter-end: max(1.5rem, env(safe-area-inset-right, 0px));
-  --review-column: calc((100vw - var(--page-gutter-start) - var(--page-gutter-end)) / 12);
-}
-
 .review-shell [id] { scroll-margin-block-start: var(--review-anchor-offset); }
 .review-sheet :is(a, button) { scroll-margin-block-start: var(--review-anchor-offset); }
 
@@ -41,7 +35,7 @@
 .review-heading::before {
   content: "";
   position: absolute;
-  inset: 0 calc(-1 * var(--page-gutter-end)) 0 calc(var(--review-column) / 4);
+  inset: 0 calc(-1 * var(--page-gutter-end)) 0 calc(var(--grid-column) / 4);
   z-index: -1;
   background: var(--paper);
   box-shadow: var(--paper-shadow-card);
@@ -195,8 +189,6 @@
 .companion-review .review-facts p {
   padding-block: .25rem;
   max-inline-size: 30ch;
-  font-size: clamp(1.375rem, 2.1vw, 2.5rem);
-  line-height: 1.08;
 }
 
 .companion-review .review-friends { margin-block-start: 0; }
@@ -240,7 +232,7 @@
 }
 
 .editorial-story__heading .review-caption { margin-block-start: .5rem; }
-.editorial-story__heading h1 { line-height: 1.08; text-wrap: balance; }
+.editorial-story__heading h1 { text-wrap: balance; }
 .editorial-story__lead { margin-block-start: .875rem; }
 .editorial-story__cover { inline-size: min(100%, 25rem); justify-self: center; }
 .editorial-story__cover img { display: block; inline-size: 100%; block-size: auto; }
@@ -292,7 +284,7 @@
 }
 
 .friend-card img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
-.friend-card span { display: block; font: var(--type-note); overflow-wrap: anywhere; }
+.friend-card span { display: block; font: var(--type-summary); overflow-wrap: anywhere; }
 
 @media (width < 75rem) {
   .review-document { --review-title-height: 6.25rem; }
@@ -304,11 +296,6 @@
   .review-document {
     --review-anchor-offset: calc(var(--site-masthead-size, 0px) + 1rem);
     --review-section-gap: clamp(3.5rem, 9vw, 5.5rem);
-  }
-
-  .review-shell {
-    --page-gutter-start: max(1rem, env(safe-area-inset-left, 0px));
-    --page-gutter-end: max(1rem, env(safe-area-inset-right, 0px));
   }
 
   .review-heading {
@@ -351,7 +338,7 @@
   .review-facts { column-gap: 0; row-gap: 1.5rem; }
   .review-facts li:nth-child(n) { min-height: auto; }
   .review-facts img { grid-column: 1 / 3; justify-self: start; }
-  .review-facts li p { grid-column: 3 / -1; padding-block: .25rem; line-height: 1.08; }
+  .review-facts li p { grid-column: 3 / -1; padding-block: .25rem; }
 
   .review-intro { grid-column: 2 / 12; }
   .review-annotated {

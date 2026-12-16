@@ -38,7 +38,11 @@
 }
 
 @media (width < 60rem) {
-  :root { --paper-fold-offset: 0 -2px; }
+  :root {
+    --paper-fold-offset: 0 -2px;
+    --page-gutter-start: max(1rem, env(safe-area-inset-left, 0px));
+    --page-gutter-end: max(1rem, env(safe-area-inset-right, 0px));
+  }
 }
 
 * { box-sizing: border-box; }
@@ -428,8 +432,6 @@ button, a { touch-action: manipulation; }
     --section-title: 2rem;
     --title: 2.125rem;
     --section-gap: 2.5rem;
-    --page-gutter-start: max(1.25rem, env(safe-area-inset-left, 0px));
-    --page-gutter-end: max(1.25rem, env(safe-area-inset-right, 0px));
     --plant-end: 11;
     --information-start: 1;
     --information-end: 11;

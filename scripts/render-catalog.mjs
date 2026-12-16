@@ -174,7 +174,7 @@ function catalog(page) {
 }
 
 function searchKit() {
-  const items = ['frog-question', 'new-company', 'seashell'].map((slug) => bySlug.get(slug));
+  const items = ['frog-question', 'new-company', 'keep-in-touch', 'seashell'].map((slug) => bySlug.get(slug));
   return `${searchForm({ articles: true, filters: group('Ситуация', articleSituations) })}
         ${renderMaterialCards(items, { search: true, sample: true })}`;
 }
@@ -207,21 +207,22 @@ function homeMaterialList(slugs, section) {
         </ul>`;
 }
 
-function homeBanner(slug, position) {
+function homeBanner(slug, { position, sample = false } = {}) {
   const { kind, title, caption, lead, cover, href } = bySlug.get(slug);
-  const id = `feature-${position ? '' : 'template-'}${slug}`;
+  const heading = sample ? 'h3' : 'h2';
+  const id = sample ? 'guide-feature' : `feature-${position ? '' : 'template-'}${slug}`;
   const section = kind === 'article' ? 'Статьи' : 'Подборки друзей';
   const tone = conversationArticles.has(slug) ? 'sky' : 'leaf';
   const hidden = position && position !== 'current';
-  const data = position ? `data-position="${position}"` : `data-home-banner="${slug}"`;
+  const data = sample ? '' : position ? ` data-position="${position}"` : ` data-home-banner="${slug}"`;
   const picture = cover ? renderCover(cover, {
     className: 'O_FeatureBanner__cover', sizes: bannerSizes, marker: true,
     describe: true, featured: true, priority: position === 'current',
   }) : '';
-  return `<article data-card-marker class="W_PaperSurface O_FeatureBanner${cover ? '' : ' O_FeatureBanner--text'}" ${data}${hidden ? ' aria-hidden="true"' : ''}>
+  return `<article data-card-marker class="W_PaperSurface O_FeatureBanner${sample ? ' styleguide-banner' : ''}${cover ? '' : ' O_FeatureBanner--text'}"${data}${hidden ? ' aria-hidden="true"' : ''}>
               <a data-card-marker-link class="O_FeatureBanner__link" href="./${href}" aria-labelledby="${id}-title" aria-describedby="${id}-category"${hidden ? ' inert' : ''}>
                 <header class="O_FeatureBanner__heading">
-                  <h2 class="display-title" id="${id}-title" data-marker-title>${escapeHtml(title)}</h2>
+                  <${heading} class="display-title" id="${id}-title" data-marker-title>${escapeHtml(title)}</${heading}>
                   <p class="M_MaterialMeta"><span class="A_MarkerTag" id="${id}-category"${kind === 'article' ? ` data-marker-tone="${tone}"` : ''}>${section}</span>${caption && caption !== section ? `<span>${escapeHtml(caption)}</span>` : ''}</p>
                 </header>
                 ${picture}
@@ -236,7 +237,7 @@ function renderHomeMaterials(html) {
   const bannerTemplates = [...homeArticles.map(({ slug }) => slug), ...featuredFriends].map((slug) => homeBanner(slug));
   const cardTemplates = homeArticles.map((article) => homeCard(article.slug, { template: article }));
   return html
-    .replace('<!-- home-banners -->', () => banners.map((slug, index) => homeBanner(slug, ['current', 'next', 'previous'][index])).join('\n            '))
+    .replace('<!-- home-banners -->', () => banners.map((slug, index) => homeBanner(slug, { position: ['current', 'next', 'previous'][index] })).join('\n            '))
     .replace('<!-- home-situations -->', () => homeMaterialList(quick, 'quick'))
     .replace('<!-- home-friends-rail -->', () => homeFriendRail())
     .replace('<!-- home-evening -->', () => homeMaterialList(evening, 'evening'))
@@ -339,10 +340,9 @@ export function renderCatalog(html, page) {
     .replace('<nav class="C_PrimaryNavigation"', `<a class="A_SearchLink" href="${prefix}search.html"${current}>Поиск</a>\n        <nav class="C_PrimaryNavigation"`)
     .replace(/<nav class="C_PrimaryNavigation"[\s\S]*?<\/nav>\s*<\/header>/, (header) => `${header}\n      ${headerSearch(prefix)}`)
     .replace('<!-- ui-search-example -->', () => searchKit())
-    .replace('<!-- ui-banner-cover -->', () => renderCover(bySlug.get('object-friend').cover, {
-      className: 'O_FeatureBanner__cover', marker: true, describe: true, featured: true,
-      sizes: 'auto, (width < 39rem) 15rem, (max-width: 46rem) min(30rem, calc(100vw - 64px)), (width < 60rem) calc(50vw - 32px), calc(min(624px, 50vw - 24px) - clamp(16px, 1.25vw, 24px))',
-    }))
+    .replace('<!-- ui-banner -->', () => homeBanner('object-friend', { sample: true }))
+    .replace('<!-- ui-marker-cards -->', () => ['keep-in-touch', 'seashell']
+      .map((slug) => card(bySlug.get(slug), { sample: true })).join('\n            '))
     .replaceAll('<!-- ui-card-text -->', () => renderCardText(bySlug.get('letter'), 'h3'))
     .replace('<!-- ui-card-tags -->', () => renderCardTags(bySlug.get('keep-in-touch').tags))
     .replace('<!-- ui-tag-palette -->', renderTagPalette)

@@ -40,25 +40,31 @@
             <a class="A_TextButton text-button" href="#ui-search">Поиск и карточки</a>
             <a class="A_TextButton text-button" href="#components">Баннер</a>
             <a class="A_TextButton text-button" href="#markers">Маркеры</a>
+            <a class="A_TextButton text-button" href="#marker-system">Теги и рисунки</a>
           </nav>
         </header>
 
         <section class="styleguide-type" id="type" aria-labelledby="type-title">
           <h2 class="review-section-title" id="type-title">Типографика</h2>
+          <p>Основной шрифт — Arial Narrow. На устройствах без него сайт использует Roboto Condensed. Обычным начертанием набираем текст, жирным — заголовки и действия. Курсив оставляем для коротких подписей.</p>
           <dl class="styleguide-type__list">
             <div>
-              <dt>Заголовок <span>Bold · 30–48 px выше 736 px, интерлиньяж 1 · 48 px при ширине 1920 px</span><span>До 736 px · 26–35 px, интерлиньяж 1,05</span></dt>
+              <dt>Заголовок <span>Bold 26–48 px · 1,05</span><span>Страница и баннер</span></dt>
               <dd class="display-title styleguide-type__h1">
                 <p>Кислица треугольная</p>
                 <p>Светлое место у окна</p>
               </dd>
             </div>
             <div>
-              <dt>Раздел разворота <span>Bold 26–32 px · интерлиньяж 1 · −5%</span></dt>
+              <dt>Раздел <span>Bold 24–32 px · 1,15 · −2,5%</span></dt>
               <dd class="review-section-title">Узнать поближе</dd>
             </div>
             <div>
-              <dt>Примечание <span>Bold 24–40 px · интерлиньяж 1,1 · −3,5%</span></dt>
+              <dt>Подраздел <span>Bold 22 px · 1,15 · −1%</span></dt>
+              <dd class="subheading">Когда пора поливать</dd>
+            </div>
+            <div>
+              <dt>Факт или цитата <span>Bold 24–40 px · 1,125 · −2,5%</span></dt>
               <dd class="review-lead">Кислица раскрывает листья днём и складывает их ночью.</dd>
             </div>
             <div>
@@ -66,11 +72,11 @@
               <dd class="editorial-story__body">Положи лягушку перед собой. Если запнёшься на полуслове, она подождёт.</dd>
             </div>
             <div id="body-large">
-              <dt>Крупный лид <span>Regular 20–36 px · интерлиньяж 1,33 · по ширине</span><span>Трекинг в баннерах −4%, в статьях и портретах друзей −6%</span></dt>
+              <dt>Крупный лид <span>Regular 20–36 px · интерлиньяж 1,33 · по ширине</span><span>Трекинг −4%</span></dt>
               <dd class="body-large">У маленькой тучи есть форма, цвет и свой характер осадков. Из этого можно собрать фигурку или короткую сцену в блокноте.</dd>
             </div>
             <div>
-              <dt>Карточка <span>Заголовок 20–28 px · 1,125 · −2,5%</span><span>Анонс 16 px · 1,4</span><span>Главная, каталог, поиск и подбор</span></dt>
+              <dt>Карточка <span>Заголовок 22–28 px · 1,15 · −1%</span><span>Анонс 16 px · 1,4</span><span>Главная, каталог, поиск и подбор</span></dt>
               <dd><!-- ui-card-text --></dd>
             </div>
             <div>
@@ -85,7 +91,7 @@
               </dd>
             </div>
             <div>
-              <dt>Текстовая кнопка <span>Arial Narrow Bold 24/28 · прописные · −2,5%</span></dt>
+              <dt>Текстовая кнопка <span>Bold 24/28 · прописные · −2,5%</span></dt>
               <dd class="styleguide-type__buttons">
                 <a class="A_TextButton text-button" href="./friends.html">Подборки друзей</a>
                 <a class="A_TextButton text-button" href="./oxalis.html#full-article">Читать больше</a>
@@ -147,7 +153,7 @@
           <div class="styleguide-header-sample">
             <div class="S_SiteHeader styleguide-controls__header">
               <a class="A_SiteName" href="./">Влипли</a>
-              <a class="A_SearchLink" href="./search.html">Поиск</a>
+              <a class="A_SearchLink" data-search-trigger href="./search.html">Поиск</a>
               <nav class="C_PrimaryNavigation" aria-label="Пример меню в разделе «Статьи»">
                 <a class="A_NavigationLink" href="./friends.html">Подборки друзей</a>
                 <a class="A_NavigationLink" href="./articles.html" aria-current="location">Статьи</a>
@@ -174,17 +180,7 @@
           <h2 class="review-section-title" id="components-title">Баннер материала</h2>
           <p>В <a href="./#feature-track">избранном на главной</a> <code>S_Featured</code> объединяет трек <code>W_FeatureTrack</code> и кнопки <code>C_FeatureControls</code>. В треке стоят баннеры <code>O_FeatureBanner</code> с метаданными <code>M_MaterialMeta</code> и тегом <code>A_MarkerTag</code>.</p>
           <p>В баннере и ленте маркер обводит обложку. В <a href="./articles.html#brick-story">каталоге</a>, поиске и подборе он подчёркивает заголовок при наведении и переходе с клавиатуры. Вся карточка служит ссылкой.</p>
-          <article data-card-marker class="W_PaperSurface O_FeatureBanner styleguide-banner">
-            <a data-card-marker-link class="O_FeatureBanner__link" href="./object-friend.html" aria-labelledby="guide-feature-title" aria-describedby="guide-feature-category">
-              <header class="O_FeatureBanner__heading">
-                <h3 class="display-title" id="guide-feature-title" data-marker-title>Как вещь становится другом</h3>
-                <p class="M_MaterialMeta"><span class="A_MarkerTag" id="guide-feature-category">Подборки друзей</span><span>5 минут</span></p>
-              </header>
-              <!-- ui-banner-cover -->
-              <p class="body-large O_FeatureBanner__intro">Почему один камень мы оставляем на дороге, а другой несём домой? Три истории о вещах, которым мы даём имена, придумываем характер и находим место рядом с собой.</p>
-              <span class="A_TextButton text-button O_FeatureBanner__label">Читать больше</span>
-            </a>
-          </article>
+          <!-- ui-banner -->
         </section>
 
         <section class="styleguide-markers" id="markers" aria-labelledby="markers-title">
@@ -238,27 +234,12 @@
             <!-- ui-tag-palette -->
           </ul>
 
-          <div class="marker-examples">
-            <article class="marker-example">
-              <p>Баннер на главной</p>
-              <a class="marker-example__link O_MaterialCard--wide" href="./object-friend.html" aria-labelledby="marker-example-object" aria-describedby="marker-example-category">
-                <span class="A_MarkerTag" id="marker-example-category">Подборки друзей</span>
-                <h3 class="M_CardText__title" id="marker-example-object">Как вещь становится другом</h3>
-                <p class="M_CardText__summary">Три истории о вещах, которым мы придумываем характер и находим место рядом с собой.</p>
-                <span class="A_TextButton text-button">Читать больше</span>
-              </a>
-            </article>
-            <article class="marker-example">
-              <p>Карточка статьи</p>
-              <a class="marker-example__link" href="./stories/sculpture.html" aria-labelledby="marker-example-sculpture" aria-describedby="marker-example-format">
-                <h3 class="M_CardText__title" id="marker-example-sculpture">Слепи себе кого-нибудь</h3>
-                <span class="A_MarkerTag" id="marker-example-format" data-marker-tone="leaf">Сделай сам</span>
-              </a>
-            </article>
-          </div>
+          <ul class="marker-examples C_MaterialCards" role="list" aria-label="Примеры тегов в статье и подборке друзей">
+            <!-- ui-marker-cards -->
+          </ul>
 
           <div class="marker-doodles">
-            <h3>Рисунки на полях</h3>
+            <h3 class="subheading">Рисунки на полях</h3>
             <p>Один маленький рисунок можно поставить рядом с героем или подписью на свободной бумаге.</p>
             <ul class="marker-doodle-list" aria-label="Набор рисунков">
               <li><img src="./graphics/markers/doodle-flower.svg" width="56" height="56" alt="">Цветок</li>

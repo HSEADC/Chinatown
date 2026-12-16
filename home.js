@@ -1,6 +1,7 @@
 import { mountDecorativeLoop } from './thicket-wall.js';
 import { createFeatureWheel } from './feature-wheel.js';
 import { updateHomeEdition } from './home-edition.js';
+import { bindWords } from './typography.js';
 
 const previousPlantAnchors = ['#plant-title', '#full-article', '#care-details', '#review-lead', '#friends-title'];
 
@@ -25,7 +26,7 @@ function showSignupStatus(message, state) {
     signupEmail.removeAttribute('aria-describedby');
   }
   signupMessage.classList.toggle('marker-highlight', state === 'invalid' || state === 'error');
-  signupMessage.textContent = message;
+  signupMessage.textContent = bindWords(message);
 }
 
 signupEmail.addEventListener('invalid', (event) => {
