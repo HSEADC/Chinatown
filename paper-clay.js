@@ -109,7 +109,9 @@ function mountLayer(surface, kind, motion, afterLayout) {
       .map((element) => element.getBoundingClientRect())
       .filter((rect) => rect.width && rect.height)
       .map((rect) => paperRect(rect, bounds));
-    const blockedRoutes = measureRouteBlockers(routeBlockers, bounds, homeContent ? 3 : undefined);
+    // On About, the text and illustration bounds already mark the safe gaps between sections.
+    const blockedRoutes = kind === 'about' ? obstacles
+      : measureRouteBlockers(routeBlockers, bounds, homeContent ? 3 : undefined);
     if (kind === 'review') {
       const marks = [...surface.querySelectorAll('.paper-clay__mark')]
         .map((mark) => paperRect(mark.getBoundingClientRect(), bounds, 4));
