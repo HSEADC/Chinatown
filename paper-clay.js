@@ -2,7 +2,7 @@ import './paper-clay.css';
 import scrapCoral from '/assets/paper-clay/scrap-coral.webp?url';
 import scrapLilac from '/assets/paper-clay/scrap-lilac.webp?url';
 import { makePaperPassers } from './paper-passers.js';
-import { findOpenPaper, measureRouteBlockers, paperRect, paperRouteBlockers } from './paper-space.js';
+import { choosePosition, randomFor, shuffle, findOpenPaper, measureRouteBlockers, paperRect, paperRouteBlockers } from './paper-space.js';
 
 const scraps = [
   ['scrap-coral', 190 / 244], ['scrap-lilac', 232 / 244],
@@ -19,55 +19,6 @@ const protectedSelectors = {
   portrait: '.review-portrait',
   sheet: '.review-facts li, .review-intro, .review-marker, .review-friends',
 };
-
-function randomFor(seed) {
-  return () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 0x100000000;
-  };
-}
-
-function shuffle(items, random) {
-  const order = [...items];
-  for (let index = order.length - 1; index > 0; index--) {
-    const other = Math.floor(random() * (index + 1));
-    [order[index], order[other]] = [order[other], order[index]];
-  }
-  return order;
-}
-
-function choosePosition(open, { from, to, size: originalSize, minSize, ratio, angle, clearance, spacing }, placed, random) {
-  const radians = Math.abs(angle) * Math.PI / 180;
-  const sine = Math.sin(radians);
-  const cosine = Math.cos(radians);
-  const sizes = new Set([originalSize, originalSize * .74, originalSize * .55, minSize].map((size) => Math.max(size, minSize)));
-  for (const size of sizes) {
-    // Fit the rotated silhouette and its clearance inside the open field.
-    const horizontal = size * (cosine + ratio * sine) / 2 + clearance;
-    const vertical = size * (sine + ratio * cosine) / 2 + clearance;
-    const pockets = open.map(({ x1, x2, y1, y2 }) => ({
-      left: x1 + horizontal,
-      right: x2 - horizontal,
-      top: Math.max(from, y1 + vertical),
-      bottom: Math.min(to, y2 - vertical),
-    })).filter(({ left, right, top, bottom }) => left < right && top < bottom);
-    if (!pockets.length) continue;
-
-    for (let attempt = 0; attempt < 6; attempt++) {
-      const { left, right, top, bottom } = pockets[Math.floor(random() * pockets.length)];
-      const x = left + random() * (right - left);
-      const y = top + random() * (bottom - top);
-      const tooClose = placed.some((mark) => {
-        const dx = Math.abs(x - mark.x);
-        const dy = Math.abs(y - mark.y);
-        return Math.hypot(dx, dy) < spacing || (dx < horizontal + mark.horizontal && dy < vertical + mark.vertical);
-      });
-      if (!tooClose) return { x, y, size, horizontal, vertical };
-    }
-  }
-
-  return null;
-}
 
 export function mountPaperClay(surface, motion) {
   const kind = surface.dataset.paperClay;
@@ -98,7 +49,7 @@ export function mountPaperClay(surface, motion) {
 function mountLayer(surface, kind, motion, afterLayout) {
   if (!surface || !protectedSelectors[kind]) return;
 
-  const protectedElements = [...surface.querySelectorAll(protectedSelectors[kind])];
+  const protectedElements = [...surface.querySelectorAll(`${protectedSelectors[kind]}, .A_Doodle`)];
   if (kind === 'portrait') {
     const heading = surface.parentElement.querySelector('.review-heading');
     if (heading) protectedElements.push(heading);

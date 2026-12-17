@@ -267,10 +267,13 @@
   max-inline-size: 46rem;
 }
 
-.marker-doodles { margin-block-start: 2rem; }
-.marker-doodles > p { margin-block: .375rem 1rem; line-height: 1.5; }
-.marker-doodle-list li { display: grid; justify-items: start; gap: .375rem; }
-.marker-doodle-list img { inline-size: 3.5rem; block-size: 3.5rem; }
+.marker-doodle-list {
+  margin-block-start: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 1.25rem 1rem;
+}
+.marker-doodle-list li { display: grid; justify-items: center; gap: .375rem; }
+.marker-doodle-list img { inline-size: clamp(4.5rem, 7vw, 6rem); }
 
 @media (width < 62rem) {
   .marker-palette { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -289,7 +292,7 @@
 }
 
 @media (forced-colors: active) {
-  .marker-corners, .marker-doodle-list img { display: none; }
+  .marker-corners { display: none; }
 }
 
 .styleguide-header-sample { position: relative; margin-block-start: 1rem; }

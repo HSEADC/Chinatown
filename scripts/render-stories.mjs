@@ -88,7 +88,10 @@ function renderCompanion(story, base) {
         </header>
 
         <figure class="review-stage">
-          <img class="review-portrait" src="/assets/${image}" width="${width}" height="${height}" alt="${escapeHtml(alt)}" fetchpriority="high">
+          <div class="review-portrait-frame">
+            <img class="review-portrait" src="/assets/${image}" width="${width}" height="${height}" alt="${escapeHtml(alt)}" fetchpriority="high">
+            <!-- cover-doodle:${story.slug} -->
+          </div>
         </figure>
 
         <div class="review-sheet">
@@ -119,6 +122,7 @@ function renderArticle(story, base) {
   const illustration = cover ? `
           <figure class="editorial-story__cover">
             <img src="/assets/${cover[0]}"${coverSources(cover, '(max-width: 27rem) calc(100vw - 32px), 25rem')} width="${cover[1]}" height="${cover[2]}" alt="${escapeHtml(cover[3])}" fetchpriority="high">
+            <!-- cover-doodle:${story.slug} -->
           </figure>
 ` : '';
   const quote = pullQuote ? `\n            <blockquote class="review-lead">${formatText(pullQuote)}</blockquote>` : '';
@@ -140,6 +144,7 @@ ${illustration}
           <div class="review-care__body editorial-story__body" id="full-article" tabindex="-1">
             <p>${formatText(opening)}</p>${quote}
 ${renderSections(sections, true)}
+            <!-- doodle:${friend ? 'heart' : 'smile'} -->
           </div>
           <aside class="editorial-story__related" aria-label="Подборки друзей">
             ${friend ? `<p class="review-caption">Из подборок друзей</p>` : ''}

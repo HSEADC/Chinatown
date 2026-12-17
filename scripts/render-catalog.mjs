@@ -166,6 +166,7 @@ function catalog(page) {
     : 'Вещи, растения и выдуманные герои. У каждого есть характер и затея на двоих.';
   return `<header class="catalog-heading">
         <h1 class="display-title">${title}</h1>
+        <!-- doodle:${search ? 'plane' : articles ? 'chat' : 'mittens'} -->
         <p class="body-large">${intro}</p>
         <!-- pick-entry -->
       </header>
@@ -225,7 +226,10 @@ function homeBanner(slug, { position, sample = false } = {}) {
                   <${heading} class="display-title" id="${id}-title" data-marker-title>${escapeHtml(title)}</${heading}>
                   <p class="M_MaterialMeta"><span class="A_MarkerTag" id="${id}-category"${kind === 'article' ? ` data-marker-tone="${tone}"` : ''}>${section}</span>${caption && caption !== section ? `<span>${escapeHtml(caption)}</span>` : ''}</p>
                 </header>
-                ${picture}
+                ${picture ? `<div class="O_FeatureBanner__art">
+                  ${picture}
+                  <!-- banner-doodle:${slug} -->
+                </div>` : ''}
                 <p class="body-large O_FeatureBanner__intro">${plainLead(lead)}</p>
                 <span class="A_TextButton text-button O_FeatureBanner__label">Читать больше</span>
               </a>

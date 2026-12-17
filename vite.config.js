@@ -5,6 +5,7 @@ import { renderStories, storyPages } from './scripts/render-stories.mjs';
 import { renderSiteFooter } from './scripts/site-footer.mjs';
 import { renderSitePassers } from './scripts/site-passers.mjs';
 import { renderCatalog } from './scripts/render-catalog.mjs';
+import { renderDoodles } from './scripts/render-doodles.mjs';
 import { renderPicker } from './scripts/render-picker.mjs';
 import { renderTypography } from './scripts/render-typography.mjs';
 
@@ -14,7 +15,8 @@ const transitionPages = pages.filter((page) => page !== 'motion.html' && page !=
 
 export function renderPage(html, page) {
   const content = renderPicker(renderCatalog(html, page), page);
-  return renderTypography(renderSitePassers(renderSiteFooter(content, page), page));
+  const illustrated = renderDoodles(content);
+  return renderTypography(renderSitePassers(renderSiteFooter(illustrated, page), page));
 }
 
 function siteHtml() {

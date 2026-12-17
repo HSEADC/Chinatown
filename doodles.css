@@ -1,0 +1,28 @@
+.A_Doodle {
+  display: block;
+  block-size: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+.O_FeatureBanner__art,
+.review-portrait-frame,
+.editorial-story__cover,
+:has(> [data-doodle-loose]) { position: relative; }
+
+.A_Doodle:is([data-doodle-spots], [data-doodle-loose]) {
+  position: absolute;
+  aspect-ratio: 1;
+  margin: 0;
+}
+
+[data-doodle-loose] {
+  z-index: 3;
+  translate: -50% -50%;
+}
+
+.A_Doodle[data-doodle-loose]:not([style]) { display: none; }
+
+@media (forced-colors: active) {
+  .A_Doodle { display: none; }
+}

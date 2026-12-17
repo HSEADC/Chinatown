@@ -69,6 +69,55 @@ export function paperTextLines(surface, origin) {
   });
 }
 
+export function randomFor(seed) {
+  return () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 0x100000000;
+  };
+}
+
+export function shuffle(items, random) {
+  const order = [...items];
+  for (let index = order.length - 1; index > 0; index--) {
+    const other = Math.floor(random() * (index + 1));
+    [order[index], order[other]] = [order[other], order[index]];
+  }
+  return order;
+}
+
+export function choosePosition(open, { from, to, size: originalSize, minSize, ratio, angle, clearance, spacing }, placed, random) {
+  const radians = Math.abs(angle) * Math.PI / 180;
+  const sine = Math.sin(radians);
+  const cosine = Math.cos(radians);
+  const sizes = new Set([originalSize, originalSize * .74, originalSize * .55, minSize].map((size) => Math.max(size, minSize)));
+  for (const size of sizes) {
+    // Fit the rotated silhouette and its clearance inside the open field.
+    const horizontal = size * (cosine + ratio * sine) / 2 + clearance;
+    const vertical = size * (sine + ratio * cosine) / 2 + clearance;
+    const pockets = open.map(({ x1, x2, y1, y2 }) => ({
+      left: x1 + horizontal,
+      right: x2 - horizontal,
+      top: Math.max(from, y1 + vertical),
+      bottom: Math.min(to, y2 - vertical),
+    })).filter(({ left, right, top, bottom }) => left < right && top < bottom);
+    if (!pockets.length) continue;
+
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const { left, right, top, bottom } = pockets[Math.floor(random() * pockets.length)];
+      const x = left + random() * (right - left);
+      const y = top + random() * (bottom - top);
+      const tooClose = placed.some((mark) => {
+        const dx = Math.abs(x - mark.x);
+        const dy = Math.abs(y - mark.y);
+        return Math.hypot(dx, dy) < spacing || (dx < horizontal + mark.horizontal && dy < vertical + mark.vertical);
+      });
+      if (!tooClose) return { x, y, size, horizontal, vertical };
+    }
+  }
+
+  return null;
+}
+
 export function findOpenPaper(width, height, obstacles) {
   const edges = new Set([0, height]);
   for (const { y1, y2 } of obstacles) {

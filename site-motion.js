@@ -1,6 +1,7 @@
 import './site-motion.css';
 import { mountCardMarkers } from './card-marker.js';
 import { mountCatalog } from './catalog.js';
+import { mountDoodles } from './doodles.js';
 import { mountPaperClay } from './paper-clay.js';
 import { mountSiteClock } from './site-clock.js';
 import { mountHeaderSearch } from './site-search.js';
@@ -11,7 +12,6 @@ const masthead = document.querySelector('.S_SiteHeader');
 const paper = document.querySelector('[data-paper-clay]');
 export const syncControlMarkers = mountCardMarkers(motionPreference);
 mountCatalog(syncControlMarkers);
-const preparePaperClay = paper && mountPaperClay(paper, motionPreference);
 
 for (const rail of document.querySelectorAll('.W_MaterialRailTrack')) {
   rail.addEventListener('focusin', ({ target }) => {
@@ -130,4 +130,10 @@ if ('IntersectionObserver' in window && !motionPreference.matches) {
   });
 }
 
-mountPageTransition(motionPreference, preparePaperClay);
+// The home edition replaces the initial cards. Measure the final DOM once
+// all page modules have run, independently of the bundler's chunk order.
+document.addEventListener('DOMContentLoaded', () => {
+  mountDoodles();
+  const preparePaperClay = paper && mountPaperClay(paper, motionPreference);
+  mountPageTransition(motionPreference, preparePaperClay);
+}, { once: true });

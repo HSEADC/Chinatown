@@ -1,4 +1,5 @@
 import './card-marker.css';
+import { markerInk } from './marker-ink.js';
 import { outlineDirections } from './marker-profile.js';
 
 const svgNamespace = 'http://www.w3.org/2000/svg';
@@ -20,17 +21,7 @@ function installBrushTexture() {
   definitions.setAttribute('aria-hidden', 'true');
   definitions.setAttribute('focusable', 'false');
   // Let the filter paint beyond small controls without widening their SVG boxes.
-  definitions.innerHTML = `
-    <defs>
-      <filter id="card-marker-texture" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse"
-        x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency=".24" numOctaves="2" seed="12" result="grain"/>
-        <feColorMatrix in="grain" type="matrix"
-          values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .26 0 0 0 .73" result="inkDensity"/>
-        <feDisplacementMap in="SourceGraphic" in2="grain" scale="1.3" xChannelSelector="R" yChannelSelector="G" result="inkEdge"/>
-        <feComposite in="inkEdge" in2="inkDensity" operator="in"/>
-      </filter>
-    </defs>`;
+  definitions.innerHTML = `<defs>${markerInk()}</defs>`;
   document.body.prepend(definitions);
 }
 
