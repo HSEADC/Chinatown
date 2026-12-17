@@ -8,14 +8,15 @@ import { renderCatalog } from './scripts/render-catalog.mjs';
 import { renderDoodles } from './scripts/render-doodles.mjs';
 import { renderPicker } from './scripts/render-picker.mjs';
 import { renderTypography } from './scripts/render-typography.mjs';
+import { renderWallpapers } from './scripts/render-wallpapers.mjs';
 
-export const pages = ['index.html', 'about.html', 'articles.html', 'friends.html', 'search.html', 'pick.html', 'motion.html', 'oxalis.html', 'styleguide.html', ...storyPages];
+export const pages = ['index.html', 'about.html', 'articles.html', 'friends.html', 'search.html', 'pick.html', 'motion.html', 'oxalis.html', 'styleguide.html', 'wallpapers.html', ...storyPages];
 const local = { host: '127.0.0.1', port: 4321 };
 const transitionPages = pages.filter((page) => page !== 'motion.html' && page !== 'styleguide.html');
 
 export function renderPage(html, page) {
   const content = renderPicker(renderCatalog(html, page), page);
-  const illustrated = renderDoodles(content);
+  const illustrated = renderDoodles(page === 'wallpapers.html' ? renderWallpapers(content) : content);
   return renderTypography(renderSitePassers(renderSiteFooter(illustrated, page), page));
 }
 

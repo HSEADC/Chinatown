@@ -11,7 +11,7 @@ const site = new URL(checkBuild ? 'http://localhost/Chinatown/' : 'http://localh
 const pageIds = new Map();
 const pageContents = new Map();
 const localFiles = new Set();
-const pagesWithoutPicker = new Set(['styleguide.html', 'pick.html']);
+const pagesWithoutPicker = new Set(['styleguide.html', 'pick.html', 'wallpapers.html']);
 const materialBySlug = new Map(materials.map((material) => [material.slug, material]));
 for (const { kind, slug, related = [] } of materials) {
   for (const next of related) {

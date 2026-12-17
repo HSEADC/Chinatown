@@ -2,6 +2,7 @@ const links = [
   ['about.html', 'О проекте'],
   ['articles.html', 'Статьи'],
   ['friends.html', 'Подборки друзей'],
+  ['wallpapers.html', 'Обои'],
   ['styleguide.html', 'Стайлгайд'],
 ];
 
