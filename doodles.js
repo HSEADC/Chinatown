@@ -72,7 +72,8 @@ function scatter(sheet, drawings, seed) {
       continue;
     }
     const { x, y, size: width } = position;
-    drawing.style.cssText = `left:${x}px;top:${y}px;width:${width}px;rotate:${angle}deg`;
+    // Keep the rotation inside the resting transform so page travel stays horizontal.
+    drawing.style.cssText = `left:${x}px;top:${y}px;width:${width}px;transform:rotate(${angle}deg)`;
     placed.push(position);
   }
 }
@@ -93,7 +94,14 @@ export function mountDoodles() {
   for (const sheet of sheets) {
     const drawings = shuffle(loose.filter((image) => image.parentElement === sheet), Math.random);
     const seed = Math.floor(Math.random() * 0x100000000);
-    const layout = () => scatter(sheet, drawings, seed);
+    const layout = () => {
+      // ResizeObserver can report cards while they are still sliding into the sheet.
+      if (sheet.querySelector('[data-page-piece]')) {
+        document.addEventListener('page-transition-end', layout, { once: true });
+        return;
+      }
+      scatter(sheet, drawings, seed);
+    };
     layout();
     if ('ResizeObserver' in window) {
       const resize = new ResizeObserver(layout);

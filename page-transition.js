@@ -73,7 +73,9 @@ function measurePieces(phase) {
       collect(section, 'down');
     }
   } else if (lists) {
-    for (const section of main.querySelectorAll(':scope > :not(.C_MaterialCards, [hidden])')) collect(section, 'down');
+    for (const section of main.querySelectorAll(':scope > :not(.C_MaterialCards, [hidden])')) {
+      collect(section, section.hasAttribute('data-doodle-loose') ? 'right' : 'down');
+    }
     for (const card of main.querySelectorAll('.C_MaterialCards > .O_MaterialCard:not([hidden])')) collect(card, 'right');
   } else {
     collect(main, 'down');

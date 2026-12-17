@@ -18,8 +18,8 @@
     const root = document.documentElement;
     root.dataset.pageTransition = 'pending';
     const awaitingArrival = () => ['pending', 'ready'].includes(root.dataset.pageTransition);
-    // A slow module can still start the animation. Reveal the page if it never takes over.
-    document.addEventListener('DOMContentLoaded', () => {
+    // Let site-motion claim the transition on document before the fallback runs on window.
+    window.addEventListener('DOMContentLoaded', () => {
       if (root.dataset.pageTransition === 'pending') delete root.dataset.pageTransition;
     }, { once: true });
     const timer = setTimeout(() => {
